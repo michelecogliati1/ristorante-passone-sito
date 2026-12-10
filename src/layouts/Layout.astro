@@ -52,6 +52,8 @@ const ogImageUrl = new URL(ogImage, site).href;
 
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
+// Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
+const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8);
 ---
 <!doctype html>
 <html lang="it">
@@ -78,7 +80,7 @@ const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
     <link rel="preload" href="/fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/karla-variabile.woff2" as="font" type="font/woff2" crossorigin />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
-    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href={`/css/style.css?v=${versioneCss}`} />
 
     {gtmValido && (
       <script is:inline>
