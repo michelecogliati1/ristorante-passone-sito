@@ -1,0 +1,92 @@
+---
+// Banco dei token: colori, scala tipografica, bottoni, sezioni.
+// Solo per lo sviluppo: noindex sempre, fuori dalla sitemap.
+import Layout from '../../layouts/Layout.astro';
+
+const colori = [
+  ['--colore-azione', 'Oro · azioni'],
+  ['--colore-link', 'Oro 700 · link, occhielli'],
+  ['--colore-scuro', 'Amaranto · sezioni scure'],
+  ['--colore-oro-luce', 'Oro luce · titoli su amaranto'],
+  ['--colore-champagne', 'Champagne · su amaranto'],
+  ['--colore-titoli', 'Bordeaux · titoli'],
+  ['--colore-marchio', 'Rosso Passone · mai azioni'],
+  ['--colore-inchiostro', 'Inchiostro · testo'],
+  ['--colore-pietra', 'Pietra · mai testo'],
+  ['--colore-fondo', 'Avorio · fondo'],
+  ['--colore-fondo-alt', 'Crema · fondo alternato'],
+  ['--colore-carta', 'Carta'],
+  ['--colore-sabbia', 'Sabbia · ornamento'],
+  ['--colore-lino', 'Lino · Cerimonie'],
+  ['--colore-cotto', 'Cotto · Cerimonie'],
+];
+
+const scala = [
+  ['H1 · Marcellus · 56 / 44 / 34', 't-h1', 'Cucina brianzola dal 1953'],
+  ['H2 · Marcellus · 38 / 32 / 27', 't-h2', 'Le cene a tema'],
+  ['H3 · Marcellus · 27 / 24 / 21', 't-h3', 'Il menù della sera'],
+  ['H4 · Marcellus · 21 / 20 / 19', 't-h4', 'Prenota un tavolo'],
+  ['Piatto · Marcellus · 19', 't-piatto', 'Risotto alla zucca e amaretto'],
+  ['Vino · Karla corsivo · 15', 't-vino', 'Nebbiolo — Valtellina'],
+  ['Occhiello · Karla 600 · 12', 'occhiello', 'Cena a tema · venerdì 14 novembre'],
+  ['Lead · Karla · 18 / 17', 't-lead', 'Nel Parco di Montevecchia, una cucina di stagione che cambia con l\'orto.'],
+  ['Corpo · Karla · 16', '', 'La sala guarda sul parco e si riempie di luce a mezzogiorno.'],
+  ['Piccolo · Karla · 14', 't-small', 'Chiuso il mercoledì.'],
+  ['Micro · Karla · 11,5', 't-micro', 'Via del Pertevano 10, Montevecchia (LC)'],
+];
+---
+<Layout title="Prova dei token · Ristorante Passone" description="Banco dei token del sito." noindex>
+  <main id="contenuto">
+    <section class="sezione">
+      <div class="contenuto">
+        <p class="occhiello">Fase 1 · fondamenta</p>
+        <h1>Prova dei token</h1>
+        <p class="t-lead">Gli esempi di testo sono segnaposto.</p>
+
+        <h2 class="prova-titolo">Colori</h2>
+        <div class="prova-griglia">
+          {colori.map(([token, nome]) => (
+            <div class="prova-colore">
+              <span style={`background: var(${token})`}></span>
+              <p><b>{nome}</b><br /><code>{token}</code></p>
+            </div>
+          ))}
+        </div>
+
+        <h2 class="prova-titolo">Scala tipografica</h2>
+        {scala.map(([etichetta, classe, testo]) => (
+          <div class="prova-riga">
+            <p>{etichetta}</p>
+            <p class={classe}>{testo}</p>
+          </div>
+        ))}
+
+        <h2 class="prova-titolo">Bottoni sul chiaro</h2>
+        <div class="prova-bottoni">
+          <a class="btn" href="#">Richiedi un preventivo</a>
+          <a class="btn btn--secondario" href="#">Scopri il menù</a>
+          <a class="btn btn--compatto" href="#">Prenota</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sezione sezione--scura">
+      <div class="contenuto">
+        <p class="occhiello">Sezione scura</p>
+        <h2>Le cene a tema</h2>
+        <p>Su amaranto il titolo è oro luce, il bottone oro chiaro con testo inchiostro. <a href="#">Un link</a>.</p>
+        <div class="prova-bottoni">
+          <a class="btn" href="#">Prenota la serata</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sezione sezione--cerimonie">
+      <div class="contenuto">
+        <p class="occhiello">Registro Cerimonie</p>
+        <h2>Matrimoni ed eventi</h2>
+        <p>Fondo lino. Il cotto va usato come da Kit Figma: da confermare in fase 2.</p>
+      </div>
+    </section>
+  </main>
+</Layout>

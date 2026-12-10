@@ -1,28 +1,105 @@
 ---
-// Layout di base. Testata, piede, GTM e consenso arrivano nelle fasi 1 e 2
-// del piano di produzione (docs/piano-produzione.md).
+// ═══════════════════════════════════════════════════════════════════════
+// Layout unico del sito. Testata e piede arrivano nella fase 2 (Kit).
+//
+// INDICIZZAZIONE
+// Finche' il sito vive su *.vercel.app ogni pagina e' in noindex: lo dice
+// il meta qui sotto e lo ripete l'header X-Robots-Tag di vercel.json. Si
+// apre solo il giorno del cambio di DNS, impostando su Vercel
+// PUBLIC_INDICIZZA=si (piano di produzione §8). Le pagine di servizio
+// (ringraziamenti, prova dei token) passano noindex={true} e restano
+// chiuse anche dopo.
+//
+// GOOGLE TAG MANAGER E CONSENSO
+// GTM si carica solo nelle build e solo se PUBLIC_GTM_ID e' impostata su
+// Vercel: oggi non c'e' ancora un contenitore (domanda 6 del piano).
+// Prima di GTM parte il Consent Mode v2 con tutto NEGATO. Il banner che lo
+// aggiorna arriva con la cookie policy (fase 6, iubenda): finche' manca,
+// nessun cookie di statistica, mai.
+// ═══════════════════════════════════════════════════════════════════════
+
 interface Props {
   title: string;
-  description?: string;
+  description: string;
+  /** Pagine di servizio: restano fuori dai motori anche dopo la messa online */
+  noindex?: boolean;
+  /** Canonical esplicito; false lo omette (pagina 404) */
+  canonical?: string | false;
+  /** Immagine per la condivisione, percorso assoluto dal sito (es. /img/og/home.jpg) */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** Immagine LCP da precaricare (hero) */
+  preloadImage?: string;
 }
-const { title, description = '' } = Astro.props;
-// Finche' il sito e' in staging nessuna pagina va indicizzata, su qualunque host.
-const noindex = true;
+
+const {
+  title,
+  description,
+  noindex = false,
+  canonical,
+  ogImage = '/img/brand/logo-breve-oro-scuro.svg',
+  ogImageAlt = 'Ristorante Passone, Montevecchia',
+  preloadImage,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://ristorante-passone-sito.vercel.app');
+const indicizza = (import.meta.env.PUBLIC_INDICIZZA || '').trim() === 'si';
+const chiusa = noindex || !indicizza;
+
+const paginaUrl = new URL(Astro.url.pathname, site).href;
+const canonicalUrl = canonical === false ? null : canonical || paginaUrl;
+const ogImageUrl = new URL(ogImage, site).href;
+
+const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
+const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
 ---
 <!doctype html>
 <html lang="it">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet" />
+    <meta name="description" content={description} />
+    {chiusa && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta name="theme-color" content="#F8F5EF" />
+    <link rel="icon" href="/img/brand/logo-breve-oro-scuro.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content="Ristorante Passone" />
+    <meta property="og:url" content={paginaUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    {/* Font in self-hosting: nessuna chiamata a Google Fonts, nessun dato del visitatore a terzi */}
+    <link rel="preload" href="/fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/karla-variabile.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="stylesheet" href="/css/style.css" />
+
+    {gtmValido && (
+      <script is:inline>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        gtag("consent", "default", {
+          analytics_storage: "denied", ad_storage: "denied",
+          ad_user_data: "denied", ad_personalization: "denied",
+          wait_for_update: 500
+        });
+      </script>
+      <script is:inline define:vars={{ gtmId }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
+      </script>
+    )}
   </head>
   <body>
+    {gtmValido && (
+      <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+    )}
+    <a class="salta" href="#contenuto">Vai al contenuto</a>
     <slot />
   </body>
 </html>

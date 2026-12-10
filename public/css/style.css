@@ -1,36 +1,91 @@
 /* ════════════════════════════════════════════════════════════════════
    Ristorante Passone · sito v2 — TUTTO il CSS del sito sta qui.
-   Token dalla Style Guide (docs/style-guide-ristorante-passone.html).
-   Niente <style> nei componenti, niente valori fuori dai token.
+   Token dalla Style Guide v0.4 (docs/style-guide-ristorante-passone.html)
+   e dal Kit del Figma v2. Niente <style> nei componenti, niente valori
+   fuori dai token: se ne serve uno nuovo, si chiede.
+
+   Indice
+     1. Font
+     2. Token
+     3. Base
+     4. Tipografia
+     5. Contenitori e sezioni
+     6. Bottoni
+     7. Accessibilità
+     8. Pagine di servizio
    ════════════════════════════════════════════════════════════════════ */
 
+/* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
+@font-face {
+  font-family: "Marcellus";
+  src: url("/fonts/marcellus-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Karla";
+  src: url("/fonts/karla-variabile.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Karla corsivo: solo vini in abbinamento, note di servizio, piatti in lingua */
+@font-face {
+  font-family: "Karla";
+  src: url("/fonts/karla-variabile-corsivo.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ═══ 2. Token ═══ */
 :root {
-  /* Colori */
+  /* Colori — ruoli */
   --colore-azione: #8A6C36;          /* oro: azioni e focus */
-  --gradiente-azione-chiaro: linear-gradient(100deg, #C2A465 0%, #EADCB8 50%, #C2A465 100%);
-  --gradiente-azione-scuro: linear-gradient(100deg, #8A6C36 0%, #A88B4E 50%, #8A6C36 100%);
+  --gradiente-azione-scuro: linear-gradient(100deg, #8A6C36 0%, #A88B4E 50%, #8A6C36 100%);   /* testo bianco */
+  --gradiente-azione-chiaro: linear-gradient(100deg, #C2A465 0%, #EADCB8 50%, #C2A465 100%);  /* testo inchiostro */
   --colore-link: #685129;            /* oro-700 */
   --colore-scuro: #66303A;           /* amaranto: sezioni scure, piede */
   --colore-oro-luce: #E2CF9E;        /* titoli su amaranto */
   --colore-champagne: #EADCB8;       /* occhielli e link su amaranto */
   --colore-titoli: #3B0A0C;          /* bordeaux, titoli sul chiaro */
-  --colore-marchio: #780307;         /* rosso storico: mai nelle azioni */
+  --colore-marchio: #780307;         /* rosso storico: MAI nelle azioni */
   --colore-inchiostro: #2E241E;
-  --colore-pietra: #A89C8D;          /* mai testo */
+  --colore-bianco: #FFFFFF;
+  --colore-pietra: #A89C8D;          /* MAI testo */
   --colore-bordo-campo: #817A75;
   --colore-fondo: #F8F5EF;           /* avorio, ogni pagina */
   --colore-fondo-alt: #ECE5D5;       /* crema */
   --colore-carta: #FDFBF7;
-  --colore-sabbia: #D9CAAB;          /* ornamento, mai testo */
+  --colore-sabbia: #D9CAAB;          /* ornamento, MAI testo */
   --colore-errore: #B5432B;   --colore-errore-fondo: #F6E9E3;
   --colore-successo: #4C5F41; --colore-successo-fondo: #E9EEE3;
   --colore-focus: #8A6C36;    --colore-focus-scuro: #E2CF9E;
 
-  /* Tipografia */
+  /* Registro «Cerimonie» (matrimoni ed eventi) — Kit Figma v2, da confermare sul Kit in fase 2 */
+  --colore-lino: #F1E8D6;
+  --colore-cotto: #84453F;
+
+  /* Scale oro (o-) e rosso (r-): solo dove la style guide le cita */
+  --o-50: #F5F1E9; --o-100: #ECE6DA; --o-200: #D6CAB5; --o-300: #BFAE8F; --o-400: #A38B60;
+  --o-500: #8A6C36; --o-600: #785D2F; --o-700: #685129; --o-800: #554222; --o-900: #40321A;
+  --r-50: #F5ECE9; --r-700: #610508;
+
+  /* Tipografia — desktop; tablet e mobile più sotto, in §4 */
   --font-display: "Marcellus", Georgia, serif;
   --font-testo: "Karla", system-ui, sans-serif;
-  --t-h1: 3.5rem; --t-h2: 2.375rem; --t-h3: 1.6875rem; --t-h4: 1.3125rem;
-  --t-lead: 1.125rem; --t-corpo: 1rem; --t-small: .875rem; --t-micro: .719rem;
+  --t-h1: 3.5rem;      /* 56 / 44 / 34 */
+  --t-h2: 2.375rem;    /* 38 / 32 / 27 */
+  --t-h3: 1.6875rem;   /* 27 / 24 / 21 */
+  --t-h4: 1.3125rem;   /* 21 / 20 / 19 */
+  --t-piatto: 1.1875rem;  /* 19 */
+  --t-vino: .9375rem;     /* 15 */
+  --t-lead: 1.125rem;     /* 18 / 17 */
+  --t-corpo: 1rem;
+  --t-small: .875rem;
+  --t-occhiello: .75rem;  /* 12 */
+  --t-micro: .719rem;     /* 11,5 */
   --lh-titolo: 1.15; --lh-corpo: 1.65;
 
   /* Spazi e misure */
@@ -40,42 +95,223 @@
   --r-s: 8px; --r-m: 14px; --r-l: 18px; --r-pill: 999px;
   --btn-w: 256px; --btn-w-compatto: 148px; --btn-w-largo: 344px;
   --btn-h: 52px; --btn-h-compatto: 44px; --campo-h: 52px; --tocco-min: 44px;
+  --bordo: 1px solid color-mix(in srgb, var(--colore-pietra) 50%, transparent);
 
   /* Movimento */
-  --t-micro-ms: 150ms; --t-std: 250ms; --t-entrata: 400ms;
+  --t-breve: 150ms; --t-std: 250ms; --t-entrata: 400ms;
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 
+/* ═══ 3. Base ═══ */
 *, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
-  margin: 0;
   background: var(--colore-fondo);
   color: var(--colore-inchiostro);
   font-family: var(--font-testo);
   font-size: var(--t-corpo);
   line-height: var(--lh-corpo);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 {
+img, svg, video { display: block; max-width: 100%; height: auto; }
+
+a { color: var(--colore-link); text-underline-offset: .18em; }
+a:hover { color: var(--colore-inchiostro); }
+
+/* ═══ 4. Tipografia ═══
+   Marcellus ha un solo peso: la gerarchia si fa con dimensione e colore, mai col peso.
+   Mai corsivo su Marcellus. */
+h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-h4, .t-piatto {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: var(--lh-titolo);
+  font-style: normal;
   color: var(--colore-titoli);
 }
+h1, .t-h1 { font-size: var(--t-h1); line-height: 1.06; }
+h2, .t-h2 { font-size: var(--t-h2); line-height: var(--lh-titolo); }
+h3, .t-h3 { font-size: var(--t-h3); line-height: 1.2; }
+h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
+.t-piatto { font-size: var(--t-piatto); line-height: 1.3; }
+
+.t-lead { font-size: var(--t-lead); line-height: 1.6; }
+.t-small { font-size: var(--t-small); }
+.t-micro { font-size: var(--t-micro); }
+.t-vino { font-size: var(--t-vino); font-style: italic; font-weight: 400; }
 
 .occhiello {
-  font-size: var(--t-small);
-  letter-spacing: .14em;
+  font-size: var(--t-occhiello);
+  font-weight: 600;
+  letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--colore-link);
 }
 
-/* Pagina provvisoria di staging: sparisce con la homepage vera */
-.cantiere {
-  max-width: var(--contenuto-max);
-  margin: 0 auto;
-  padding: var(--s9) var(--s5);
-  text-align: center;
+@media (max-width: 900px) {
+  :root {
+    --t-h1: 2.75rem;     /* 44 */
+    --t-h2: 2rem;        /* 32 */
+    --t-h3: 1.5rem;      /* 24 */
+    --t-h4: 1.25rem;     /* 20 */
+    --t-lead: 1.0625rem; /* 17 */
+  }
 }
-.cantiere h1 { font-size: var(--t-h1); margin: var(--s3) 0; }
+@media (max-width: 600px) {
+  :root {
+    --t-h1: 2.125rem;    /* 34 */
+    --t-h2: 1.6875rem;   /* 27 */
+    --t-h3: 1.3125rem;   /* 21 */
+    --t-h4: 1.1875rem;   /* 19 */
+  }
+}
+
+/* ═══ 5. Contenitori e sezioni ═══ */
+.contenuto {
+  width: 100%;
+  max-width: calc(var(--contenuto-max) + 2 * var(--s5));
+  margin-inline: auto;
+  padding-inline: var(--s5);
+}
+
+.sezione { padding-block: var(--s9); }
+.sezione--alt { background: var(--colore-fondo-alt); }
+.sezione--cerimonie { background: var(--colore-lino); }
+
+/* Sezione scura (amaranto): titoli oro luce, occhielli e link champagne */
+.sezione--scura {
+  background: var(--colore-scuro);
+  color: var(--colore-fondo);
+}
+.sezione--scura :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-h4) { color: var(--colore-oro-luce); }
+.sezione--scura .occhiello,
+.sezione--scura a:not(.btn) { color: var(--colore-champagne); }
+.sezione--scura :focus-visible { outline-color: var(--colore-focus-scuro); }
+
+@media (max-width: 600px) {
+  .sezione { padding-block: var(--s8); }
+}
+
+/* ═══ 6. Bottoni ═══
+   Sul chiaro: oro scuro, testo bianco (R-18 chiuso col sito prenotazioni).
+   Sulle sezioni scure: oro chiaro, testo inchiostro. Il riflesso scorre all'hover. */
+.btn {
+  font: inherit;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  border: none;
+  border-radius: var(--r-pill);
+  padding: 0 28px;
+  height: var(--btn-h);
+  min-width: var(--btn-w);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--gradiente-azione-scuro);
+  background-size: 200% 100%;
+  background-position: 0 0;
+  color: var(--colore-bianco);
+  transition: background-position var(--t-entrata) var(--ease);
+}
+.btn:hover { background-position: 100% 0; color: var(--colore-bianco); }
+
+.sezione--scura .btn,
+.btn--chiaro {
+  background: var(--gradiente-azione-chiaro);
+  background-size: 200% 100%;
+  color: var(--colore-inchiostro);
+}
+.sezione--scura .btn:hover,
+.btn--chiaro:hover { color: var(--colore-inchiostro); }
+
+.btn--secondario {
+  background: transparent;
+  color: var(--colore-link);
+  border: 1.5px solid var(--colore-link);
+  transition: background var(--t-breve) var(--ease);
+}
+.btn--secondario:hover { background: var(--o-50); color: var(--colore-link); }
+
+.btn--compatto {
+  min-width: var(--btn-w-compatto);
+  height: var(--btn-h-compatto);
+  font-size: .9375rem;
+}
+
+@media (max-width: 600px) {
+  .btn:not(.btn--compatto) { min-width: 100%; }
+}
+
+/* ═══ 7. Accessibilità ═══ */
+:focus-visible {
+  outline: 2px solid var(--colore-focus);
+  outline-offset: 3px;
+}
+
+.salta {
+  position: absolute;
+  left: var(--s4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--s2) var(--s4);
+  background: var(--colore-carta);
+  color: var(--colore-inchiostro);
+  border-radius: var(--r-s);
+}
+.salta:focus { top: var(--s4); }
+
+.solo-lettori {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══ 8. Pagine di servizio ═══ */
+/* Pagina provvisoria di staging: sparisce con la homepage vera */
+.cantiere { text-align: center; }
+.cantiere .t-lead { margin-top: var(--s4); }
+.cantiere .btn { margin-top: var(--s6); }
+
+/* /prova-token/: banco dei token, solo per lo sviluppo */
+.prova-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s5);
+}
+.prova-colore {
+  border: var(--bordo);
+  border-radius: var(--r-m);
+  overflow: hidden;
+  background: var(--colore-carta);
+  font-size: var(--t-small);
+}
+.prova-colore span { display: block; height: 72px; }
+.prova-colore p { padding: var(--s2) var(--s3); }
+.prova-riga { display: grid; grid-template-columns: 220px 1fr; gap: var(--s5); align-items: baseline; padding-block: var(--s4); border-bottom: var(--bordo); }
+.prova-riga > p:first-child { font-size: var(--t-small); color: var(--colore-link); }
+.prova-bottoni { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s5); }
+@media (max-width: 600px) {
+  .prova-riga { grid-template-columns: 1fr; gap: var(--s2); }
+}
+.prova-titolo { margin-top: var(--s8); }
