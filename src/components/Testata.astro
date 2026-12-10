@@ -1,0 +1,90 @@
+---
+// Testata del Kit Figma v2 (Testata/Desktop 192:416, Testata/Mobile 192:547).
+// Desktop: contatti rapidi a sinistra, logo al centro, lingua e «Prenota» a destra,
+// navigazione a cinque voci sotto. Sticky: dopo lo scroll diventa compatta
+// (senza telefono e WhatsApp). Mobile: hamburger a sinistra, logo, «Prenota» a destra.
+// I mega menù di Matrimoni ed Eventi arrivano con le rifiniture.
+import { CONTATTI } from '../data/contatti';
+import { NAV_PRINCIPALE, PIEDE, PRENOTA_HREF } from '../data/navigazione';
+const corrente = Astro.url.pathname;
+---
+<header class="testata" data-testata>
+  <div class="testata__riga">
+    <div class="testata__lato testata__lato--sinistra">
+      <button class="testata__hamburger" type="button" aria-controls="menu-mobile" aria-expanded="false" data-apri-menu>
+        <img src="/img/icone/menu.svg" width="24" height="24" alt="" />
+        <span class="solo-lettori">Apri il menù</span>
+      </button>
+      <ul class="testata__contatti">
+        <li><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="testata"><img src="/img/icone/telefono.svg" width="18" height="18" alt="" />{CONTATTI.telefono}</a></li>
+        <li><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="testata"><img src="/img/icone/whatsapp.svg" width="18" height="18" alt="" />WhatsApp</a></li>
+      </ul>
+    </div>
+    <a class="testata__logo" href="/" aria-label="Ristorante Passone, homepage">
+      <img src="/img/brand/logo-esteso-oro-scuro.svg" width="174" height="68" alt="Ristorante Passone" />
+    </a>
+    <div class="testata__lato testata__lato--destra">
+      <span class="testata__lingue" title="La versione inglese arriverà più avanti">IT · EN</span>
+      <a class="btn btn--compatto testata__prenota" href={PRENOTA_HREF}>Prenota</a>
+    </div>
+  </div>
+  <nav class="testata__nav" aria-label="Principale">
+    <ul>
+      {NAV_PRINCIPALE.map((v) => (
+        <li>
+          <a class="voce-menu" href={v.href} aria-current={corrente.startsWith(v.href) ? 'page' : undefined}>
+            {v.etichetta}
+            {v.sottomenu && <img src="/img/icone/freccia-giu.svg" width="16" height="16" alt="" />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<div class="menu-mobile" id="menu-mobile" hidden data-menu-mobile>
+  <nav aria-label="Menù del sito">
+    <ul class="menu-mobile__principale">
+      {NAV_PRINCIPALE.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}
+    </ul>
+    {PIEDE.map((g) => (
+      <div class="menu-mobile__gruppo">
+        <p class="occhiello">{g.titolo}</p>
+        <ul>{g.voci.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}</ul>
+      </div>
+    ))}
+    <div class="menu-mobile__contatti">
+      <a class="btn" href={CONTATTI.telefonoHref}>Chiama {CONTATTI.telefono}</a>
+      <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    </div>
+  </nav>
+</div>
+
+<script is:inline>
+  (function () {
+    var t = document.querySelector('[data-testata]');
+    var b = document.querySelector('[data-apri-menu]');
+    var m = document.querySelector('[data-menu-mobile]');
+    if (!t) return;
+    var compatta = false;
+    function scorri() {
+      var c = window.scrollY > 120;
+      if (c !== compatta) { compatta = c; t.classList.toggle('testata--compatta', c); }
+    }
+    window.addEventListener('scroll', scorri, { passive: true });
+    scorri();
+    if (b && m) {
+      b.addEventListener('click', function () {
+        var aperto = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', String(!aperto));
+        b.querySelector('img').src = aperto ? '/img/icone/menu.svg' : '/img/icone/chiudi.svg';
+        b.querySelector('.solo-lettori').textContent = aperto ? 'Apri il menù' : 'Chiudi il menù';
+        m.hidden = aperto;
+        document.documentElement.classList.toggle('menu-aperto', !aperto);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !m.hidden) b.click();
+      });
+    }
+  })();
+</script>

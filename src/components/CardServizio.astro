@@ -1,0 +1,15 @@
+---
+// Card/Servizio del Kit (231:32136). Tutta la card è il link.
+// Foto a filo, fondo bianco, bordo inchiostro 10%, raggio 6.
+interface Props { href: string; occhiello: string; titolo: string; testo: string; foto: string; alt: string }
+const { href, occhiello, titolo, testo, foto, alt } = Astro.props;
+---
+<a class="card-servizio" href={href}>
+  <img class="card-servizio__foto" src={foto} alt={alt} width="842" height="470" loading="lazy" decoding="async" />
+  <span class="card-servizio__corpo">
+    <span class="occhiello">{occhiello}</span>
+    <span class="card-servizio__titolo">{titolo}</span>
+    <span class="card-servizio__testo">{testo}</span>
+    <span class="card-servizio__link">Scopri <img src="/img/icone/freccia-destra.svg" width="18" height="18" alt="" /></span>
+  </span>
+</a>

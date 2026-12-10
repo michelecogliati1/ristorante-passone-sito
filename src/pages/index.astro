@@ -1,15 +1,143 @@
 ---
+// Homepage — Figma v2, «Homepage — Desktop» 200:23440 e «Homepage — Mobile» 200:23875.
 import Layout from '../layouts/Layout.astro';
+import Testata from '../components/Testata.astro';
+import Piede from '../components/Piede.astro';
+import CardServizio from '../components/CardServizio.astro';
+import FasciaCta from '../components/FasciaCta.astro';
+import { CONTATTI } from '../data/contatti';
+import { PRENOTA_HREF } from '../data/navigazione';
+
+const H = '/img/homepage/';
+const N = '-ristorante-passone-montevecchia';
+
+const servizi = [
+  { href: '/menu/', titolo: 'Menù alla carta', testo: 'Piatti stagionali che cambiano ogni mese.', foto: `${H}piatto-stemma${N}-card.webp`, alt: 'Piatto con lo stemma del Passone sulla tavola apparecchiata' },
+  { href: '/cene-a-tema/', titolo: 'Cene a tema', testo: 'Cinque portate e cinque vini, una sera al mese.', foto: `${H}castagne${N}-card.webp`, alt: 'Castagne nel riccio' },
+  { href: '/matrimoni/', titolo: 'Matrimoni', testo: 'Sale, giardini e una cucina costruita con voi.', foto: `${H}calici-aperitivo${N}-card.webp`, alt: 'Calici pronti per l’aperitivo di nozze' },
+  { href: '/eventi/', titolo: 'Feste di famiglia', testo: 'Battesimi, comunioni, cresime e compleanni, con menù su misura.', foto: `${H}confettata${N}-card.webp`, alt: 'Confettata con confetti bianchi e rosa' },
+  { href: '/eventi/meeting-e-cene-aziendali/', titolo: 'Meeting e cene aziendali', testo: 'Sale attrezzate e menù per il tuo team.', foto: `${H}sala-meeting${N}-card.webp`, alt: 'Sala con volta in mattoni allestita per una riunione' },
+  { href: '/strutture/residence-la-corte-del-passone/', titolo: 'Residence La Corte del Passone', testo: 'Appartamenti nel verde, a pochi passi.', foto: `${H}residence-la-corte-del-passone${N}-card.webp`, alt: 'Il cortile del Residence La Corte del Passone' },
+];
+
+const galleria = [
+  ['galleria-1-esterno', 'L’esterno del Ristorante Passone'],
+  ['galleria-2-giardino-ombrelloni', 'Tavoli in giardino sotto gli ombrelloni'],
+  ['galleria-3-tavolo-apparecchiato', 'Tavolo rotondo apparecchiato con sedie rosse'],
+  ['galleria-4-sala-veranda', 'La sala veranda apparecchiata'],
+  ['galleria-5-comunione', 'Una bambina il giorno della comunione'],
+  ['galleria-6-sposi', 'Sposi in bianco e nero'],
+  ['galleria-7-cena-aziendale', 'Un brindisi a una cena aziendale'],
+  ['galleria-8-battesimo', 'Una neonata il giorno del battesimo'],
+];
 ---
 <Layout
-  title="Ristorante Passone · Montevecchia"
-  description="Ristorante Passone a Montevecchia, cucina brianzola dal 1953. Il nuovo sito è in costruzione."
+  title="Ristorante Passone · Montevecchia · Cucina brianzola dal 1953"
+  description="Ristorante Passone a Montevecchia, nel Parco del Curone: pranzi e cene, serate a tema, matrimoni ed eventi a mezz’ora da Milano. Cucina brianzola dal 1953."
+  preloadImage={`${H}sala-ingresso${N}-hero.webp`}
 >
-  <main id="contenuto" class="sezione cantiere">
-    <div class="contenuto">
-      <p class="occhiello">Dal 1953 · Montevecchia</p>
-      <h1>Ristorante Passone</h1>
-      <p class="t-lead">Il nuovo sito è in costruzione.</p>
-    </div>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="hero-home">
+      <img class="hero-home__foto" src={`${H}sala-ingresso${N}-hero.webp`} width="900" height="600" alt="L’ingresso del Ristorante Passone con la scala e il bancone" fetchpriority="high" />
+      <div class="hero-home__testo">
+        <p class="occhiello">Montevecchia · Dal 1953</p>
+        <h1>Ristorante Passone, a Montevecchia: tavola, feste e ospitalità nel Parco del Curone</h1>
+        <p class="t-lead">Pranzi e cene, serate a tema, matrimoni ed eventi sul versante più soleggiato della collina di Montevecchia, a mezz’ora da Milano.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn btn--chiaro" href={PRENOTA_HREF}>Prenota un tavolo</a>
+          <a class="btn btn--secondario-scuro" href="/menu/">Scopri il menù</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-utili" aria-label="Informazioni utili">
+      <div class="info-utili__voce">
+        <img src="/img/icone/orari.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Orari</p><p>Pranzo 12.00–14.30 · Cena 19.30–22.00 · Chiuso il mercoledì</p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/luogo.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Dove siamo</p><p>{CONTATTI.via}, Montevecchia (LC) · <a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="info-utili">Indicazioni</a></p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/telefono-22.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Prenotazioni</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="info-utili">{CONTATTI.telefono}</a> · anche su <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="info-utili">WhatsApp</a></p></div>
+      </div>
+    </section>
+
+    <section class="proposte" aria-labelledby="titolo-proposte">
+      <p class="occhiello">Le nostre proposte</p>
+      <h2 id="titolo-proposte">I nostri servizi</h2>
+      <div class="griglia-card" data-scorrevole>
+        {servizi.map((s) => <CardServizio occhiello="Al Passone" {...s} />)}
+      </div>
+    </section>
+
+    <section class="alternanza sezione--cerimonie">
+      <div class="alternanza__testo">
+        <p class="occhiello">Menù alla carta</p>
+        <h2>La cucina di stagione, alla carta</h2>
+        <p class="t-lead">Piatti della tradizione brianzola e proposte più ricercate, con un menù che cambia seguendo le stagioni. A pranzo e a cena, tutti i giorni tranne il mercoledì.</p>
+        <a class="btn" href="/menu/">Scopri il menù</a>
+      </div>
+      <img class="alternanza__foto" src={`${H}piatto-stemma${N}-menu-alla-carta.webp`} width="694" height="600" alt="Piatto con lo stemma del Passone, posate e calici" loading="lazy" decoding="async" />
+    </section>
+
+    <section class="alternanza alternanza--rovescia">
+      <img class="alternanza__foto alternanza__foto--stretta" src={`${H}torta-nuziale${N}-matrimoni.webp`} width="825" height="770" alt="Torta nuziale a tre piani con girasoli" loading="lazy" decoding="async" />
+      <div class="alternanza__testo">
+        <p class="occhiello">Matrimoni ed eventi</p>
+        <h2>Il vostro matrimonio, nel verde del Parco</h2>
+        <p class="t-lead">Sale luminose, giardini e terrazzini per l’aperitivo, una cucina costruita con voi. Organizziamo anche comunioni, battesimi, anniversari e cene aziendali.</p>
+        <a class="btn" href="/matrimoni/">Scopri i matrimoni</a>
+      </div>
+    </section>
+
+    <section class="alternanza sezione--scura">
+      <div class="alternanza__testo">
+        <p class="occhiello">Cene a tema · Una sera al mese</p>
+        <h2>Serate a tema al Passone</h2>
+        <p class="t-lead">Ogni mese una serata diversa, costruita attorno a un territorio o a un ingrediente di stagione: ogni portata con il suo vino. Si prenota online in un minuto.</p>
+        <a class="btn" href="/cene-a-tema/">Scopri le cene a tema</a>
+      </div>
+      <img class="alternanza__foto" src={`${H}castagne${N}-cene-a-tema.webp`} width="1296" height="1120" alt="Castagne nel riccio, sul ramo" loading="lazy" decoding="async" />
+    </section>
+
+    <section class="galleria" aria-labelledby="titolo-galleria">
+      <div class="galleria__intestazione">
+        <p class="occhiello">Il Passone</p>
+        <h2 id="titolo-galleria">Sale, giardini, tavole apparecchiate</h2>
+      </div>
+      <div class="galleria__corpo">
+        <button class="galleria__freccia galleria__freccia--indietro" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+        <ul class="galleria__traccia" data-galleria-traccia>
+          {galleria.map(([f, alt]) => (
+            <li><img src={`${H}${f}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+        <button class="galleria__freccia galleria__freccia--avanti" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
+      </div>
+    </section>
+
+    <section class="invito">
+      <FasciaCta />
+    </section>
   </main>
+  <Piede />
+
+  <script is:inline>
+    (function () {
+      var t = document.querySelector('[data-galleria-traccia]');
+      if (!t) return;
+      document.querySelectorAll('[data-galleria]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var li = t.querySelector('li');
+          var passo = li ? li.getBoundingClientRect().width + 24 : 444;
+          t.scrollBy({ left: passo * Number(b.dataset.galleria), behavior: 'smooth' });
+        });
+      });
+    })();
+  </script>
 </Layout>
