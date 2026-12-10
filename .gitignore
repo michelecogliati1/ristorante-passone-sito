@@ -1,0 +1,23 @@
+# build e dipendenze
+dist/
+.astro/
+node_modules/
+.vercel/
+
+# variabili d'ambiente: le chiavi vivono solo su Vercel
+.env
+.env.*
+!.env.example
+
+# log
+npm-debug.log*
+
+# strumenti dell'agente
+.claude/
+
+# documentazione e materiali di lavoro: restano in locale, il sito non li legge
+docs/
+materiali/
+
+.DS_Store
+.idea/

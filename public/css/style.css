@@ -1,0 +1,81 @@
+/* ════════════════════════════════════════════════════════════════════
+   Ristorante Passone · sito v2 — TUTTO il CSS del sito sta qui.
+   Token dalla Style Guide (docs/style-guide-ristorante-passone.html).
+   Niente <style> nei componenti, niente valori fuori dai token.
+   ════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Colori */
+  --colore-azione: #8A6C36;          /* oro: azioni e focus */
+  --gradiente-azione-chiaro: linear-gradient(100deg, #C2A465 0%, #EADCB8 50%, #C2A465 100%);
+  --gradiente-azione-scuro: linear-gradient(100deg, #8A6C36 0%, #A88B4E 50%, #8A6C36 100%);
+  --colore-link: #685129;            /* oro-700 */
+  --colore-scuro: #66303A;           /* amaranto: sezioni scure, piede */
+  --colore-oro-luce: #E2CF9E;        /* titoli su amaranto */
+  --colore-champagne: #EADCB8;       /* occhielli e link su amaranto */
+  --colore-titoli: #3B0A0C;          /* bordeaux, titoli sul chiaro */
+  --colore-marchio: #780307;         /* rosso storico: mai nelle azioni */
+  --colore-inchiostro: #2E241E;
+  --colore-pietra: #A89C8D;          /* mai testo */
+  --colore-bordo-campo: #817A75;
+  --colore-fondo: #F8F5EF;           /* avorio, ogni pagina */
+  --colore-fondo-alt: #ECE5D5;       /* crema */
+  --colore-carta: #FDFBF7;
+  --colore-sabbia: #D9CAAB;          /* ornamento, mai testo */
+  --colore-errore: #B5432B;   --colore-errore-fondo: #F6E9E3;
+  --colore-successo: #4C5F41; --colore-successo-fondo: #E9EEE3;
+  --colore-focus: #8A6C36;    --colore-focus-scuro: #E2CF9E;
+
+  /* Tipografia */
+  --font-display: "Marcellus", Georgia, serif;
+  --font-testo: "Karla", system-ui, sans-serif;
+  --t-h1: 3.5rem; --t-h2: 2.375rem; --t-h3: 1.6875rem; --t-h4: 1.3125rem;
+  --t-lead: 1.125rem; --t-corpo: 1rem; --t-small: .875rem; --t-micro: .719rem;
+  --lh-titolo: 1.15; --lh-corpo: 1.65;
+
+  /* Spazi e misure */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --contenuto-max: 1120px;
+  --r-s: 8px; --r-m: 14px; --r-l: 18px; --r-pill: 999px;
+  --btn-w: 256px; --btn-w-compatto: 148px; --btn-w-largo: 344px;
+  --btn-h: 52px; --btn-h-compatto: 44px; --campo-h: 52px; --tocco-min: 44px;
+
+  /* Movimento */
+  --t-micro-ms: 150ms; --t-std: 250ms; --t-entrata: 400ms;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--colore-fondo);
+  color: var(--colore-inchiostro);
+  font-family: var(--font-testo);
+  font-size: var(--t-corpo);
+  line-height: var(--lh-corpo);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--lh-titolo);
+  color: var(--colore-titoli);
+}
+
+.occhiello {
+  font-size: var(--t-small);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--colore-link);
+}
+
+/* Pagina provvisoria di staging: sparisce con la homepage vera */
+.cantiere {
+  max-width: var(--contenuto-max);
+  margin: 0 auto;
+  padding: var(--s9) var(--s5);
+  text-align: center;
+}
+.cantiere h1 { font-size: var(--t-h1); margin: var(--s3) 0; }
