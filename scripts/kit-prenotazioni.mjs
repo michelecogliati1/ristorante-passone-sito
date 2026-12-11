@@ -70,6 +70,8 @@ ${fuori.join('\n')}
 scrivi('public/css/sito.css', img(sito));
 
 // ─── Immagini ───
+// La cartella è tutta del kit: si svuota, così un'immagine tolta dal sito sparisce anche lì.
+fs.rmSync(path.join(DEST, 'public/img/sito'), { recursive: true, force: true });
 for (const p of immagini) {
   const da = path.join(SITO, 'public/img', p);
   if (!fs.existsSync(da)) { console.warn('  manca ' + p); continue; }

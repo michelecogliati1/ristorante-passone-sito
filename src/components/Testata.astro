@@ -1,6 +1,7 @@
 ---
 // Testata del Kit Figma v2: Testata/Desktop 192:416, Testata/Mobile 192:547,
-// Mega menù Matrimoni 210:25534 ed Eventi 248:34767, Menù mobile aperto 192:619.
+// Mega menù Matrimoni 210:25534 ed Eventi 248:34767 (dall'11/12/2026 senza la card: il bottone
+// sta sotto il link dell'introduzione e porta al modulo #richiesta della pagina di primo livello), Menù mobile aperto 192:619.
 // Sticky: dopo lo scroll diventa compatta (senza telefono e WhatsApp).
 // Il menù mobile ha solo le voci della testata, a fisarmonica: i link del piede restano nel piede.
 import { CONTATTI } from '../data/contatti';
@@ -16,7 +17,7 @@ const attiva = (href: string) => !base && corrente === href || (!base && href !=
 
 const MEGA: Record<'matrimoni' | 'eventi', {
   occhiello: string; titolo: string; testo: string; link: { etichetta: string; href: string };
-  gruppi: Gruppo[]; scheda: { foto: string; alt: string; titolo: string; bottone: string; href: string };
+  gruppi: Gruppo[]; bottone: { testo: string; href: string };
 }> = {
   matrimoni: {
     occhiello: 'Matrimoni',
@@ -24,13 +25,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
     testo: 'Sale, giardini e una cucina costruita con voi, nel cuore del Parco del Curone.',
     link: { etichetta: 'Scopri il matrimonio', href: '/matrimoni/' },
     gruppi: MATRIMONI,
-    scheda: {
-      foto: '/img/homepage/mega-menu-matrimoni-giardino-ristorante-passone-montevecchia.webp',
-      alt: 'Tavoli apparecchiati in giardino la sera',
-      titolo: 'Vieni a vedere sale e giardini',
-      bottone: 'Fissa un appuntamento',
-      href: '/contatti/',
-    },
+    bottone: { testo: 'Fissa un appuntamento', href: '/matrimoni/#richiesta' },
   },
   eventi: {
     occhiello: 'Eventi',
@@ -38,13 +33,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
     testo: 'Cerimonie, ricorrenze e cene aziendali, in sala o in giardino, con un menù pensato per l’occasione.',
     link: { etichetta: 'Tutti gli eventi', href: '/eventi/' },
     gruppi: EVENTI,
-    scheda: {
-      foto: '/img/homepage/mega-menu-eventi-sala-ristorante-passone-montevecchia.webp',
-      alt: 'La sala veranda apparecchiata',
-      titolo: 'Una festa su misura, chiedici un preventivo',
-      bottone: 'Richiedi un preventivo',
-      href: '/contatti/',
-    },
+    bottone: { testo: 'Richiedi un preventivo', href: '/eventi/#richiesta' },
   },
 };
 ---
@@ -90,6 +79,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
                     <p class="mega__titolo">{m.titolo}</p>
                     <p class="mega__testo">{m.testo}</p>
                     <a class="link-freccia" href={u(m.link.href)}>{m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                    <a class="btn btn--compatto" href={u(m.bottone.href)}>{m.bottone.testo}</a>
                   </div>
                   {m.gruppi.map((g) => (
                     <div class="mega__colonna">
@@ -99,13 +89,6 @@ const MEGA: Record<'matrimoni' | 'eventi', {
                       <ul>{g.voci.map((x) => <li><a href={u(x.href)} aria-current={attiva(x.href) ? 'page' : undefined}>{x.etichetta}</a></li>)}</ul>
                     </div>
                   ))}
-                  <div class="mega__scheda">
-                    <img src={m.scheda.foto} width="248" height="166" alt={m.scheda.alt} loading="lazy" decoding="async" />
-                    <div>
-                      <p class="mega__scheda-titolo">{m.scheda.titolo}</p>
-                      <a class="btn btn--compatto" href={u(m.scheda.href)}>{m.scheda.bottone}</a>
-                    </div>
-                  </div>
                 </div>
               </div>
             )}
