@@ -1,0 +1,75 @@
+---
+// Pagine non ancora costruite: ogni URL della mappa del sito (src/data/navigazione.ts)
+// risponde con una pagina «in costruzione» con testata, piede e link alle pagine vicine,
+// così la navigazione si prova già tutta. Sempre in noindex.
+// Quando una pagina vera viene costruita, il suo file in src/pages ha la precedenza
+// e la voce va tolta da qui (filtro COSTRUITE).
+import Layout from '../layouts/Layout.astro';
+import Testata from '../components/Testata.astro';
+import Piede from '../components/Piede.astro';
+import { PAGINE, PRENOTAZIONI_URL, titoloDi, type Pagina } from '../data/navigazione';
+import { CONTATTI } from '../data/contatti';
+
+export function getStaticPaths() {
+  // Pagine già costruite davvero: vanno tolte da qui, es. '/menu-alla-carta/'
+  const COSTRUITE: string[] = [];
+  return PAGINE.filter((p) => !COSTRUITE.includes(p.href)).map((p) => ({
+    params: { pagina: p.href.replace(/^\/|\/$/g, '') },
+    props: { pagina: p },
+  }));
+}
+
+const { pagina } = Astro.props as { pagina: Pagina };
+const briciole: { titolo: string; href: string }[] = [];
+let g = pagina.genitore;
+while (g) {
+  briciole.unshift({ titolo: titoloDi(g), href: g });
+  g = PAGINE.find((p) => p.href === g)?.genitore;
+}
+const figlie = PAGINE.filter((p) => p.genitore === pagina.href);
+const sorelle = pagina.genitore ? PAGINE.filter((p) => p.genitore === pagina.genitore && p.href !== pagina.href) : [];
+---
+<Layout title={`${pagina.titolo} · Ristorante Passone`} description={`${pagina.titolo} al Ristorante Passone di Montevecchia. Pagina in preparazione.`} noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="in-costruzione">
+      <div class="in-costruzione__testo">
+        <nav class="briciole" aria-label="Sei qui">
+          <ol>
+            <li><a href="/">Home</a></li>
+            {briciole.map((b) => <li><a href={b.href}>{b.titolo}</a></li>)}
+            <li aria-current="page">{pagina.titolo}</li>
+          </ol>
+        </nav>
+        <p class="occhiello">Pagina in costruzione</p>
+        <h1>{pagina.titolo}</h1>
+        <p class="t-lead">Stiamo preparando questa pagina del nuovo sito. Nel frattempo puoi chiamarci o scriverci su WhatsApp: ti rispondiamo noi.</p>
+        <div class="gruppo-bottoni">
+          {pagina.href === '/cene-a-tema/'
+            ? <a class="btn" href={PRENOTAZIONI_URL}>Prenota una serata</a>
+            : <a class="btn" href="/contatti/">Contattaci</a>}
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+      <img class="in-costruzione__marchio" src="/img/brand/logo-breve-oro-scuro.svg" width="240" height="240" alt="" />
+    </section>
+
+    {(figlie.length > 0 || sorelle.length > 0) && (
+      <section class="pagine-vicine">
+        {figlie.length > 0 && (
+          <div>
+            <h2 class="t-h3">In questa sezione</h2>
+            <ul>{figlie.map((p) => <li><a href={p.href}>{p.titolo}</a></li>)}</ul>
+          </div>
+        )}
+        {sorelle.length > 0 && (
+          <div>
+            <h2 class="t-h3">Pagine vicine</h2>
+            <ul>{sorelle.map((p) => <li><a href={p.href}>{p.titolo}</a></li>)}</ul>
+          </div>
+        )}
+      </section>
+    )}
+  </main>
+  <Piede />
+</Layout>

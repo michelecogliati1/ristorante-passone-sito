@@ -1,12 +1,47 @@
 ---
-// Testata del Kit Figma v2 (Testata/Desktop 192:416, Testata/Mobile 192:547).
-// Desktop: contatti rapidi a sinistra, logo al centro, lingua e «Prenota» a destra,
-// navigazione a cinque voci sotto. Sticky: dopo lo scroll diventa compatta
-// (senza telefono e WhatsApp). Mobile: hamburger a sinistra, logo, «Prenota» a destra.
-// I mega menù di Matrimoni ed Eventi arrivano con le rifiniture.
+// Testata del Kit Figma v2: Testata/Desktop 192:416, Testata/Mobile 192:547,
+// Mega menù Matrimoni 210:25534 ed Eventi 248:34767, Menù mobile aperto 192:619.
+// Sticky: dopo lo scroll diventa compatta (senza telefono e WhatsApp).
+// Il menù mobile ha solo le voci della testata, a fisarmonica: i link del piede restano nel piede.
 import { CONTATTI } from '../data/contatti';
-import { NAV_PRINCIPALE, PIEDE, PRENOTA_HREF } from '../data/navigazione';
+import { NAV_PRINCIPALE, MATRIMONI, EVENTI, PRENOTA_HREF, type Gruppo } from '../data/navigazione';
+
 const corrente = Astro.url.pathname;
+const attiva = (href: string) => corrente === href || (href !== '/' && corrente.startsWith(href));
+
+const MEGA: Record<'matrimoni' | 'eventi', {
+  occhiello: string; titolo: string; testo: string; link: { etichetta: string; href: string };
+  gruppi: Gruppo[]; scheda: { foto: string; alt: string; titolo: string; bottone: string; href: string };
+}> = {
+  matrimoni: {
+    occhiello: 'Matrimoni',
+    titolo: 'Il matrimonio al Passone',
+    testo: 'Sale, giardini e una cucina costruita con voi, nel cuore del Parco del Curone.',
+    link: { etichetta: 'Scopri il matrimonio', href: '/matrimoni/' },
+    gruppi: MATRIMONI,
+    scheda: {
+      foto: '/img/homepage/mega-menu-matrimoni-giardino-ristorante-passone-montevecchia.webp',
+      alt: 'Tavoli apparecchiati in giardino la sera',
+      titolo: 'Vieni a vedere sale e giardini',
+      bottone: 'Fissa un appuntamento',
+      href: '/contatti/',
+    },
+  },
+  eventi: {
+    occhiello: 'Eventi',
+    titolo: 'Le vostre feste al Passone',
+    testo: 'Cerimonie, ricorrenze e cene aziendali, in sala o in giardino, con un menù pensato per l’occasione.',
+    link: { etichetta: 'Tutti gli eventi', href: '/eventi/' },
+    gruppi: EVENTI,
+    scheda: {
+      foto: '/img/homepage/mega-menu-eventi-sala-ristorante-passone-montevecchia.webp',
+      alt: 'La sala veranda apparecchiata',
+      titolo: 'Una festa su misura, chiedici un preventivo',
+      bottone: 'Richiedi un preventivo',
+      href: '/contatti/',
+    },
+  },
+};
 ---
 <header class="testata" data-testata>
   <div class="testata__riga">
@@ -28,34 +63,93 @@ const corrente = Astro.url.pathname;
       <a class="btn btn--compatto testata__prenota" href={PRENOTA_HREF}>Prenota</a>
     </div>
   </div>
+
   <nav class="testata__nav" aria-label="Principale">
-    <ul>
-      {NAV_PRINCIPALE.map((v) => (
-        <li>
-          <a class="voce-menu" href={v.href} aria-current={corrente.startsWith(v.href) ? 'page' : undefined}>
-            {v.etichetta}
-            {v.sottomenu && <img src="/img/icone/freccia-giu.svg" width="16" height="16" alt="" />}
-          </a>
-        </li>
-      ))}
+    <ul class="testata__voci">
+      {NAV_PRINCIPALE.map((v) => {
+        const m = v.mega ? MEGA[v.mega] : null;
+        return (
+          <li class={m ? 'ha-mega' : undefined} data-mega={v.mega}>
+            <a class="voce-menu" href={v.href} aria-current={attiva(v.href) ? 'page' : undefined}>{v.etichetta}</a>
+            {m && (
+              <button class="voce-menu__apri" type="button" aria-expanded="false" aria-controls={`mega-${v.mega}`} data-apri-mega>
+                <img src="/img/icone/freccia-giu.svg" width="16" height="16" alt="" />
+                <span class="solo-lettori">Apri il sottomenù {v.etichetta}</span>
+              </button>
+            )}
+            {m && (
+              <div class="mega" id={`mega-${v.mega}`}>
+                <div class="mega__interno">
+                  <div class="mega__intro">
+                    <p class="occhiello">{m.occhiello}</p>
+                    <p class="mega__titolo">{m.titolo}</p>
+                    <p class="mega__testo">{m.testo}</p>
+                    <a class="link-freccia" href={m.link.href}>{m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                  </div>
+                  {m.gruppi.map((g) => (
+                    <div class="mega__colonna">
+                      {g.href
+                        ? <a class="mega__categoria" href={g.href}>{g.titolo} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                        : <p class="mega__categoria">{g.titolo}</p>}
+                      <ul>{g.voci.map((x) => <li><a href={x.href} aria-current={attiva(x.href) ? 'page' : undefined}>{x.etichetta}</a></li>)}</ul>
+                    </div>
+                  ))}
+                  <div class="mega__scheda">
+                    <img src={m.scheda.foto} width="248" height="166" alt={m.scheda.alt} loading="lazy" decoding="async" />
+                    <div>
+                      <p class="mega__scheda-titolo">{m.scheda.titolo}</p>
+                      <a class="btn btn--compatto" href={m.scheda.href}>{m.scheda.bottone}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </nav>
 </header>
 
 <div class="menu-mobile" id="menu-mobile" hidden data-menu-mobile>
   <nav aria-label="Menù del sito">
-    <ul class="menu-mobile__principale">
-      {NAV_PRINCIPALE.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}
+    <ul class="menu-mobile__voci">
+      {NAV_PRINCIPALE.map((v) => {
+        const m = v.mega ? MEGA[v.mega] : null;
+        if (!m && !v.figli) {
+          return <li><a class="menu-mobile__voce" href={v.href}>{v.etichetta}<img src="/img/icone/freccia-destra-22.svg" width="22" height="22" alt="" /></a></li>;
+        }
+        return (
+          <li>
+            <details class="menu-mobile__ramo">
+              <summary class="menu-mobile__voce">{v.etichetta}<span class="menu-mobile__segno" aria-hidden="true"></span></summary>
+              <div class="menu-mobile__sotto">
+                {v.figli && v.figli.map((x) => (
+                  <a class="menu-mobile__link-forte" href={x.href} target={x.esterno ? '_blank' : undefined} rel={x.esterno ? 'noopener' : undefined}>{x.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                ))}
+                {m && <a class="menu-mobile__link-forte" href={m.link.href}>{m.link.etichetta === 'Scopri il matrimonio' ? m.titolo : m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                {m && m.gruppi.map((g) => (
+                  <details class="menu-mobile__categoria">
+                    <summary>{g.titolo}<span class="menu-mobile__segno menu-mobile__segno--piccolo" aria-hidden="true"></span></summary>
+                    <div class="menu-mobile__elenco">
+                      {g.href && <a class="menu-mobile__tutto" href={g.href}>Tutto {g.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                      <ul>{g.voci.map((x) => <li><a href={x.href}>{x.etichetta}</a></li>)}</ul>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </details>
+          </li>
+        );
+      })}
     </ul>
-    {PIEDE.map((g) => (
-      <div class="menu-mobile__gruppo">
-        <p class="occhiello">{g.titolo}</p>
-        <ul>{g.voci.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}</ul>
-      </div>
-    ))}
     <div class="menu-mobile__contatti">
-      <a class="btn" href={CONTATTI.telefonoHref}>Chiama {CONTATTI.telefono}</a>
-      <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+      <p class="occhiello">Chiamaci o scrivici</p>
+      <div class="menu-mobile__bottoni">
+        <a class="btn btn--secondario btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="menu-mobile">{CONTATTI.telefono}</a>
+        <a class="btn btn--secondario btn--compatto" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="menu-mobile">WhatsApp</a>
+      </div>
+      <p class="menu-mobile__orari">{CONTATTI.orari.join(' · ')}</p>
     </div>
   </nav>
 </div>
@@ -63,9 +157,8 @@ const corrente = Astro.url.pathname;
 <script is:inline>
   (function () {
     var t = document.querySelector('[data-testata]');
-    var b = document.querySelector('[data-apri-menu]');
-    var m = document.querySelector('[data-menu-mobile]');
     if (!t) return;
+    // Testata compatta dopo lo scroll
     var compatta = false;
     function scorri() {
       var c = window.scrollY > 120;
@@ -73,6 +166,28 @@ const corrente = Astro.url.pathname;
     }
     window.addEventListener('scroll', scorri, { passive: true });
     scorri();
+
+    // Mega menù: si aprono al passaggio del mouse (CSS) e con la freccia, da tastiera o al tocco
+    var bottoni = t.querySelectorAll('[data-apri-mega]');
+    function chiudiTutti(tranne) {
+      bottoni.forEach(function (x) {
+        if (x !== tranne) { x.setAttribute('aria-expanded', 'false'); x.parentElement.classList.remove('mega-aperto'); }
+      });
+    }
+    bottoni.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var aperto = b.getAttribute('aria-expanded') === 'true';
+        chiudiTutti(b);
+        b.setAttribute('aria-expanded', String(!aperto));
+        b.parentElement.classList.toggle('mega-aperto', !aperto);
+      });
+    });
+    document.addEventListener('click', function (e) { if (!t.contains(e.target)) chiudiTutti(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudiTutti(); });
+
+    // Menù mobile
+    var b = document.querySelector('[data-apri-menu]');
+    var m = document.querySelector('[data-menu-mobile]');
     if (b && m) {
       b.addEventListener('click', function () {
         var aperto = b.getAttribute('aria-expanded') === 'true';

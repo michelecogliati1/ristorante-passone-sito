@@ -1,0 +1,89 @@
+---
+// Mappa del sito (Figma 251:36703): tutte le pagine, nello stesso ordine del menù.
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE, PRENOTAZIONI_URL } from '../../data/navigazione';
+import { CONTATTI } from '../../data/contatti';
+
+type Riga = { titolo: string; href: string; livello?: number; esterno?: boolean };
+const colonne: { titolo: string; righe: Riga[] }[][] = [
+  [
+    { titolo: 'Il ristorante', righe: [
+      { titolo: 'Homepage', href: '/' },
+      { titolo: 'Menù alla carta', href: '/menu-alla-carta/' },
+      { titolo: 'Cene a tema', href: '/cene-a-tema/' },
+      { titolo: 'Prenotazioni serate', href: PRENOTAZIONI_URL, esterno: true },
+      { titolo: 'Contatti', href: '/contatti/' },
+    ] },
+    { titolo: 'Eventi', righe: [
+      { titolo: 'Eventi', href: '/eventi/' },
+      ...EVENTI.flatMap((g) => g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 1 }))),
+    ] },
+    { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href })) },
+    { titolo: 'Informazioni', righe: [
+      { titolo: 'Privacy', href: CONTATTI.privacy, esterno: true },
+      { titolo: 'Cookie policy', href: CONTATTI.cookie, esterno: true },
+      { titolo: 'Mappa del sito', href: '/sitemap/' },
+    ] },
+  ],
+  [
+    { titolo: 'Chi siamo', righe: [
+      { titolo: 'Chi siamo', href: '/chi-siamo/' },
+      ...CHI_SIAMO.voci.flatMap((v) => [
+        { titolo: v.etichetta, href: v.href, livello: 1 },
+        ...(v.href === '/chi-siamo/le-sale/' ? SALE.map((s) => ({ titolo: s.etichetta, href: s.href, livello: 2 })) : []),
+      ]),
+    ] },
+  ],
+  [
+    { titolo: 'Matrimoni', righe: [
+      { titolo: 'Matrimoni', href: '/matrimoni/' },
+      ...MATRIMONI.slice(0, 2).flatMap((g) => [
+        { titolo: g.titolo, href: g.href!, livello: 1 },
+        ...g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 2 })),
+      ]),
+    ] },
+  ],
+  [
+    { titolo: 'Matrimoni', righe: MATRIMONI.slice(2).flatMap((g) => [
+      { titolo: g.titolo, href: g.href!, livello: 1 },
+      ...g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 2 })),
+    ]) },
+  ],
+];
+const mostra = (h: string) => (h.startsWith('http') ? h.replace(/^https?:\/\//, '').replace(/\/$/, '') + ' · link esterno' : h);
+---
+<Layout title="Mappa del sito · Ristorante Passone" description="Tutte le pagine del sito del Ristorante Passone di Montevecchia, nello stesso ordine del menù.">
+  <Testata />
+  <main id="contenuto">
+    <section class="testa-pagina sezione--cerimonie">
+      <div class="contenuto-largo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Mappa del sito</li></ol></nav>
+        <p class="occhiello">Mappa del sito</p>
+        <h1>Tutte le pagine del sito</h1>
+        <p class="t-lead">Ogni pagina del Ristorante Passone con il suo indirizzo, nello stesso ordine del menù.</p>
+      </div>
+    </section>
+    <section class="mappa contenuto-largo">
+      {colonne.map((col) => (
+        <div class="mappa__colonna">
+          {col.map((b) => (
+            <div class="mappa__blocco">
+              <h2 class="t-h4">{b.titolo}</h2>
+              <ul>
+                {b.righe.map((r) => (
+                  <li class={r.livello ? `mappa__livello-${r.livello}` : undefined}>
+                    <a href={r.href} target={r.esterno ? '_blank' : undefined} rel={r.esterno ? 'noopener' : undefined}>{r.titolo}</a>
+                    <span>{mostra(r.href)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  </main>
+  <Piede />
+</Layout>
