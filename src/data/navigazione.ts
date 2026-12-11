@@ -5,6 +5,7 @@
 export interface Voce { etichetta: string; href: string; esterno?: boolean }
 export interface Gruppo { titolo: string; href?: string; voci: Voce[] }
 
+// Modulo di prenotazione delle cene a tema: si raggiunge SOLO dalla pagina Cene a tema, con «Prenota online»
 export const PRENOTAZIONI_URL = 'https://prenotazioni.ristorantepassone.it/';
 
 /** «Prenota» porta alla pagina Contatti (annotazione della testata nel Figma). */
@@ -109,15 +110,9 @@ export const STRUTTURE: Voce[] = [
 ];
 
 // ─── Testata: cinque voci ───
-export interface VoceNav extends Voce { mega?: 'matrimoni' | 'eventi'; figli?: Voce[] }
+export interface VoceNav extends Voce { mega?: 'matrimoni' | 'eventi' }
 export const NAV_PRINCIPALE: VoceNav[] = [
-  {
-    etichetta: 'Menù', href: '/menu-alla-carta/',
-    figli: [
-      { etichetta: 'Menù alla carta', href: '/menu-alla-carta/' },
-      { etichetta: 'Prenotazioni serate', href: PRENOTAZIONI_URL, esterno: true },
-    ],
-  },
+  { etichetta: 'Menù', href: '/menu-alla-carta/' },
   { etichetta: 'Cene a tema', href: '/cene-a-tema/' },
   { etichetta: 'Matrimoni', href: '/matrimoni/', mega: 'matrimoni' },
   { etichetta: 'Eventi', href: '/eventi/', mega: 'eventi' },

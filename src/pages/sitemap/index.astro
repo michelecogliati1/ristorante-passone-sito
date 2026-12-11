@@ -3,7 +3,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
-import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE, PRENOTAZIONI_URL } from '../../data/navigazione';
+import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE } from '../../data/navigazione';
 import { CONTATTI } from '../../data/contatti';
 
 type Riga = { titolo: string; href: string; livello?: number; esterno?: boolean };
@@ -13,7 +13,6 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
       { titolo: 'Homepage', href: '/' },
       { titolo: 'Menù alla carta', href: '/menu-alla-carta/' },
       { titolo: 'Cene a tema', href: '/cene-a-tema/' },
-      { titolo: 'Prenotazioni serate', href: PRENOTAZIONI_URL, esterno: true },
       { titolo: 'Contatti', href: '/contatti/' },
     ] },
     { titolo: 'Eventi', righe: [

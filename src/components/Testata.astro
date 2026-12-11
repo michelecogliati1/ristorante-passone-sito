@@ -6,8 +6,13 @@
 import { CONTATTI } from '../data/contatti';
 import { NAV_PRINCIPALE, MATRIMONI, EVENTI, PRENOTA_HREF, type Gruppo } from '../data/navigazione';
 
+// Gli stessi componenti girano anche nel sito prenotazioni (copiati con npm.cmd run kit):
+// lì base è l'indirizzo del sito e il bottone porta al modulo, con «Prenota online».
+interface Props { base?: string; cta?: { testo: string; href: string } }
+const { base = '', cta = { testo: 'Prenota', href: PRENOTA_HREF } } = Astro.props;
+const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 const corrente = Astro.url.pathname;
-const attiva = (href: string) => corrente === href || (href !== '/' && corrente.startsWith(href));
+const attiva = (href: string) => !base && corrente === href || (!base && href !== '/' && corrente.startsWith(href));
 
 const MEGA: Record<'matrimoni' | 'eventi', {
   occhiello: string; titolo: string; testo: string; link: { etichetta: string; href: string };
@@ -51,16 +56,16 @@ const MEGA: Record<'matrimoni' | 'eventi', {
         <span class="solo-lettori">Apri il menù</span>
       </button>
       <ul class="testata__contatti">
-        <li><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="testata"><img src="/img/icone/telefono.svg" width="18" height="18" alt="" />{CONTATTI.telefono}</a></li>
-        <li><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="testata"><img src="/img/icone/whatsapp.svg" width="18" height="18" alt="" />WhatsApp</a></li>
+        <li><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="testata" data-telefono-link><img src="/img/icone/telefono.svg" width="18" height="18" alt="" />{CONTATTI.telefono}</a></li>
+        <li><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="testata" data-whatsapp-link><img src="/img/icone/whatsapp.svg" width="18" height="18" alt="" />WhatsApp</a></li>
       </ul>
     </div>
-    <a class="testata__logo" href="/" aria-label="Ristorante Passone, homepage">
+    <a class="testata__logo" href={u("/")} aria-label="Ristorante Passone, homepage">
       <img src="/img/brand/logo-esteso-oro-scuro.svg" width="174" height="68" alt="Ristorante Passone" />
     </a>
     <div class="testata__lato testata__lato--destra">
       <span class="testata__lingue" title="La versione inglese arriverà più avanti">IT · EN</span>
-      <a class="btn btn--compatto testata__prenota" href={PRENOTA_HREF}>Prenota</a>
+      <a class="btn btn--compatto testata__prenota" href={cta.href}>{cta.testo}</a>
     </div>
   </div>
 
@@ -70,7 +75,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
         const m = v.mega ? MEGA[v.mega] : null;
         return (
           <li class={m ? 'ha-mega' : undefined} data-mega={v.mega}>
-            <a class="voce-menu" href={v.href} aria-current={attiva(v.href) ? 'page' : undefined}>{v.etichetta}</a>
+            <a class="voce-menu" href={u(v.href)} aria-current={attiva(v.href) ? 'page' : undefined}>{v.etichetta}</a>
             {m && (
               <button class="voce-menu__apri" type="button" aria-expanded="false" aria-controls={`mega-${v.mega}`} data-apri-mega>
                 <img src="/img/icone/freccia-giu.svg" width="16" height="16" alt="" />
@@ -84,21 +89,21 @@ const MEGA: Record<'matrimoni' | 'eventi', {
                     <p class="occhiello">{m.occhiello}</p>
                     <p class="mega__titolo">{m.titolo}</p>
                     <p class="mega__testo">{m.testo}</p>
-                    <a class="link-freccia" href={m.link.href}>{m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                    <a class="link-freccia" href={u(m.link.href)}>{m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
                   </div>
                   {m.gruppi.map((g) => (
                     <div class="mega__colonna">
                       {g.href
-                        ? <a class="mega__categoria" href={g.href}>{g.titolo} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+                        ? <a class="mega__categoria" href={u(g.href)}>{g.titolo} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
                         : <p class="mega__categoria">{g.titolo}</p>}
-                      <ul>{g.voci.map((x) => <li><a href={x.href} aria-current={attiva(x.href) ? 'page' : undefined}>{x.etichetta}</a></li>)}</ul>
+                      <ul>{g.voci.map((x) => <li><a href={u(x.href)} aria-current={attiva(x.href) ? 'page' : undefined}>{x.etichetta}</a></li>)}</ul>
                     </div>
                   ))}
                   <div class="mega__scheda">
                     <img src={m.scheda.foto} width="248" height="166" alt={m.scheda.alt} loading="lazy" decoding="async" />
                     <div>
                       <p class="mega__scheda-titolo">{m.scheda.titolo}</p>
-                      <a class="btn btn--compatto" href={m.scheda.href}>{m.scheda.bottone}</a>
+                      <a class="btn btn--compatto" href={u(m.scheda.href)}>{m.scheda.bottone}</a>
                     </div>
                   </div>
                 </div>
@@ -116,24 +121,21 @@ const MEGA: Record<'matrimoni' | 'eventi', {
     <ul class="menu-mobile__voci">
       {NAV_PRINCIPALE.map((v) => {
         const m = v.mega ? MEGA[v.mega] : null;
-        if (!m && !v.figli) {
-          return <li><a class="menu-mobile__voce" href={v.href}>{v.etichetta}<img src="/img/icone/freccia-destra-22.svg" width="22" height="22" alt="" /></a></li>;
+        if (!m) {
+          return <li><a class="menu-mobile__voce" href={u(v.href)}>{v.etichetta}<img src="/img/icone/freccia-destra-22.svg" width="22" height="22" alt="" /></a></li>;
         }
         return (
           <li>
             <details class="menu-mobile__ramo">
               <summary class="menu-mobile__voce">{v.etichetta}<span class="menu-mobile__segno" aria-hidden="true"></span></summary>
               <div class="menu-mobile__sotto">
-                {v.figli && v.figli.map((x) => (
-                  <a class="menu-mobile__link-forte" href={x.href} target={x.esterno ? '_blank' : undefined} rel={x.esterno ? 'noopener' : undefined}>{x.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
-                ))}
-                {m && <a class="menu-mobile__link-forte" href={m.link.href}>{m.link.etichetta === 'Scopri il matrimonio' ? m.titolo : m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                {m && <a class="menu-mobile__link-forte" href={u(m.link.href)}>{m.link.etichetta === 'Scopri il matrimonio' ? m.titolo : m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
                 {m && m.gruppi.map((g) => (
                   <details class="menu-mobile__categoria">
                     <summary>{g.titolo}<span class="menu-mobile__segno menu-mobile__segno--piccolo" aria-hidden="true"></span></summary>
                     <div class="menu-mobile__elenco">
-                      {g.href && <a class="menu-mobile__tutto" href={g.href}>Tutto {g.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
-                      <ul>{g.voci.map((x) => <li><a href={x.href}>{x.etichetta}</a></li>)}</ul>
+                      {g.href && <a class="menu-mobile__tutto" href={u(g.href)}>Tutto {g.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                      <ul>{g.voci.map((x) => <li><a href={u(x.href)}>{x.etichetta}</a></li>)}</ul>
                     </div>
                   </details>
                 ))}
@@ -146,8 +148,8 @@ const MEGA: Record<'matrimoni' | 'eventi', {
     <div class="menu-mobile__contatti">
       <p class="occhiello">Chiamaci o scrivici</p>
       <div class="menu-mobile__bottoni">
-        <a class="btn btn--secondario btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="menu-mobile">{CONTATTI.telefono}</a>
-        <a class="btn btn--secondario btn--compatto" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="menu-mobile">WhatsApp</a>
+        <a class="btn btn--secondario btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="menu-mobile" data-telefono-link>{CONTATTI.telefono}</a>
+        <a class="btn btn--secondario btn--compatto" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="menu-mobile" data-whatsapp-link>WhatsApp</a>
       </div>
       <p class="menu-mobile__orari">{CONTATTI.orari.join(' · ')}</p>
     </div>

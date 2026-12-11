@@ -35,6 +35,7 @@ Una pagina si costruisce **solo dopo il via sul suo frame** in Figma.
 | `public/css/style.css` | **Tutto il CSS.** Token in testa, indice per sezioni |
 | `public/fonts/` | Marcellus e Karla in self-hosting (OFL, licenze accanto ai file) |
 | `src/pages/prova-token/` | Banco dei token: sempre noindex, mai nella sitemap |
+| `scripts/kit-prenotazioni.mjs` | `npm.cmd run kit`: copia testata, piede, dati e il loro CSS nel sito prenotazioni (piano §13.4). Dopo ogni modifica a testata, piede o navigazione si rilancia |
 | `vercel.json` | `X-Robots-Tag: noindex` sull'host di staging, cache, più avanti i redirect |
 | `docs/`, `materiali/` | Solo in locale, fuori dal repository |
 

@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "kit": "node scripts/kit-prenotazioni.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.4",

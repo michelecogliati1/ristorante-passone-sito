@@ -457,7 +457,7 @@ a.mega__categoria:hover { color: var(--colore-link); }
 .mega__scheda img { width: 248px; height: 166px; object-fit: cover; }
 .mega__scheda > div { display: flex; flex-direction: column; gap: 10px; padding: var(--s1) var(--s4) var(--s2); }
 .mega__scheda-titolo { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.3; color: var(--colore-titoli); }
-.mega__scheda .btn { min-width: 100%; }
+.mega__scheda .btn { min-width: 100%; padding-inline: var(--s3); white-space: nowrap; }
 
 /* Menù mobile (Kit 192:619): solo le voci della testata, a fisarmonica */
 .menu-mobile {
@@ -506,12 +506,13 @@ details[open] > summary > .menu-mobile__segno { background-image: url(/img/icone
 html.menu-aperto { overflow: hidden; }
 
 @media (max-width: 900px) {
-  .testata__riga { height: 64px; padding-inline: 12px; grid-template-columns: 104px 1fr 104px; }
+  /* colonne laterali uguali (logo al centro) ma larghe quanto serve: nel sito prenotazioni il bottone è «Prenota online» */
+  .testata__riga { height: 64px; padding-inline: 12px; grid-template-columns: minmax(104px, 1fr) auto minmax(104px, 1fr); gap: var(--s2); }
   .testata__logo { justify-self: center; }
   .testata__logo img, .testata--compatta .testata__logo img { width: 108px; }
   .testata__hamburger { display: inline-flex; }
   .testata__contatti, .testata__lingue, .testata__nav { display: none; }
-  .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 var(--s5); }
+  .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 14px; white-space: nowrap; }
 }
 
 /* ═══ 11. Card servizio (Kit 231:32136) ═══ */
@@ -583,6 +584,7 @@ html.menu-aperto { overflow: hidden; }
 .piede__legale { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); font-size: .8125rem; line-height: 1.5; }
 .piede__link-legali { display: flex; gap: var(--s5); margin-top: 14px; }
 .piede__link-legali a { text-decoration: underline; }
+.piede__preferenze { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .piede__social { display: flex; gap: var(--s3); }
 .piede__social a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--o-300); border-radius: var(--r-pill); }
 

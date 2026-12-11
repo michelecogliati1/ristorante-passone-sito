@@ -3,25 +3,30 @@
 // Fondo amaranto profondo, logo oro, quattro colonne; su mobile i link diventano pillole.
 import { CONTATTI } from '../data/contatti';
 import { PIEDE, PRENOTA_HREF } from '../data/navigazione';
+// Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
+// e il link alle preferenze del banner cookie di quel sito.
+interface Props { base?: string; cta?: { testo: string; href: string }; preferenzeCookie?: boolean }
+const { base = '', cta = { testo: 'Prenota', href: PRENOTA_HREF }, preferenzeCookie = false } = Astro.props;
+const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 ---
 <footer class="piede">
   <div class="piede__colonne">
     <div class="piede__marchio">
       <img src="/img/brand/logo-esteso-oro.svg" width="194" height="76" alt="Ristorante Passone" loading="lazy" />
       <p>Cucina brianzola dal 1953 nel Parco Regionale della Valle del Curone.</p>
-      <a class="btn btn--chiaro btn--compatto" href={PRENOTA_HREF}>Prenota</a>
+      <a class="btn btn--chiaro btn--compatto" href={cta.href}>{cta.testo}</a>
     </div>
     {PIEDE.map((g) => (
       <div class="piede__gruppo">
         <h2 class="piede__titolo">{g.titolo}</h2>
-        <ul>{g.voci.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}</ul>
+        <ul>{g.voci.map((v) => <li><a href={u(v.href)}>{v.etichetta}</a></li>)}</ul>
       </div>
     ))}
     <div class="piede__gruppo piede__contatti">
       <h2 class="piede__titolo">Contatti</h2>
       <ul>
         <li><img src="/img/icone/luogo-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="piede">{CONTATTI.via}<br />{CONTATTI.citta}</a></li>
-        <li><img src="/img/icone/telefono-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="piede">{CONTATTI.telefono}</a></li>
+        <li><img src="/img/icone/telefono-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="piede" data-telefono-link>{CONTATTI.telefono}</a></li>
         <li><img src="/img/icone/email-chiaro.svg" width="18" height="18" alt="" /><a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a></li>
         <li><img src="/img/icone/orari-chiaro.svg" width="18" height="18" alt="" /><span>{CONTATTI.orari.map((o, i) => <>{o}{i < CONTATTI.orari.length - 1 && <br />}</>)}</span></li>
       </ul>
@@ -35,7 +40,8 @@ import { PIEDE, PRENOTA_HREF } from '../data/navigazione';
       <p class="piede__link-legali">
         <a href={CONTATTI.privacy} target="_blank" rel="noopener">Privacy</a>
         <a href={CONTATTI.cookie} target="_blank" rel="noopener">Cookie policy</a>
-        <a href="/sitemap/">Mappa del sito</a>
+        <a href={u("/sitemap/")}>Mappa del sito</a>
+        {preferenzeCookie && <button type="button" class="piede__preferenze" data-apri-consenso>Preferenze cookie</button>}
       </p>
     </div>
     <ul class="piede__social">
