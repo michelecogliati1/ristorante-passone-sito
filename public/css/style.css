@@ -68,9 +68,6 @@
 
   /* Fondo scuro di piede e fascia modulo, e registro «Cerimonie» — pannello «Decisioni di design · v2» */
   --colore-fondo-scuro: #461E25;  /* amaranto profondo */
-  /* PROVA 11/12/2026: amaranto al 10% sull'avorio (palette Figma 252:37252, prima casella della scala
-     Amaranto). Fondo chiaro della stessa famiglia delle fasce scure, al posto del lino. */
-  --colore-velo-amaranto: color-mix(in srgb, var(--colore-scuro) 10%, var(--colore-fondo));
   --colore-lino: #F1E8D6;
   --colore-cotto: #84453F;        /* ancora da trovare nei frame: non usato */
   --velo-hero: linear-gradient(180deg, rgb(46 36 31 / .42) 0%, rgb(46 36 31 / .62) 50%, rgb(46 36 31 / .9) 100%);
@@ -194,7 +191,6 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
 .sezione { padding-block: var(--s9); }
 .sezione--alt { background: var(--colore-fondo-alt); }
 .sezione--cerimonie { background: var(--colore-lino); }
-.sezione--velo-amaranto { background: var(--colore-velo-amaranto); }
 
 /* Sezione scura (amaranto): titoli oro luce, occhielli e link champagne */
 .sezione--scura {
