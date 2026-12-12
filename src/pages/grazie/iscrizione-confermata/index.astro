@@ -1,0 +1,90 @@
+---
+// Secondo passo: si arriva dal link dell'email, /grazie/iscrizione-confermata/#t=<codice>.
+// Il codice sta dopo il «#», quindi non passa dai log del server; la conferma parte solo
+// da qui, con una POST, così l'antivirus della posta che apre il link non iscrive nessuno.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import { CONTATTI } from '../../../data/contatti';
+---
+<Layout title="Iscrizione confermata · Ristorante Passone" description="Conferma dell'iscrizione alle anteprime del Ristorante Passone." noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="grazie" data-conferma>
+      <p class="occhiello">Iscrizione alle anteprime</p>
+
+      <div data-stato="attesa">
+        <h1>Un attimo…</h1>
+        <p class="t-lead">Stiamo confermando la tua iscrizione.</p>
+      </div>
+
+      <div data-stato="ok" hidden>
+        <h1>Iscrizione confermata</h1>
+        <p class="t-lead">Grazie. Da adesso ti scriviamo noi per email e su WhatsApp quando c’è una novità: il menù della prossima cena a tema, le feste, i regali.</p>
+        <p>Per non perderci, salva il nostro numero WhatsApp <strong>{CONTATTI.whatsapp}</strong> in rubrica.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href="/cene-a-tema/">Scopri le cene a tema</a>
+          <a class="btn btn--secondario" href="/">Vai al sito</a>
+        </div>
+      </div>
+
+      <div data-stato="scaduto" hidden>
+        <h1>Il link è scaduto</h1>
+        <p class="t-lead">Il link di conferma vale 7 giorni. Iscriviti di nuovo: ti mandiamo subito un’email nuova.</p>
+        <div class="gruppo-bottoni"><a class="btn" href="/cene-a-tema/#anteprime">Iscriviti di nuovo</a></div>
+      </div>
+
+      <div data-stato="non-valido" hidden>
+        <h1>Questo link non funziona</h1>
+        <p class="t-lead">Forse è stato copiato a metà. Apri di nuovo l’email e tocca il pulsante, oppure iscriviti di nuovo. Se avevi già confermato, sei già iscritto.</p>
+        <div class="gruppo-bottoni"><a class="btn" href="/cene-a-tema/#anteprime">Iscriviti di nuovo</a></div>
+      </div>
+
+      <div data-stato="errore" hidden>
+        <h1>Non siamo riusciti a confermare</h1>
+        <p class="t-lead">È un problema nostro, non tuo. Riprova tra qualche minuto dallo stesso link, oppure scrivici e ti iscriviamo noi.</p>
+        <div class="gruppo-bottoni">
+          <button class="btn" type="button" data-riprova>Riprova</button>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline>
+  (function () {
+    var box = document.querySelector('[data-conferma]');
+    var m = /[#&]t=([A-Za-z0-9_-]+)/.exec(location.hash);
+    var codice = m ? m[1] : sessionStorage.getItem('iscrizione-codice');
+    // Il codice esce subito dalla barra degli indirizzi; resta solo per il «Riprova» di questa scheda
+    if (m) {
+      sessionStorage.setItem('iscrizione-codice', codice);
+      history.replaceState(null, '', location.pathname);
+    }
+    function stato(s) {
+      box.querySelectorAll('[data-stato]').forEach(function (d) { d.hidden = d.dataset.stato !== s; });
+      var h = box.querySelector('[data-stato="' + s + '"] h1');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+    }
+    function conferma() {
+      if (!codice) return stato('non-valido');
+      stato('attesa');
+      fetch('/api/conferma-iscrizione/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice: codice }) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'brevo' }; }); })
+        .then(function (j) {
+          if (j.ok) {
+            sessionStorage.removeItem('iscrizione-codice');
+            stato('ok');
+            (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_confermata', fonte: j.fonte || 'sito' });
+            return;
+          }
+          stato(j.errore === 'scaduto' ? 'scaduto' : j.errore === 'non-valido' ? 'non-valido' : 'errore');
+        })
+        .catch(function () { stato('errore'); });
+    }
+    box.querySelector('[data-riprova]').addEventListener('click', conferma);
+    conferma();
+  })();
+</script>

@@ -1,0 +1,140 @@
+---
+// Modulo di iscrizione alle anteprime (lista Brevo #2), con doppia conferma.
+// Server: src/pages/api/iscrizione.ts. Piano §5.
+//
+// Stessi dati del vecchio modulo sibforms: nome, cognome, email e WhatsApp obbligatori, più
+// le quattro preferenze che in Brevo sono attributi booleani. `fonte` dice da dove arriva
+// (cene-a-tema, piede, popup) e finisce solo nei tag dell'email e nel dataLayer, mai dati personali.
+import { CONTATTI } from '../data/contatti';
+import { PREFERENZE } from '../lib/iscrizione';
+
+interface Props { fonte?: 'cene-a-tema' | 'piede' | 'popup' | 'sito'; id?: string }
+const { fonte = 'sito', id = 'modulo-iscrizione' } = Astro.props;
+const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
+---
+<form class="modulo-iscrizione" id={id} data-iscrizione data-fonte={fonte} novalidate>
+  <div class="modulo-iscrizione__griglia">
+    <div class="campo">
+      <label for={`${id}-nome`}>Nome</label>
+      <input id={`${id}-nome`} name="nome" type="text" autocomplete="given-name" maxlength="60" required />
+      <p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p>
+    </div>
+    <div class="campo">
+      <label for={`${id}-cognome`}>Cognome</label>
+      <input id={`${id}-cognome`} name="cognome" type="text" autocomplete="family-name" maxlength="60" required />
+      <p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p>
+    </div>
+    <div class="campo">
+      <label for={`${id}-email`}>Email</label>
+      <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required />
+      <p class="campo__errore" data-errore="email">Controlla l’indirizzo email.</p>
+    </div>
+    <div class="campo">
+      <label for={`${id}-whatsapp`}>Cellulare WhatsApp</label>
+      <input id={`${id}-whatsapp`} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="351 123 4567" required />
+      <p class="campo__errore" data-errore="whatsapp">Scrivi un cellulare, anche con il prefisso +39.</p>
+    </div>
+  </div>
+
+  <fieldset class="modulo-iscrizione__preferenze">
+    <legend>Cosa vuoi ricevere</legend>
+    {PREFERENZE.map((p) => (
+      <label class="scelta">
+        <input type="checkbox" name="preferenze" value={p.attributo} checked={p.attributo === preselezionata} />
+        <span><strong>{p.etichetta}</strong> <span class="scelta__nota">{p.nota}</span></span>
+      </label>
+    ))}
+    <p class="campo__errore" data-errore="preferenze">Scegli almeno un argomento.</p>
+  </fieldset>
+
+  <label class="scelta scelta--privacy">
+    <input type="checkbox" name="privacy" required />
+    <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio.</span>
+  </label>
+  <p class="campo__errore" data-errore="privacy">Serve il consenso per poterti scrivere.</p>
+
+  <!-- Trappola per i programmi automatici: le persone non la vedono -->
+  <div class="modulo-iscrizione__trappola" aria-hidden="true">
+    <label>Sito web <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="modulo-iscrizione__invio">
+    <button class="btn" type="submit">Iscriviti alle anteprime</button>
+    <p class="t-small">Ti mandiamo un’email per confermare: senza conferma non ti scriviamo.</p>
+  </div>
+  <div class="modulo-iscrizione__avviso" data-avviso role="alert" hidden>
+    <p data-avviso-testo></p>
+    <p>Puoi anche chiamarci al <a href={CONTATTI.telefonoHref}>{CONTATTI.telefono}</a> o scriverci su <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener">WhatsApp</a>.</p>
+  </div>
+</form>
+
+<script is:inline>
+  (function () {
+    var MESSAGGI = {
+      'non-configurato': 'Le iscrizioni non sono ancora attive su questo sito.',
+      invio: 'Non siamo riusciti a mandarti l’email di conferma. Riprova tra qualche minuto.',
+      campi: 'Controlla i campi segnati.',
+      rete: 'Sembra che la connessione si sia interrotta. Riprova.',
+    };
+    document.querySelectorAll('[data-iscrizione]').forEach(function (form) {
+      if (form.dataset.pronto) return;
+      form.dataset.pronto = '1';
+      var bottone = form.querySelector('button[type=submit]');
+      var avviso = form.querySelector('[data-avviso]');
+
+      function segna(campi) {
+        form.querySelectorAll('[data-errore]').forEach(function (e) {
+          var errato = campi.indexOf(e.dataset.errore) !== -1;
+          e.classList.toggle('campo__errore--visibile', errato);
+          var input = form.querySelector('[name="' + e.dataset.errore + '"]');
+          if (input && input.type !== 'checkbox') input.setAttribute('aria-invalid', errato ? 'true' : 'false');
+        });
+        var primo = campi.length && form.querySelector('[name="' + campi[0] + '"]');
+        if (primo) primo.focus();
+      }
+      function mostra(chiave) {
+        avviso.querySelector('[data-avviso-testo]').textContent = MESSAGGI[chiave] || MESSAGGI.invio;
+        avviso.hidden = false;
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        avviso.hidden = true;
+        var f = form.elements;
+        var preferenze = {};
+        form.querySelectorAll('[name=preferenze]').forEach(function (c) { preferenze[c.value] = c.checked; });
+        var dati = {
+          nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, whatsapp: f.whatsapp.value,
+          preferenze: preferenze, privacy: f.privacy.checked, 'sito-web': f['sito-web'].value, fonte: form.dataset.fonte,
+        };
+        // Controllo nel browser, lo stesso del server
+        var campi = [];
+        if (!dati.nome.trim()) campi.push('nome');
+        if (!dati.cognome.trim()) campi.push('cognome');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dati.email.trim())) campi.push('email');
+        if (dati.whatsapp.replace(/\D/g, '').length < 9) campi.push('whatsapp');
+        if (!Object.keys(preferenze).some(function (k) { return preferenze[k]; })) campi.push('preferenze');
+        if (!dati.privacy) campi.push('privacy');
+        segna(campi);
+        if (campi.length) return;
+
+        bottone.disabled = true;
+        bottone.textContent = 'Invio in corso…';
+        fetch('/api/iscrizione/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
+          .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
+          .then(function (j) {
+            if (j.ok) {
+              // Il segno fa contare la richiesta una volta sola nella pagina di ringraziamento (piano §4)
+              sessionStorage.setItem('iscrizione-cene', JSON.stringify({ fonte: form.dataset.fonte, email: dati.email.trim() }));
+              location.href = '/grazie/iscrizione-cene-a-tema/';
+              return;
+            }
+            if (j.errore === 'campi' && j.campi) segna(j.campi);
+            mostra(j.errore);
+          })
+          .catch(function () { mostra('rete'); })
+          .finally(function () { bottone.disabled = false; bottone.textContent = 'Iscriviti alle anteprime'; });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,46 @@
+---
+// Primo passo fatto: l'email di conferma è partita. Piano §4 e §5.
+// L'evento iscrizione_cene_richiesta parte una volta sola, se c'è il segno del modulo.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import { CONTATTI } from '../../../data/contatti';
+---
+<Layout title="Controlla la tua email · Ristorante Passone" description="Ti abbiamo mandato un'email per confermare l'iscrizione alle anteprime del Ristorante Passone." noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="grazie">
+      <p class="occhiello">Iscrizione alle anteprime</p>
+      <h1>Controlla la tua email</h1>
+      <p class="t-lead">Ti abbiamo scritto <span data-indirizzo>all’indirizzo che hai indicato</span>. Apri l’email e tocca «Confermo l’iscrizione»: da quel momento riceverai le anteprime.</p>
+      <ul class="grazie__note">
+        <li>Non la trovi? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
+        <li>Il link vale 7 giorni. Se scade, iscriviti di nuovo: non succede niente di male.</li>
+      </ul>
+      <div class="gruppo-bottoni">
+        <a class="btn" href="/cene-a-tema/">Torna alle cene a tema</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">Scrivici su WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline>
+  (function () {
+    var segno = sessionStorage.getItem('iscrizione-cene');
+    if (!segno) return;
+    sessionStorage.removeItem('iscrizione-cene');
+    var d = {};
+    try { d = JSON.parse(segno); } catch (e) {}
+    if (d.email) {
+      var s = document.querySelector('[data-indirizzo]');
+      s.textContent = 'a ';
+      var b = document.createElement('strong');
+      b.textContent = d.email;
+      s.appendChild(b);
+    }
+    // Nel dataLayer solo la fonte, mai l'indirizzo
+    (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_richiesta', fonte: d.fonte || 'sito' });
+  })();
+</script>

@@ -740,3 +740,62 @@ html.menu-aperto { overflow: hidden; }
   .mappa { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) { .mappa { grid-template-columns: 1fr; } }
+
+/* ═══ 16. Moduli: iscrizione alle anteprime (piano §5) e pagine di ringraziamento ═══ */
+.anteprime {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s8); align-items: start;
+  padding-inline: max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
+}
+.anteprime__testo { display: flex; flex-direction: column; gap: var(--s4); }
+
+.modulo-iscrizione {
+  display: flex; flex-direction: column; gap: var(--s5);
+  background: var(--colore-carta); border: var(--bordo-card); border-radius: var(--r-m);
+  padding: var(--s7);
+}
+.modulo-iscrizione__griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
+.campo { display: flex; flex-direction: column; gap: var(--s2); }
+.campo label, .modulo-iscrizione legend { font-weight: 600; font-size: var(--t-small); }
+.campo input {
+  height: var(--campo-h); padding-inline: var(--s4);
+  font: inherit; color: var(--colore-inchiostro);
+  background: var(--colore-bianco); border: 1px solid var(--colore-bordo-campo); border-radius: var(--r-s);
+}
+.campo input:focus-visible { outline: 2px solid var(--colore-focus); outline-offset: 1px; }
+.campo input[aria-invalid="true"] { border-color: var(--colore-errore); }
+.campo__errore { display: none; font-size: var(--t-small); color: var(--colore-errore); }
+.campo__errore--visibile { display: block; }
+
+.modulo-iscrizione__preferenze { border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.modulo-iscrizione__preferenze legend { margin-bottom: var(--s3); }
+.scelta { display: flex; gap: var(--s3); align-items: flex-start; min-height: var(--tocco-min); cursor: pointer; }
+.scelta input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--colore-azione); }
+.scelta__nota { color: var(--colore-inchiostro); opacity: .8; }
+.scelta--privacy { font-size: var(--t-small); }
+.scelta--privacy a { color: var(--colore-link); }
+
+.modulo-iscrizione__invio { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; }
+.modulo-iscrizione__invio .btn:disabled { opacity: .7; cursor: progress; }
+.modulo-iscrizione__trappola { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.modulo-iscrizione__avviso {
+  padding: var(--s4) var(--s5); border-radius: var(--r-s);
+  background: var(--colore-errore-fondo); color: var(--colore-inchiostro);
+  border-left: 3px solid var(--colore-errore);
+}
+.modulo-iscrizione__avviso a { color: var(--colore-link); font-weight: 600; }
+
+.grazie {
+  max-width: 760px; margin-inline: auto; padding: var(--s9) var(--margine-pagina);
+  display: flex; flex-direction: column; gap: var(--s4);
+}
+.grazie [data-stato] { display: flex; flex-direction: column; gap: var(--s4); }
+.grazie [data-stato][hidden] { display: none; }
+.grazie__note { padding-left: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
+
+@media (max-width: 900px) {
+  .anteprime { grid-template-columns: 1fr; gap: var(--s6); }
+}
+@media (max-width: 600px) {
+  .modulo-iscrizione { padding: var(--s5); }
+  .modulo-iscrizione__griglia { grid-template-columns: 1fr; }
+}
