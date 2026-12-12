@@ -140,33 +140,50 @@ const esc = (v: string) =>
 export function emailConferma(i: Iscrizione, link: string, sito: string): { oggetto: string; html: string; testo: string } {
   const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
   const elenco = scelte
-    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
+    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
     .join('');
-  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
-<body style="margin:0;padding:24px 12px;background:#F8F5EF">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;margin:0 auto;background:#FDFBF7;border:1px solid #D9CAAB">
-<tr><td style="background:#66303A;padding:32px 28px">
+  // Sempre chiara, anche con il tema scuro del telefono: «color-scheme: light only» per Apple Mail,
+  // regole [data-ogsc]/[data-ogsb] per Outlook.com, fondi doppiati da un gradiente (Gmail e Outlook
+  // per app non invertono le immagini di fondo) e testi in .gm-a/.gm-b, che in Gmail per app
+  // annullano l'inversione con mix-blend-mode.
+  const fondo = (c: string) => `background-color:${c};background-image:linear-gradient(${c},${c})`;
+  const testo_ = (t: string) => `<div class="gm-a"><div class="gm-b">${t}</div></div>`;
+  const html = `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<style>
+:root{color-scheme:light only;supported-color-schemes:light only}
+body,.sfondo{background-color:#F8F5EF!important}
+@media (prefers-color-scheme:dark){body,.sfondo{background-color:#F8F5EF!important}.carta{background-color:#FDFBF7!important}.amaranto{background-color:#66303A!important}.inchiostro{color:#2E241E!important}.tenue{color:#5b524b!important}.oro-luce{color:#E2CF9E!important}.champagne{color:#EADCB8!important}.bottone{background-color:#8A6C36!important;color:#FFFFFF!important}}
+[data-ogsb] .sfondo{background-color:#F8F5EF!important}[data-ogsb] .carta{background-color:#FDFBF7!important}[data-ogsb] .amaranto{background-color:#66303A!important}[data-ogsb] .bottone{background-color:#8A6C36!important}
+[data-ogsc] .inchiostro{color:#2E241E!important}[data-ogsc] .tenue{color:#5b524b!important}[data-ogsc] .oro-luce{color:#E2CF9E!important}[data-ogsc] .champagne{color:#EADCB8!important}[data-ogsc] .bottone{color:#FFFFFF!important}
+u + .body .gm-a{background:#000;mix-blend-mode:screen}
+u + .body .gm-b{background:#000;mix-blend-mode:difference}
+</style></head>
+<body class="body sfondo" bgcolor="#F8F5EF" style="margin:0;padding:0;${fondo('#F8F5EF')}">
+<table role="presentation" class="sfondo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F8F5EF" style="${fondo('#F8F5EF')}"><tr><td style="padding:24px 12px">
+<table role="presentation" class="carta" cellpadding="0" cellspacing="0" border="0" bgcolor="#FDFBF7" style="max-width:560px;width:100%;margin:0 auto;${fondo('#FDFBF7')};border:1px solid #D9CAAB">
+<tr><td class="amaranto" bgcolor="#66303A" style="${fondo('#66303A')};padding:32px 28px">
   <img src="${esc(sito)}/img/brand/logo-email.png" width="200" height="78" alt="Ristorante Passone" style="display:block;border:0">
-  <div style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">Le anteprime del Passone</div>
-  <div style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">Conferma la tua iscrizione</div>
+  <div class="champagne" style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">Le anteprime del Passone</div>
+  <div class="oro-luce" style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">Conferma la tua iscrizione</div>
 </td></tr>
-<tr><td style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.
+<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  ${testo_(`Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.`)}
 </td></tr>
 <tr><td style="padding:16px 28px 8px">
-  <a href="${esc(link)}" style="display:inline-block;padding:15px 30px;border-radius:999px;background:#8A6C36;color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none">Confermo l’iscrizione</a>
+  <a href="${esc(link)}" class="bottone" style="display:inline-block;padding:15px 30px;border-radius:999px;${fondo('#8A6C36')};color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none">Confermo l’iscrizione</a>
 </td></tr>
-<tr><td style="padding:16px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  Riceverai per email e su WhatsApp:
-  <ul style="margin:10px 0 0;padding-left:20px">${elenco}</ul>
+<tr><td class="inchiostro" style="padding:16px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  ${testo_(`Riceverai per email e su WhatsApp:<ul style="margin:10px 0 0;padding-left:20px">${elenco}</ul>`)}
 </td></tr>
-<tr><td style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
-  Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.
+<tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
+  ${testo_('Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.')}
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #ECE5D5;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">
-  Ristorante Passone · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}
+<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #ECE5D5;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">
+  ${testo_(`Ristorante Passone · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}`)}
 </td></tr>
-</table></body></html>`;
+</table>
+</td></tr></table></body></html>`;
   const testo = [
     `Ciao ${i.nome}, grazie dell’iscrizione alle anteprime del Ristorante Passone.`,
     '',
