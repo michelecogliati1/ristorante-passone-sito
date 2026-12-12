@@ -27,21 +27,30 @@ export const POST: APIRoute = async ({ request }) => {
   const attributi: Record<string, string | boolean> = { NOME: i.nome, COGNOME: i.cognome, WHATSAPP: i.whatsapp, OPT_IN: true };
   for (const p of PREFERENZE) attributi[p.attributo] = i.preferenze.includes(p.attributo);
 
-  // DOUBLE_OPT-IN è l'attributo a categoria che usava il modulo sibforms (1 = Yes): si tiene
-  // allineato. Se Brevo lo rifiutasse, il contatto si salva lo stesso senza.
-  const contatto = (conDoi: boolean) => ({
-    email: i.email,
-    attributes: conDoi ? { ...attributi, 'DOUBLE_OPT-IN': 1 } : attributi,
-    listIds: [listaAnteprime()],
-    updateEnabled: true,
-    // Ha appena confermato con il doppio opt-in: se in passato si era disiscritto, torna iscritto.
-    emailBlacklisted: false,
-  });
+  // DOUBLE_OPT-IN è l'attributo a categoria che usava il modulo sibforms (1 = Yes): si tiene allineato.
+  // In Brevo WHATSAPP è un identificativo unico: se quel numero è già su un altro contatto (stessa
+  // famiglia, o chi si riscrive con un'altra email) Brevo rifiuta tutto. In quei casi si toglie il campo
+  // che dà fastidio e si salva lo stesso: l'iscrizione via email non va persa.
+  const tolti = new Set<string>();
+  const contatto = () => {
+    const a: Record<string, string | boolean | number> = { ...attributi, 'DOUBLE_OPT-IN': 1 };
+    for (const t of tolti) delete a[t];
+    return { email: i.email, attributes: a, listIds: [listaAnteprime()], updateEnabled: true,
+      // Ha appena confermato con il doppio opt-in: se in passato si era disiscritto, torna iscritto.
+      emailBlacklisted: false };
+  };
   try {
-    let r = await chiamaBrevo('/contacts', contatto(true));
-    if (r.status === 400) {
-      console.error('[conferma-iscrizione] Brevo 400, riprovo senza DOUBLE_OPT-IN:', (await r.text()).slice(0, 300));
-      r = await chiamaBrevo('/contacts', contatto(false));
+    let r = await chiamaBrevo('/contacts', contatto());
+    for (let tentativo = 0; r.status === 400 && tentativo < 2; tentativo++) {
+      const errore = await r.text();
+      const daTogliere = /WHATSAPP/.test(errore) ? 'WHATSAPP' : /DOUBLE_OPT/.test(errore) ? 'DOUBLE_OPT-IN' : '';
+      if (!daTogliere || tolti.has(daTogliere)) {
+        console.error('[conferma-iscrizione] Brevo 400', errore.slice(0, 300));
+        return json({ ok: false, errore: 'brevo' }, 502);
+      }
+      console.warn(`[conferma-iscrizione] Brevo rifiuta ${daTogliere}, salvo senza:`, errore.slice(0, 200));
+      tolti.add(daTogliere);
+      r = await chiamaBrevo('/contacts', contatto());
     }
     // 201 creato, 204 aggiornato
     if (!r.ok) {
