@@ -16,7 +16,13 @@
 // Prima di GTM parte il Consent Mode v2 con tutto NEGATO. Il banner che lo
 // aggiorna arriva con la cookie policy (fase 6, iubenda): finche' manca,
 // nessun cookie di statistica, mai.
+//
+// BANNER, POPUP E ANTEPRIME
+// Su ogni pagina (tranne ringraziamenti e banco dei token): il banner in testata e il
+// popup degli eventi, accesi dal foglio Google (public/js/avvisi.js), e il popup delle
+// anteprime aperto dal piede (PopupAnteprime.astro).
 // ═══════════════════════════════════════════════════════════════════════
+import PopupAnteprime from '../components/PopupAnteprime.astro';
 
 interface Props {
   title: string;
@@ -53,6 +59,7 @@ const ogImageUrl = new URL(ogImage, site).href;
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
+const conAvvisi = !/^\/(grazie|prova-token)\//.test(Astro.url.pathname);
 const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8);
 ---
 <!doctype html>
@@ -102,6 +109,9 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
       <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
     )}
     <a class="salta" href="#contenuto">Vai al contenuto</a>
+    {conAvvisi && <div class="avvisi-banner" data-avvisi-banner aria-live="polite"></div>}
     <slot />
+    {conAvvisi && <PopupAnteprime />}
+    {conAvvisi && <script is:inline src="/js/avvisi.js" defer></script>}
   </body>
 </html>

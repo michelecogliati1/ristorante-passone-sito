@@ -4,6 +4,7 @@
 // sta sotto il link dell'introduzione e porta al modulo #richiesta della pagina di primo livello), Menù mobile aperto 192:619.
 // Sticky: dopo lo scroll diventa compatta (senza telefono e WhatsApp).
 // Il menù mobile ha solo le voci della testata, a fisarmonica: i link del piede restano nel piede.
+// Su mobile la scelta della lingua sta solo qui, nel menù (Figma 192:619), non in testata.
 import { CONTATTI } from '../data/contatti';
 import { NAV_PRINCIPALE, MATRIMONI, EVENTI, PRENOTA_HREF, type Gruppo } from '../data/navigazione';
 
@@ -128,6 +129,13 @@ const MEGA: Record<'matrimoni' | 'eventi', {
         );
       })}
     </ul>
+    <div class="menu-mobile__lingua">
+      <p class="occhiello">Lingua</p>
+      <ul>
+        <li><span aria-current="true">Italiano</span></li>
+        <li><span class="menu-mobile__lingua-presto" title="La versione inglese arriverà più avanti">English</span></li>
+      </ul>
+    </div>
     <div class="menu-mobile__contatti">
       <p class="occhiello">Chiamaci o scrivici</p>
       <div class="menu-mobile__bottoni">

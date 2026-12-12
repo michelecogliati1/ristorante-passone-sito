@@ -1,0 +1,263 @@
+---
+// Cene a tema — Figma v2, «Cene a tema — Desktop» 201:23848 e «Cene a tema — Mobile» 201:24299.
+//
+// PAGINA SERVER CON CACHE. Serata, menù e archivio arrivano dal foglio Google delle
+// prenotazioni (src/lib/cene.ts). La CDN di Vercel tiene la pagina 5 minuti e intanto la
+// rinnova: una modifica nel foglio si vede da sola, senza «Pubblica». I posti liberi sono
+// sempre dal vivo (popup, /api/sito/). Se il foglio non risponde la CDN serve l'ultima
+// pagina buona; alla prima visita senza copia si vede la versione «in preparazione».
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import MenuSerata from '../../components/MenuSerata.astro';
+import PopupPrenota from '../../components/PopupPrenota.astro';
+import ModuloIscrizione from '../../components/ModuloIscrizione.astro';
+import { CONTATTI } from '../../data/contatti';
+import { CANTINE, cantinaDi, fotoDi, giorno, leggiSito, mese, ore, quando } from '../../lib/cene';
+
+const d = await leggiSito();
+const serata = d.serate[0] ?? null;
+const passate = d.passate;
+Astro.response.headers.set('Cache-Control', d.ok
+  ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+  : 'public, max-age=0, s-maxage=20');
+
+const cantina = serata ? cantinaDi(serata.nome + ' ' + serata.menu.map((m) => m.vino).join(' ')) : null;
+const cta = serata ? { testo: 'Prenota online', href: '#prenota' } : { testo: 'Ricevi le anteprime', href: '#anteprime' };
+
+const N = '-ristorante-passone-montevecchia';
+const HERO = `/img/cene-a-tema/hero-bottiglie${N}.webp`;
+const giardino = [
+  'Il giardino con la scalinata e i cipressi',
+  'Il prato fiorito del giardino del Passone',
+  'Il giardino all’italiana con le aiuole di bosso',
+  'Tavoli all’aperto sotto gli alberi',
+  'Il viale del giardino',
+  'Il giardino d’estate',
+  'Il parco del Passone',
+  'Fiori e siepi del giardino',
+];
+
+// Dati strutturati della prossima serata: un evento con prezzo e luogo (Google)
+const evento = serata && JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Event',
+  name: serata.nome, description: serata.descrizione || undefined,
+  startDate: `${serata.data}T${(serata.ora || '20:00').replace('.', ':')}:00+01:00`,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Restaurant', name: 'Ristorante Passone', address: { '@type': 'PostalAddress', streetAddress: CONTATTI.via, postalCode: '23874', addressLocality: 'Montevecchia', addressRegion: 'LC', addressCountry: 'IT' } },
+  image: new URL(HERO, Astro.site).href,
+  organizer: { '@type': 'Organization', name: 'Ristorante Passone', url: Astro.site?.href },
+}).replace(/</g, '\\u003c');
+---
+<Layout
+  title={serata ? `Cene a tema al Passone · ${serata.nome} · Montevecchia` : 'Cene a tema al Passone · Montevecchia'}
+  description={serata
+    ? `${serata.nome}, ${quando(serata).toLowerCase()}: cinque portate, ognuna con il suo vino. Prenota online la cena a tema del Ristorante Passone a Montevecchia.`
+    : 'Una sera al mese, un tema: cinque portate, ognuna con il suo vino. Le cene a tema del Ristorante Passone a Montevecchia, nel Parco del Curone.'}
+  ogImage={HERO}
+  ogImageAlt="Le bottiglie delle cantine delle cene a tema del Passone"
+  preloadImage={HERO}
+>
+  {evento && <script type="application/ld+json" set:html={evento} />}
+  <Testata cta={cta} />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie">
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Cene a tema</li></ol></nav>
+        <p class="occhiello">Cene a tema · Il venerdì sera</p>
+        <h1>Cene a tema al Passone</h1>
+        <p class="t-lead">Incontri tematici per riscoprire i sapori della tradizione… e non solo. Cinque portate, ognuna con il suo vino.</p>
+        <div class="gruppo-bottoni">
+          {serata
+            ? <a class="btn" href="#menu">La prossima serata</a>
+            : <a class="btn" href="#anteprime">Ricevi le anteprime</a>}
+          {serata && <a class="btn btn--secondario" href="#anteprime">Ricevi le anteprime</a>}
+        </div>
+      </div>
+      <picture>
+        <source media="(max-width: 900px)" srcset={`/img/cene-a-tema/hero-bottiglie${N}-mobile.webp`} width="1170" height="840" />
+        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt="Le bottiglie delle cantine delle cene a tema, sul tavolo del Passone" fetchpriority="high" />
+      </picture>
+    </section>
+
+    <section class="cene-intro">
+      <p class="t-h2">Una sera al mese, un tema: cinque portate, ognuna con il suo vino.</p>
+      <ul class="cene-punti">
+        <li><span class="cene-punti__icona"><img src="/img/icone/coperto.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">Cinque portate, cinque vini</h2><p>Un menù costruito sul tema della serata, con un vino in abbinamento a ogni portata.</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/calendario.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">Prenoti online in un minuto</h2><p>Scegli la serata, indica quante persone siete e ricevi subito la conferma via email.</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/persone.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">I vini, da portare a casa</h2><p>Dopo cena puoi acquistare i vini degustati a condizioni riservate agli ospiti della serata.</p></div></li>
+      </ul>
+    </section>
+
+    {serata ? (
+      <section class="cene-serata" id="menu" aria-labelledby="titolo-serata">
+        <header class="cene-serata__testa">
+          <p class="occhiello">Menù della prossima serata</p>
+          <h2 id="titolo-serata">{serata.nome}</h2>
+          <p>{quando(serata)}</p>
+          {serata.descrizione && <p class="t-lead cene-serata__descrizione">{serata.descrizione}</p>}
+        </header>
+        <div class="cene-serata__corpo">
+          {serata.menu.length > 0
+            ? <MenuSerata menu={serata.menu} />
+            : <div class="menu-serata"><p class="t-lead">Il menù è in preparazione: lo pubblichiamo appena la cucina lo chiude. Iscriviti alle anteprime per riceverlo prima di tutti.</p></div>}
+          <aside class="scheda-serata" aria-label="La serata">
+            <p class="occhiello">La serata</p>
+            <ul class="scheda-serata__dati">
+              <li><img src="/img/icone/calendario.svg" width="20" height="20" alt="" />{giorno(serata.data)}</li>
+              {serata.ora && <li><img src="/img/icone/orari.svg" width="20" height="20" alt="" />{ore(serata.ora)}</li>}
+              {serata.prezzo && <li><img src="/img/icone/coperto.svg" width="20" height="20" alt="" />{serata.prezzo}</li>}
+              <li data-posti-riga hidden><img src="/img/icone/persone.svg" width="20" height="20" alt="" /><span data-posti></span></li>
+            </ul>
+            <a class="btn" href="#prenota">Prenota online</a>
+            <p class="t-small">Oppure chiamaci allo <a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="scheda-serata">{CONTATTI.telefono}</a>, tutti i giorni tranne il mercoledì.</p>
+            {cantina && (
+              <div class="scheda-serata__vini">
+                <p class="occhiello">I vini della serata</p>
+                {cantina.logo
+                  ? <img class="logo-cantina" src={cantina.logo} width="200" height="80" alt={cantina.nome} loading="lazy" />
+                  : <p class="logo-cantina logo-cantina--testo">{cantina.nome}</p>}
+              </div>
+            )}
+          </aside>
+        </div>
+      </section>
+    ) : (
+      <section class="cene-serata cene-serata--vuota" id="menu" aria-labelledby="titolo-serata">
+        <p class="occhiello">La prossima serata</p>
+        <h2 id="titolo-serata">La prossima serata è in preparazione</h2>
+        <p class="t-lead">Stiamo scegliendo il tema e la cantina. Iscriviti alle anteprime: ti mandiamo il menù e la data appena sono pronti, prima che escano sui social.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href="#anteprime">Ricevi le anteprime</a>
+          <a class="btn btn--secondario" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="cene-vuota">Chiama il {CONTATTI.telefono}</a>
+        </div>
+      </section>
+    )}
+
+    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino">
+      <div class="galleria__intestazione galleria__intestazione--sinistra">
+        <p class="occhiello">D’estate</p>
+        <h2 id="titolo-giardino">Incontri sotto le stelle, nei nostri giardini</h2>
+        <p class="t-lead">Le cene a tema estive si spostano nei giardini del Passone, nel Parco Regionale di Montevecchia e della Valle del Curone.</p>
+      </div>
+      <div class="galleria__corpo" data-scorrevole>
+        <button class="galleria__freccia galleria__freccia--indietro" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+        <ul class="galleria__traccia" data-traccia>
+          {giardino.map((alt, i) => <li><img src={`/img/cene-a-tema/giardino-${i + 1}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
+        </ul>
+        <button class="galleria__freccia galleria__freccia--avanti" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
+      </div>
+    </section>
+
+    {passate.length > 0 && (
+      <section class="cene-archivio" aria-labelledby="titolo-archivio">
+        <div class="cene-archivio__riquadro sezione--scura" data-scorrevole>
+          <div class="cene-archivio__testa">
+            <div>
+              <p class="occhiello">Archivio</p>
+              <h2 id="titolo-archivio">Le serate passate</h2>
+            </div>
+            {passate.length > 3 && (
+              <div class="frecce">
+                <button class="freccia-tonda freccia-tonda--scura" type="button" data-scorri="-1" aria-label="Serate precedenti"><img src="/img/icone/freccia-sinistra-champagne.svg" width="20" height="20" alt="" /></button>
+                <button class="freccia-tonda freccia-tonda--scura" type="button" data-scorri="1" aria-label="Serate successive"><img src="/img/icone/freccia-destra-champagne.svg" width="20" height="20" alt="" /></button>
+              </div>
+            )}
+          </div>
+          <ul class="cene-archivio__traccia" data-traccia>
+            {passate.map((p) => {
+              const c = p.cantina || cantinaDi(p.nome)?.nome;
+              return (
+                <li>
+                  <a class="card-serata" href={`/cene-a-tema/${p.slug}/`}>
+                    <img src={fotoDi(p)} width="382" height="220" alt="" loading="lazy" decoding="async" />
+                    <span class="card-serata__testo">
+                      <span class="occhiello">{p.data ? mese(p.data) : 'Cena a tema'}</span>
+                      <span class="t-h4">{p.nome}</span>
+                      <span class="t-small">{c ? `Con i vini di ${c}` : 'Cinque portate, ognuna con il suo vino'}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="cene-cantine sezione--carta" aria-labelledby="titolo-cantine" data-scorrevole>
+      <div class="cene-cantine__testa">
+        <p class="occhiello">Dopo cena</p>
+        <h2 id="titolo-cantine">Porta con te un ricordo della serata</h2>
+        <p class="t-lead">I vini degustati, delle cantine con cui collaboriamo, a condizioni riservate agli ospiti.</p>
+      </div>
+      <div class="cene-cantine__corpo">
+        <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Cantine precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+        <ul class="cene-cantine__traccia" data-traccia>
+          {CANTINE.map((c) => (
+            <li>{c.logo
+              ? <img class="logo-cantina" src={c.logo} width="200" height="80" alt={c.nome} loading="lazy" />
+              : <span class="logo-cantina logo-cantina--testo">{c.nome}</span>}</li>
+          ))}
+        </ul>
+        <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Cantine successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+      </div>
+    </section>
+
+    <section class="anteprime sezione" id="anteprime" aria-labelledby="anteprime-titolo">
+      <div class="anteprime__testo">
+        <p class="occhiello">Anteprime</p>
+        <h2 id="anteprime-titolo">Ricevi le serate prima di tutti</h2>
+        <p class="t-lead">Ti mandiamo per email e su WhatsApp il menù e la data delle cene a tema appena sono pronti, con il link per prenotare. Niente pubblicità.</p>
+      </div>
+      <ModuloIscrizione fonte="cene-a-tema" id="modulo-anteprime" />
+    </section>
+  </main>
+
+  {serata && (
+    <div class="barra-prenota sezione--scura" data-barra-prenota hidden>
+      <div class="barra-prenota__testo">
+        <p class="barra-prenota__titolo">{serata.nome}</p>
+        <p class="t-small">{quando(serata)}</p>
+      </div>
+      <a class="btn btn--compatto" href="#prenota">Prenota online</a>
+    </div>
+  )}
+  <Piede cta={cta} />
+  {serata && <PopupPrenota serata={serata} />}
+
+  <script is:inline>
+    (function () {
+      // Caroselli: galleria del giardino, serate passate, cantine
+      document.querySelectorAll('[data-scorrevole]').forEach(function (box) {
+        var t = box.querySelector('[data-traccia]');
+        if (!t) return;
+        box.querySelectorAll('[data-scorri]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var li = t.querySelector('li');
+            var passo = li ? li.getBoundingClientRect().width + 24 : 300;
+            t.scrollBy({ left: passo * Number(b.dataset.scorri), behavior: 'smooth' });
+          });
+        });
+      });
+      // Posti rimasti anche nella scheda: li scrive prenota-popup.js in [data-posti]
+      var riga = document.querySelector('[data-posti-riga]');
+      if (riga) new MutationObserver(function () { riga.hidden = !riga.querySelector('[data-posti]').textContent; })
+        .observe(riga.querySelector('[data-posti]'), { childList: true, characterData: true, subtree: true });
+      // Barra in basso: compare quando la scheda della serata non si vede
+      var barra = document.querySelector('[data-barra-prenota]');
+      var guarda = document.querySelectorAll('.cene-hero, .scheda-serata .btn, .anteprime, .piede');
+      if (barra && 'IntersectionObserver' in window) {
+        var visibili = new Set();
+        var io = new IntersectionObserver(function (voci) {
+          voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
+          barra.hidden = visibili.size > 0;
+        });
+        guarda.forEach(function (n) { io.observe(n); });
+      }
+    })();
+  </script>
+</Layout>

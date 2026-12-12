@@ -13,6 +13,8 @@
      6. Bottoni
      7. Accessibilità
      8. Pagine di servizio
+     9–16. Kit, testata, card, fascia CTA, piede, homepage, pagine di servizio, moduli
+     17. Cene a tema, popup, banner degli avvisi
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -348,8 +350,8 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
 /* ═══ 10. Testata (Kit 192:416 / 192:547) ═══ */
 .testata {
   position: sticky;
-  /* il mega menù si posiziona rispetto alla testata */
-  top: 0;
+  /* il mega menù si posiziona rispetto alla testata; sotto il banner degli avvisi, se c'è */
+  top: var(--altezza-avviso, 0px);
   z-index: 50;
   background: var(--colore-fondo);
   border-bottom: 1px solid var(--colore-pietra);
@@ -508,6 +510,12 @@ html.menu-aperto { overflow: hidden; }
   .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 14px; white-space: nowrap; }
 }
 
+/* Menù mobile: lingua */
+.menu-mobile__lingua { margin-top: var(--s5); padding-inline: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
+.menu-mobile__lingua ul { list-style: none; padding: 0; display: flex; gap: var(--s5); }
+.menu-mobile__lingua span { font-size: 1rem; }
+.menu-mobile__lingua [aria-current] { font-weight: 600; color: var(--colore-titoli); text-decoration: underline; text-underline-offset: .3em; }
+
 /* ═══ 11. Card servizio (Kit 231:32136) ═══ */
 .card-servizio {
   display: flex; flex-direction: column;
@@ -596,6 +604,17 @@ html.menu-aperto { overflow: hidden; }
   }
   .piede__legale { flex-direction: column-reverse; align-items: flex-start; }
   .piede__link-legali { flex-wrap: wrap; }
+}
+
+/* Piede: fascia delle anteprime (newsletter) */
+.piede__anteprime { display: flex; justify-content: space-between; align-items: center; gap: var(--s6); }
+.piede__anteprime .occhiello { color: var(--colore-champagne); }
+.piede__anteprime-titolo { margin: var(--s2) 0; font-size: var(--t-h3); color: var(--colore-oro-luce); }
+.piede__anteprime p:not(.occhiello) { max-width: 720px; }
+.piede__filetto--anteprime { margin-block: var(--s7) 56px; }
+@media (max-width: 900px) {
+  .piede__anteprime { flex-direction: column; align-items: flex-start; }
+  .piede__anteprime .btn { min-width: 100%; }
 }
 
 /* ═══ 14. Homepage (Figma 200:23440 / 200:23875) ═══ */
@@ -798,4 +817,225 @@ html.menu-aperto { overflow: hidden; }
 @media (max-width: 600px) {
   .modulo-iscrizione { padding: var(--s5); }
   .modulo-iscrizione__griglia { grid-template-columns: 1fr; }
+}
+
+/* ═══ 17. Cene a tema (Figma 201:23848 / 201:24299), popup, banner degli avvisi ═══ */
+.sezione--carta { background: var(--colore-carta); }
+
+/* Eroe: testo a sinistra sul lino, foto al vivo a destra */
+.cene-hero { display: grid; grid-template-columns: 1fr 45%; align-items: stretch; }
+.cene-hero__testo {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--s4);
+  padding: var(--s8) 88px var(--s8) max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina)));
+}
+.cene-hero__testo .briciole ol { margin-bottom: 0; }
+.cene-hero .gruppo-bottoni { padding-top: var(--s2); }
+.cene-hero__foto { width: 100%; height: 560px; object-fit: cover; }
+
+.cene-intro { max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) 72px; }
+.cene-intro > .t-h2 { max-width: 920px; }
+.cene-punti { list-style: none; padding: 0; margin: var(--s8) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s7); }
+.cene-punti li { display: flex; gap: var(--s4); align-items: flex-start; }
+.cene-punti__icona { flex: none; width: 44px; height: 44px; border-radius: var(--r-pill); background: var(--colore-fondo-alt); display: flex; align-items: center; justify-content: center; }
+.cene-punti h2 { margin-bottom: var(--s1); }
+.cene-punti p { font-size: var(--t-small); line-height: 1.6; }
+
+/* Menù della prossima serata con la scheda a destra, che resta ferma allo scroll */
+.cene-serata { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s9) var(--margine-pagina); scroll-margin-top: 120px; }
+.cene-serata__testa h2 { margin: var(--s3) 0 var(--s2); }
+.cene-serata__descrizione { max-width: 760px; margin-top: var(--s3); }
+.cene-serata__corpo { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: var(--s7); align-items: start; margin-top: var(--s7); }
+.cene-serata--vuota { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4); }
+.cene-serata--vuota .t-lead { max-width: 720px; }
+
+.menu-serata { background: var(--colore-carta); border: var(--bordo-card); border-radius: var(--r-m); padding: var(--s6) 40px; }
+.menu-serata__portate { list-style: none; margin: 0; padding: 0; }
+.menu-serata__portata { display: grid; grid-template-columns: 170px 1fr; gap: var(--s5); padding-block: 22px; border-top: 1px solid var(--colore-sabbia); }
+.menu-serata__portata:first-child { border-top: 0; padding-top: var(--s2); }
+.menu-serata__tipo { padding-top: 4px; }
+.menu-serata__piatto + .menu-serata__piatto { margin-top: var(--s2); }
+.menu-serata__allergeni { font-family: var(--font-testo); font-size: var(--t-small); color: var(--colore-inchiostro); }
+.menu-serata__vino { margin-top: 6px; color: var(--colore-inchiostro); }
+.menu-serata__legenda { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--colore-sabbia); font-size: .8125rem; line-height: 1.6; }
+
+.scheda-serata {
+  position: sticky; top: calc(var(--altezza-avviso, 0px) + 88px);
+  display: flex; flex-direction: column; gap: var(--s4);
+  background: var(--colore-fondo-alt); border-radius: var(--r-m); padding: var(--s6);
+}
+.scheda-serata__dati { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--s3); font-size: .9375rem; }
+.scheda-serata__dati li { display: flex; gap: var(--s3); align-items: center; }
+.scheda-serata__dati img { flex: none; }
+.scheda-serata .btn { min-width: 100%; }
+.scheda-serata .t-small a { color: var(--colore-link); }
+.scheda-serata__vini { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--colore-sabbia); }
+
+/* Loghi delle cantine: i loghi con fondo chiaro si fondono con la carta */
+.logo-cantina { width: 200px; height: 80px; object-fit: contain; mix-blend-mode: multiply; }
+.logo-cantina--testo {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: var(--t-h4); letter-spacing: .08em; text-transform: uppercase; color: var(--colore-inchiostro);
+}
+.scheda-serata .logo-cantina { width: 160px; height: 64px; object-position: left center; }
+.scheda-serata .logo-cantina--testo { justify-content: flex-start; }
+
+/* Galleria con intestazione allineata a sinistra (giardini) */
+.galleria__intestazione--sinistra { text-align: left; max-width: var(--pagina-max); margin-inline: auto; }
+.galleria__intestazione--sinistra .t-lead { max-width: 640px; margin-top: var(--s3); }
+
+/* Archivio: riquadro amaranto con le card delle serate passate */
+.cene-archivio { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s9) var(--margine-pagina); }
+.cene-archivio__riquadro { border-radius: var(--r-m); padding: var(--s7) 56px 56px; }
+.cene-archivio__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); margin-bottom: var(--s6); }
+.cene-archivio__testa h2 { margin-top: var(--s2); }
+.cene-archivio__traccia, .cene-cantine__traccia {
+  list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s5);
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.cene-archivio__traccia::-webkit-scrollbar, .cene-cantine__traccia::-webkit-scrollbar { display: none; }
+.cene-archivio__traccia li { flex: 0 0 calc((100% - 2 * var(--s5)) / 3); scroll-snap-align: start; }
+.card-serata {
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--colore-bianco); border-radius: var(--r-card); overflow: hidden;
+  color: var(--colore-inchiostro); text-decoration: none;
+}
+.sezione--scura a.card-serata { color: var(--colore-inchiostro); }
+.card-serata img { width: 100%; height: 220px; object-fit: cover; }
+.card-serata__testo { display: flex; flex-direction: column; gap: var(--s2); padding: 20px 22px var(--s5); }
+.sezione--scura .card-serata .occhiello { color: var(--colore-link); }
+.card-serata .t-h4 { font-family: var(--font-display); color: var(--colore-titoli); transition: color var(--t-breve) var(--ease); }
+.card-serata:hover .t-h4 { color: var(--colore-link); }
+
+.frecce { display: flex; gap: var(--s3); }
+.freccia-tonda {
+  flex: none; width: 44px; height: 44px; border-radius: var(--r-pill); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 1.5px solid var(--colore-link);
+}
+.freccia-tonda--scura { border-color: var(--o-300); }
+.freccia-tonda:hover { background: color-mix(in srgb, var(--o-300) 20%, transparent); }
+
+/* Cantine: carosello di loghi */
+.cene-cantine { padding: var(--s9) var(--margine-pagina); }
+.cene-cantine__testa { max-width: var(--pagina-max); margin: 0 auto var(--s7); }
+.cene-cantine__testa h2 { margin: var(--s3) 0; }
+.cene-cantine__corpo { max-width: var(--pagina-max); margin-inline: auto; display: flex; align-items: center; gap: var(--s5); }
+.cene-cantine__traccia { flex: 1; gap: 45px; }
+.cene-cantine__traccia li { flex: 0 0 200px; scroll-snap-align: start; display: flex; justify-content: center; }
+
+.anteprime.sezione { scroll-margin-top: 100px; }
+
+/* Barra «Prenota online» in basso, quando la scheda della serata non si vede */
+.barra-prenota {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; gap: var(--s6);
+  padding: var(--s3) var(--margine-pagina) calc(var(--s3) + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 16px rgb(46 36 31 / .16);
+}
+.barra-prenota[hidden] { display: none; }
+.barra-prenota__titolo { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.2; color: var(--colore-oro-luce); }
+
+/* Popup (dialog): prenotazione, anteprime, eventi dal foglio */
+.popup {
+  width: min(560px, calc(100vw - 2 * var(--s4))); max-height: calc(100dvh - 2 * var(--s5));
+  margin: auto; padding: var(--s6); border: 0; border-radius: var(--r-m);
+  background: var(--colore-carta); color: var(--colore-inchiostro);
+  box-shadow: 0 24px 48px rgb(46 36 31 / .3); overflow-y: auto; overscroll-behavior: contain;
+}
+.popup::backdrop { background: rgb(46 36 31 / .78); }
+html.popup-aperto { overflow: hidden; }
+.popup__testa { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); margin-bottom: var(--s3); }
+.popup__chiudi { width: var(--tocco-min); height: var(--tocco-min); margin: -10px -10px -10px 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; border-radius: var(--r-pill); }
+.popup__chiudi:hover { background: var(--colore-fondo-alt); }
+.popup__sotto { margin-top: var(--s2); font-size: .9375rem; }
+.popup__posti { margin-top: var(--s2); font-size: var(--t-small); font-weight: 600; letter-spacing: .06em; color: var(--colore-titoli); }
+.popup__modulo, .popup [data-chiusura] { display: flex; flex-direction: column; gap: var(--s4); }
+.popup__modulo { margin-top: var(--s5); }
+.popup__modulo[hidden], .popup [hidden] { display: none; }
+.popup__griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.campo__etichetta { font-weight: 600; font-size: var(--t-small); }
+.campo__aiuto { font-size: .8125rem; }
+.campo__opz { font-weight: 400; }
+.campo textarea {
+  padding: var(--s3) var(--s4); font: inherit; color: var(--colore-inchiostro); resize: vertical;
+  background: var(--colore-bianco); border: 1px solid var(--colore-bordo-campo); border-radius: var(--r-s);
+}
+.contatore { display: flex; align-items: center; width: fit-content; height: var(--campo-h); border: 1px solid var(--colore-bordo-campo); border-radius: var(--r-s); background: var(--colore-bianco); }
+.contatore button { width: var(--campo-h); height: 100%; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; }
+.contatore button:disabled { opacity: .35; cursor: default; }
+.contatore output { min-width: 48px; text-align: center; font-weight: 600; font-size: 1.0625rem; }
+.popup__domande { border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.popup__domande legend { font-weight: 600; font-size: var(--t-small); margin-bottom: var(--s2); }
+.popup__domanda { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--colore-sabbia); font-size: .9375rem; }
+.sino { display: flex; gap: var(--s4); }
+.sino label { display: flex; gap: 6px; align-items: center; min-height: var(--tocco-min); cursor: pointer; }
+.sino input { width: 18px; height: 18px; accent-color: var(--colore-azione); }
+.popup__avviso { margin-top: var(--s4); padding: var(--s4) var(--s5); border-radius: var(--r-s); background: var(--colore-fondo-alt); border-left: 3px solid var(--colore-azione); display: flex; flex-direction: column; gap: var(--s3); font-size: .9375rem; }
+.popup__invio { min-width: 100%; }
+.popup__nota { font-size: .8125rem; line-height: 1.55; }
+.popup__codice { margin-block: var(--s4); font-size: var(--t-small); }
+.popup [data-passo="fatto"] { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
+.popup [data-passo="fatto"][hidden] { display: none; }
+.popup [data-passo="fatto"] > .btn { margin-top: var(--s3); }
+.popup--anteprime { width: min(760px, calc(100vw - 2 * var(--s4))); }
+.popup--anteprime .modulo-iscrizione { margin-top: var(--s5); padding: 0; border: 0; background: none; }
+
+/* Popup di un evento: immagine, titolo, bottone verso la pagina dell'evento */
+.popup--avviso { width: min(460px, calc(100vw - 2 * var(--s4))); padding: 0; overflow: hidden auto; }
+.popup--avviso__foto { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.popup--avviso__corpo { display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s5) var(--s6) var(--s6); text-align: center; }
+.popup--avviso__corpo .btn { margin-top: var(--s2); }
+.popup__chiudi--sopra { position: absolute; top: var(--s3); right: var(--s3); margin: 0; background: var(--colore-carta); box-shadow: 0 2px 8px rgb(46 36 31 / .2); z-index: 1; }
+
+/* Banner degli avvisi: sopra la testata, resta fermo in alto */
+.avvisi-banner { position: sticky; top: 0; z-index: 55; }
+.avviso-banner {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: var(--s3) var(--s5); flex-wrap: wrap;
+  padding: 10px 56px; background: var(--colore-scuro); color: var(--colore-fondo);
+  font-size: var(--t-small); line-height: 1.45; text-align: center;
+}
+.avviso-banner__testo strong { font-weight: 600; color: var(--colore-oro-luce); }
+.avviso-banner__link { color: var(--colore-champagne); font-weight: 600; white-space: nowrap; }
+.avviso-banner__link:hover { color: var(--colore-bianco); }
+.avviso-banner__chiudi {
+  position: absolute; right: var(--s3); top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: 0; border-radius: var(--r-pill); cursor: pointer;
+  background: none; color: var(--colore-champagne); font-size: 1.375rem; line-height: 1;
+}
+.avviso-banner__chiudi:hover { background: rgb(255 255 255 / .1); }
+.avviso-banner :focus-visible { outline-color: var(--colore-focus-scuro); }
+
+@media (max-width: 900px) {
+  .cene-hero { grid-template-columns: 1fr; }
+  .cene-hero picture { order: -1; }
+  .cene-hero__testo { padding: var(--s7) var(--margine-pagina); }
+  .cene-hero__foto { height: auto; aspect-ratio: 39 / 28; }
+  .cene-hero .gruppo-bottoni { flex-direction: column; width: 100%; }
+  .cene-intro { padding-block: var(--s8) var(--s6); }
+  .cene-punti { grid-template-columns: 1fr; gap: var(--s5); margin-top: var(--s6); }
+  .cene-serata { padding-block: var(--s8); }
+  .cene-serata__corpo { grid-template-columns: 1fr; gap: var(--s5); }
+  .scheda-serata { position: static; }
+  .menu-serata { padding: var(--s3) var(--s5) var(--s5); }
+  .menu-serata__portata { grid-template-columns: 1fr; gap: var(--s2); }
+  .cene-archivio { padding: 0; }
+  .cene-archivio__riquadro { border-radius: 0; padding: var(--s8) 0 var(--s8) var(--margine-pagina); }
+  .cene-archivio__testa { padding-right: var(--margine-pagina); }
+  .cene-archivio__testa .frecce { display: none; }
+  .cene-archivio__traccia { padding-right: var(--margine-pagina); }
+  .cene-archivio__traccia li { flex-basis: 78%; }
+  .cene-cantine { padding-block: var(--s8); }
+  .cene-cantine .freccia-tonda { display: none; }
+  .cene-cantine__traccia { gap: var(--s5); }
+  .cene-cantine__traccia li { flex-basis: 150px; }
+  .cene-cantine .logo-cantina { width: 150px; height: 60px; }
+  .barra-prenota { justify-content: space-between; gap: var(--s4); }
+  .barra-prenota__titolo { font-size: 1.0625rem; }
+  .avviso-banner { padding: var(--s2) 48px var(--s2) var(--s4); justify-content: flex-start; text-align: left; }
+  .avviso-banner__extra { display: none; }
+}
+@media (max-width: 600px) {
+  .popup { padding: var(--s5); }
+  .popup__griglia { grid-template-columns: 1fr; }
+  .barra-prenota .t-small { display: none; }
 }

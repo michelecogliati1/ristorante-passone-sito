@@ -148,6 +148,20 @@ export const PIEDE: Gruppo[] = [
   },
 ];
 
+// ─── Feste dell'anno: indirizzi fissi, senza l'anno, così banner e popup del foglio
+// (scheda «Sito · Banner e popup») e la skill /cena-tema li conoscono già. Ogni anno si
+// aggiorna la pagina, l'indirizzo resta. Non sono nei menù: ci si arriva da banner e popup.
+export const FESTE: Voce[] = [
+  { etichetta: 'San Valentino', href: '/san-valentino/' },
+  { etichetta: 'Festa della donna', href: '/festa-della-donna/' },
+  { etichetta: 'Pasqua', href: '/pasqua/' },
+  { etichetta: 'Festa della mamma', href: '/festa-della-mamma/' },
+  { etichetta: 'Ferragosto', href: '/ferragosto/' },
+  { etichetta: 'Natale', href: '/natale/' },
+  { etichetta: 'Santo Stefano', href: '/santo-stefano/' },
+  { etichetta: 'Capodanno · Ultimo dell’anno', href: '/capodanno/' },
+];
+
 // ─── Tutte le pagine interne, con il loro «genitore» per le briciole ───
 export interface Pagina { titolo: string; href: string; genitore?: string }
 
@@ -166,6 +180,7 @@ export const PAGINE: Pagina[] = [
   { titolo: 'Eventi', href: '/eventi/' },
   ...EVENTI.flatMap((g) => dai(g.voci, '/eventi/')),
   ...dai(STRUTTURE),
+  ...dai(FESTE),
 ];
 
 export const titoloDi = (href: string) => PAGINE.find((p) => p.href === href)?.titolo ?? '';

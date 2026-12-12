@@ -1,0 +1,34 @@
+---
+// Menù di una cena a tema: una riga per portata, il vino in corsivo (Karla), gli allergeni
+// tra parentesi come nel menù di sala e la legenda solo di quelli presenti.
+// Figma «Cene a tema — Desktop», sezione «menù della serata» (201:24068).
+// I testi arrivano dal foglio Google: Astro li scrive sempre come testo, mai come HTML.
+import { ALLERGENI, allergeniDi, portate, type Portata } from '../lib/cene';
+
+interface Props { menu: Portata[] }
+const righe = portate(Astro.props.menu);
+const presenti = allergeniDi(righe);
+---
+<div class="menu-serata">
+  <ol class="menu-serata__portate">
+    {righe.map((m) => (
+      <li class="menu-serata__portata">
+        {m.portata && <p class="menu-serata__tipo occhiello">{m.portata}</p>}
+        <div>
+          {m.piatti.map((p) => (
+            <p class="t-piatto menu-serata__piatto">{p.testo}{p.allergeni.length > 0 && (
+              <span class="menu-serata__allergeni" title={`Allergeni: ${p.allergeni.map((n) => ALLERGENI[n]).join(', ')}`}> ({p.allergeni.join(', ')})</span>
+            )}</p>
+          ))}
+          {m.vino && <p class="t-vino menu-serata__vino">{m.vino}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+  {presenti.length > 0 && (
+    <p class="menu-serata__legenda">
+      <strong>Allergeni:</strong> {presenti.map((n) => `(${n}) ${ALLERGENI[n]}`).join(' · ')}.
+      Per allergie, intolleranze o modifiche al menù prenota al telefono o su WhatsApp: prepariamo il menù con te.
+    </p>
+  )}
+</div>

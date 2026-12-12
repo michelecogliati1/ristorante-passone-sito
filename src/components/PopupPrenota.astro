@@ -1,0 +1,114 @@
+---
+// Popup «Prenota online» della pagina Cene a tema (Figma 485:35718 modulo, 485:35769 confermata).
+// Si prenota senza uscire dal sito: stesso flusso del sito prenotazioni (piano §13.5), con
+// /api/prenota/ → Apps Script → email di conferma con l'invito .ics. Nel popup confermato:
+// Google Calendar e invito scaricabile. Il comportamento è in public/js/prenota-popup.js.
+//
+// Si apre da ogni link a «#prenota» (testata, scheda della serata, barra in basso) e anche
+// arrivando su /cene-a-tema/#prenota da una campagna.
+import { CONTATTI } from '../data/contatti';
+import { DOMANDE, quando, type Serata } from '../lib/cene';
+
+interface Props { serata: Serata }
+const { serata } = Astro.props;
+// Quello che serve allo script. «<» diventa <: un nome con «</script>» non chiude il blocco.
+const dati = JSON.stringify({
+  codice: serata.codice, nome: serata.nome, data: serata.data, ora: serata.ora, quando: quando(serata),
+  prezzo: serata.prezzo, disponibilita: serata.disponibilita, postiOnline: serata.postiOnline, maxPersone: serata.maxPersone,
+  indirizzo: `Ristorante Passone, ${CONTATTI.via}, ${CONTATTI.citta}`,
+}).replace(/</g, '\\u003c');
+const testoWa = `Ciao, vorrei prenotare per la cena a tema «${serata.nome}» di ${quando(serata).toLowerCase()}.`;
+const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
+---
+<dialog class="popup popup--prenota" id="prenota" aria-labelledby="prenota-titolo" data-popup-prenota>
+  <div class="popup__testa">
+    <p class="occhiello" data-passo-titolo>Prenota online</p>
+    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">Chiudi</span></button>
+  </div>
+
+  <div data-passo="modulo">
+    <h2 class="t-h3" id="prenota-titolo">{serata.nome}</h2>
+    <p class="popup__sotto">{quando(serata)}{serata.prezzo && <> · {serata.prezzo}</>}</p>
+    <p class="popup__posti" data-posti hidden></p>
+
+    <div class="popup__avviso" data-solo-telefono hidden>
+      <p><strong>Questa serata ora si prenota solo al telefono o su WhatsApp.</strong> I posti online sono finiti, ma in sala possiamo ancora sistemarti.</p>
+      <div class="gruppo-bottoni">
+        <a class="btn btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="popup-prenota">{CONTATTI.telefono}</a>
+        <a class="btn btn--secondario btn--compatto" href={waHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="popup-prenota">WhatsApp</a>
+      </div>
+    </div>
+
+    <form class="popup__modulo" data-modulo-prenota novalidate>
+      <div class="popup__griglia">
+        <div class="campo"><label for="p-nome">Nome</label><input id="p-nome" name="nome" autocomplete="given-name" maxlength="60" required /><p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p></div>
+        <div class="campo"><label for="p-cognome">Cognome</label><input id="p-cognome" name="cognome" autocomplete="family-name" maxlength="60" required /><p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p></div>
+        <div class="campo"><label for="p-telefono">Telefono</label><input id="p-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><p class="campo__errore" data-errore="telefono">Scrivi un numero valido: serve se la serata cambia.</p></div>
+        <div class="campo"><label for="p-email">Email</label><input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required /><p class="campo__errore" data-errore="email">Controlla l’indirizzo: ti mandiamo lì la conferma.</p></div>
+      </div>
+
+      <div class="campo">
+        <span class="campo__etichetta" id="p-persone-etichetta">Persone</span>
+        <div class="contatore" role="group" aria-labelledby="p-persone-etichetta">
+          <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Una persona in meno</span></button>
+          <output data-persone aria-live="polite">2</output>
+          <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">Una persona in più</span></button>
+        </div>
+        <p class="campo__aiuto" data-persone-aiuto>Fino a 10 persone online. Per gruppi più grandi chiamaci.</p>
+      </div>
+
+      <fieldset class="popup__domande">
+        <legend>Prima di prenotare</legend>
+        {DOMANDE.map((d) => (
+          <div class="popup__domanda" data-domanda={d.id} data-breve={d.breve}>
+            <span id={`p-q-${d.id}`}>{d.testo}</span>
+            <div class="sino" role="radiogroup" aria-labelledby={`p-q-${d.id}`}>
+              <label><input type="radio" name={d.id} value="si" />Sì</label>
+              <label><input type="radio" name={d.id} value="no" />No</label>
+            </div>
+          </div>
+        ))}
+        <p class="campo__errore" data-errore="domande">Rispondi a tutte le domande.</p>
+      </fieldset>
+
+      <div class="popup__avviso" data-richiesta hidden aria-live="polite">
+        <p><strong>Prenotiamo insieme al telefono o su WhatsApp.</strong> Per allergie, intolleranze, modifiche al menù o bambini al tavolo preferiamo parlarne con te: così la cucina prepara la serata giusta per voi.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="popup-prenota">{CONTATTI.telefono}</a>
+          <a class="btn btn--secondario btn--compatto" href={waHref} data-wa-richiesta target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="popup-prenota">WhatsApp</a>
+        </div>
+      </div>
+
+      <div data-chiusura>
+        <div class="campo">
+          <label for="p-note">Note <span class="campo__opz">(facoltativo)</span></label>
+          <textarea id="p-note" name="note" maxlength="500" rows="3"></textarea>
+        </div>
+        <label class="scelta scelta--privacy">
+          <input type="checkbox" name="privacy" required />
+          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione.</span>
+        </label>
+        <p class="campo__errore" data-errore="privacy">Per prenotare serve il consenso.</p>
+        <div class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="modulo-iscrizione__avviso" data-errore-invio role="alert" hidden><p data-errore-testo></p></div>
+        <button class="btn popup__invio" type="submit">Conferma la prenotazione</button>
+        <p class="popup__nota" data-attesa>Ti mandiamo subito la conferma via email, con l’invito da aggiungere al calendario. Per modificare o disdire: {CONTATTI.telefono} o WhatsApp.</p>
+      </div>
+    </form>
+  </div>
+
+  <div data-passo="fatto" hidden>
+    <h2 class="t-h3" tabindex="-1" data-fatto-titolo>Ti aspettiamo</h2>
+    <p class="popup__sotto" data-fatto-riepilogo></p>
+    <p class="popup__sotto" data-fatto-email></p>
+    <p class="popup__codice">Codice prenotazione: <strong data-fatto-codice></strong></p>
+    <div class="gruppo-bottoni">
+      <a class="btn btn--secondario btn--compatto" data-google-calendar target="_blank" rel="noopener">Aggiungi a Google Calendar</a>
+      <a class="btn btn--secondario btn--compatto" data-ics download="cena-a-tema-ristorante-passone.ics">Scarica l’invito (.ics)</a>
+    </div>
+    <button class="btn btn--compatto" type="button" data-chiudi-popup>Chiudi</button>
+  </div>
+</dialog>
+
+<script type="application/json" id="dati-serata" set:html={dati}></script>
+<script is:inline src="/js/prenota-popup.js" defer></script>

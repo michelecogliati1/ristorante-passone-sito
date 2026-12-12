@@ -1,0 +1,220 @@
+// ═══════════════════════════════════════════════════════════════════════
+// Cene a tema · ponte con il foglio Google «Cene a tema · Prenotazioni»
+//
+// Lo stesso Apps Script del sito prenotazioni (v1.10). Il browser non gli
+// parla mai: passa sempre dalle function in src/pages/api/ e dalle pagine
+// server di /cene-a-tema/.
+//
+//   GET  ?azione=sito    → prossime serate, archivio, banner e popup
+//   GET  ?azione=serate  → solo le prossime serate (v1.9: si usa se lo
+//                          script non è ancora aggiornato)
+//   POST {…, segreto}    → registra la prenotazione (controllo posti sotto
+//                          LockService, email di conferma con l'invito .ics)
+//
+// Variabili su Vercel e in .env: CENE_SCRIPT_URL, CENE_SCRIPT_SEGRETO
+// (gli stessi valori di APPS_SCRIPT_URL / APPS_SCRIPT_SEGRETO delle
+// prenotazioni). In sviluppo senza URL si usano i dati di prova in fondo.
+// ═══════════════════════════════════════════════════════════════════════
+
+export type Disponibilita = 'aperta' | 'pochi' | 'telefono' | 'completa';
+export interface Portata { portata: string; piatto: string; vino: string }
+export interface Serata {
+  codice: string; data: string; ora: string; nome: string; descrizione: string; prezzo: string;
+  menu: Portata[]; disponibilita: Disponibilita; postiOnline: number | null; maxPersone: number;
+}
+export interface SerataPassata {
+  data: string; nome: string; slug: string; descrizione: string; prezzo: string;
+  cantina: string; menu: Portata[]; foto: string; codice: string;
+}
+export interface Avviso {
+  id: string; tipo: 'banner' | 'popup' | 'entrambi'; dal: string; al: string;
+  occhiello: string; titolo: string; testo: string; bottone: string; link: string; immagine: string;
+}
+export interface DatiSito { ok: boolean; serate: Serata[]; passate: SerataPassata[]; avvisi: Avviso[]; aggiornato?: string }
+
+export interface DatiPrenotazione {
+  serata: string; nome: string; cognome: string; telefono: string; email: string;
+  persone: number; note: string; privacy: boolean;
+  utm_source: string; utm_medium: string; utm_campaign: string;
+}
+export interface RispostaPrenotazione {
+  ok: boolean; errore?: string; codice?: string; massimo?: number; email?: string; serata?: Serata;
+}
+
+const URL_SCRIPT = (import.meta.env.CENE_SCRIPT_URL || process.env.CENE_SCRIPT_URL || '').trim();
+const SEGRETO = (import.meta.env.CENE_SCRIPT_SEGRETO || process.env.CENE_SCRIPT_SEGRETO || '').trim();
+// In locale: dati di prova senza URL, oppure con CENE_PROVA=si in .env (per vedere una serata aperta)
+const PROVA = import.meta.env.DEV && (!URL_SCRIPT || (import.meta.env.CENE_PROVA || process.env.CENE_PROVA) === 'si');
+
+async function chiedi(azione: string, ms: number) {
+  const r = await fetch(`${URL_SCRIPT}?azione=${azione}`, { signal: AbortSignal.timeout(ms), redirect: 'follow' });
+  if (!r.ok) throw new Error(`foglio ${r.status}`);
+  return r.json();
+}
+
+/** Tutto quello che serve al sito. Mai un'eccezione: se il foglio non risponde, ok = false. */
+export async function leggiSito(ms = 15000): Promise<DatiSito> {
+  if (PROVA) return datiDiProva();
+  if (!URL_SCRIPT) return { ok: false, serate: [], passate: [], avvisi: [] };
+  try {
+    let j = await chiedi('sito', ms);
+    // Script ancora alla v1.9: solo le serate, archivio e avvisi vuoti
+    if (!j.ok && j.errore === 'azione-sconosciuta') j = { ...(await chiedi('serate', ms)), passate: [], avvisi: [] };
+    if (!j.ok) return { ok: false, serate: [], passate: [], avvisi: [] };
+    return { ok: true, serate: j.serate || [], passate: j.passate || [], avvisi: j.avvisi || [], aggiornato: j.aggiornato };
+  } catch (e) {
+    console.error('Cene a tema: foglio non raggiungibile', e);
+    return { ok: false, serate: [], passate: [], avvisi: [] };
+  }
+}
+
+export async function inviaPrenotazione(d: DatiPrenotazione): Promise<RispostaPrenotazione> {
+  if (PROVA) return prenotaDiProva(d);
+  if (!URL_SCRIPT || !SEGRETO) return { ok: false, errore: 'non-configurato' };
+  const r = await fetch(URL_SCRIPT, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...d, segreto: SEGRETO }),
+    signal: AbortSignal.timeout(50000),
+    redirect: 'follow',
+  });
+  return r.json();
+}
+
+// ─── Testi per le pagine ───
+
+export const ALLERGENI = ['', 'Glutine', 'Crostacei', 'Uova', 'Pesce', 'Arachidi', 'Soia', 'Latte', 'Frutta a guscio',
+  'Sedano', 'Senape', 'Semi di sesamo', 'Anidride solforosa', 'Lupini', 'Molluschi'];
+
+/** «Strudel di finferli (1, 3)» → testo e numeri degli allergeni, come nel menù di sala */
+export function piatto(testo: string) {
+  const m = testo.match(/^(.*?)\s*\(\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\)\s*$/);
+  if (!m) return { testo, allergeni: [] as number[] };
+  return { testo: m[1], allergeni: m[2].split(/[,;]/).map(Number).filter((n) => n >= 1 && n < ALLERGENI.length) };
+}
+
+/** Le portate con i piatti divisi (più piatti per portata separati da «;») */
+export function portate(menu: Portata[]) {
+  return menu.map((m) => ({
+    ...m,
+    piatti: String(m.piatto || '').split(';').map((x) => x.trim()).filter(Boolean).map(piatto),
+  }));
+}
+
+export function allergeniDi(menu: ReturnType<typeof portate>) {
+  return [...new Set(menu.flatMap((m) => m.piatti.flatMap((p) => p.allergeni)))].sort((a, b) => a - b);
+}
+
+const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('it-IT', { ...o, timeZone: 'Europe/Rome' });
+const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** «Venerdì 18 settembre» */
+export function giorno(iso: string) {
+  return maiuscola(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00Z`)));
+}
+/** «Ore 20» / «Ore 20.30» */
+export function ore(ora: string) {
+  const m = String(ora || '').match(/^(\d{1,2})[:.](\d{2})$/);
+  if (!m) return ora ? `Ore ${ora}` : '';
+  return `Ore ${Number(m[1])}${m[2] === '00' ? '' : '.' + m[2]}`;
+}
+/** «Venerdì 18 settembre, ore 20» */
+export function quando(s: { data: string; ora: string }) {
+  const o = ore(s.ora);
+  return o ? `${giorno(s.data)}, ${o.toLowerCase()}` : giorno(s.data);
+}
+/** «Novembre 2026» */
+export function mese(iso: string) {
+  return maiuscola(fmt({ month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00Z`)));
+}
+
+/** Prezzo come lo leggono i clienti: «70» diventa «70 € a persona» */
+export function prezzoTesto(v: unknown) {
+  const s = String(v ?? '').trim();
+  const m = s.match(/^(?:€\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s*€)?$/);
+  if (!m) return s;
+  const n = Number(m[1].replace(',', '.'));
+  return n > 0 ? `${n % 1 === 0 ? n : n.toFixed(2).replace('.', ',')} € a persona` : '';
+}
+
+export const DOMANDE = [
+  { id: 'intolleranze', testo: 'Hai intolleranze?', breve: 'intolleranze' },
+  { id: 'allergie', testo: 'Hai allergie?', breve: 'allergie' },
+  { id: 'modifiche', testo: 'Hai bisogno di modifiche al menù?', breve: 'modifiche al menù' },
+  { id: 'bambini', testo: 'Ci sono bambini al vostro tavolo?', breve: 'bambini al tavolo' },
+] as const;
+
+// ─── Cantine con il logo (public/img/cantine/), riconosciute dal nome della serata ───
+export const CANTINE = [
+  { nome: 'Berlucchi', chiave: /berlucchi/i, logo: '/img/cantine/berlucchi.svg' },
+  { nome: 'Bosco Longhino', chiave: /longhino/i, logo: '/img/cantine/bosco-longhino.svg' },
+  { nome: 'Luigi Pira', chiave: /pira\b/i, logo: '/img/cantine/luigi-pira.svg' },
+  { nome: 'Bussia Soprana', chiave: /bussia/i, logo: '/img/cantine/bussia-soprana.webp' },
+  { nome: 'Dante Rivetti', chiave: /rivetti/i, logo: '/img/cantine/dante-rivetti.webp' },
+  { nome: 'Fattoria Mancini', chiave: /mancini/i, logo: '/img/cantine/fattoria-mancini.webp' },
+  // Senza logo per ora: compaiono con il nome scritto
+  { nome: 'Plozza', chiave: /plozza/i, logo: '' },
+  { nome: 'Tenute Gregu', chiave: /gregu/i, logo: '' },
+  { nome: 'Folini', chiave: /folini/i, logo: '' },
+];
+export const cantinaDi = (testo: string) => CANTINE.find((c) => c.chiave.test(testo)) ?? null;
+
+// Foto delle card d'archivio quando il foglio non ne indica una: per tema, poi una generica
+const FOTO_TEMA: [RegExp, string][] = [
+  [/fungh|porcin/i, 'serata-funghi'],
+  [/castagn/i, 'serata-castagne'],
+  [/selvaggin|cacciagion/i, 'serata-selvaggina'],
+  [/mare|pesce|baccal/i, 'serata-mare'],
+];
+export function fotoDi(s: { nome: string; foto?: string }) {
+  if (s.foto) return s.foto;
+  const t = FOTO_TEMA.find(([r]) => r.test(s.nome));
+  return `/img/cene-a-tema/${t ? t[1] : 'serata-castagne'}-ristorante-passone-montevecchia-card.webp`;
+}
+
+// ═══ Dati di prova (solo sviluppo in locale, senza CENE_SCRIPT_URL) ═══
+function fraGiorni(n: number) {
+  const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10);
+}
+let prenotatiProva = 92;
+function serataProva(): Serata {
+  const residui = Math.max(0, 100 - prenotatiProva);
+  return {
+    codice: 'prova-berlucchi', data: fraGiorni(9), ora: '20:00',
+    nome: 'Il pesce e i vini di Berlucchi',
+    descrizione: 'Cinque portate di pesce, ognuna con il suo Franciacorta Berlucchi.',
+    prezzo: '75 € a persona, vini inclusi',
+    menu: [
+      { portata: 'Aperitivo', piatto: 'Crostino con burro di Montevecchia montato e acciuga del Cantabrico «Fredo» (1, 4, 7)', vino: 'Franciacorta Berlucchi · etichetta da confermare' },
+      { portata: 'Antipasto', piatto: '«Pizza» di gambero: carpaccio di gambero viola «Don Gambero» con salsa al datterino, bufala e crumble al basilico (1, 2, 7, 8)', vino: 'Franciacorta Berlucchi · etichetta da confermare' },
+      { portata: 'Primo', piatto: 'Cannolo ripieno di baccalà con salsa alle vongole (1, 3, 4, 9, 12)', vino: 'Franciacorta Berlucchi · etichetta da confermare' },
+      { portata: 'Secondo', piatto: 'Baccalà in olio cottura avvolto in zucchine su crema di pomodori', vino: 'Franciacorta Berlucchi · etichetta da confermare' },
+      { portata: 'Dessert', piatto: 'Meringata scomposta al limone: crumble di mandorla, crema al limone e meringa all’italiana', vino: 'Franciacorta Berlucchi · etichetta da confermare' },
+    ],
+    disponibilita: residui <= 0 ? 'telefono' : residui <= 10 ? 'pochi' : 'aperta',
+    postiOnline: residui <= 10 ? residui : null, maxPersone: Math.min(10, residui),
+  };
+}
+function datiDiProva(): DatiSito {
+  return {
+    ok: true, serate: [serataProva()],
+    passate: [
+      { data: '2026-11-20', nome: 'Le Castagne e i Vini di Mancini', slug: 'le-castagne-e-i-vini-di-mancini', descrizione: 'Cinque portate costruite sulle castagne d’autunno, ognuna con il suo Pinot Nero di Mancini.', prezzo: '70 € a persona, vini in abbinamento inclusi', cantina: 'Fattoria Mancini', menu: [{ portata: 'Primo', piatto: 'Zuppa rustica di funghi e castagne (7, 8, 9, 12)', vino: 'JNOIR 2024 Pinot Noir' }], foto: '', codice: 'p1' },
+      { data: '2026-10-30', nome: 'I funghi e i vini di Folini Valtellina', slug: 'i-funghi-e-i-vini-di-folini-valtellina', descrizione: 'Cinque portate costruite sui funghi di stagione.', prezzo: '80 € a persona', cantina: 'Folini', menu: [{ portata: 'Secondo', piatto: 'Brasato d’asino con trifolato di funghi e polenta taragna', vino: 'Sforzato 2021' }], foto: '', codice: 'p2' },
+    ],
+    avvisi: [{
+      id: 'prova1', tipo: 'entrambi', dal: fraGiorni(-1), al: fraGiorni(9),
+      occhiello: 'Cena a tema', titolo: 'Il pesce e i vini di Berlucchi',
+      testo: 'Cinque portate di pesce, ognuna con il suo Franciacorta.', bottone: 'Scopri il menù', link: '/cene-a-tema/',
+      immagine: '/img/cene-a-tema/hero-bottiglie-ristorante-passone-montevecchia.webp',
+    }],
+  };
+}
+async function prenotaDiProva(d: DatiPrenotazione): Promise<RispostaPrenotazione> {
+  await new Promise((r) => setTimeout(r, 700));
+  const s = serataProva();
+  if (d.serata !== s.codice) return { ok: false, errore: 'serata-inesistente' };
+  if (d.persone > s.maxPersone) return { ok: false, errore: 'troppe-persone', massimo: s.maxPersone };
+  prenotatiProva += d.persone;
+  return { ok: true, codice: 'PS-PROVA1', serata: serataProva(), email: '✅ Inviata (prova)' };
+}

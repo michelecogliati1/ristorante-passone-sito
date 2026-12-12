@@ -36,6 +36,10 @@ Una pagina si costruisce **solo dopo il via sul suo frame** in Figma.
 | `public/fonts/` | Marcellus e Karla in self-hosting (OFL, licenze accanto ai file) |
 | `src/pages/prova-token/` | Banco dei token: sempre noindex, mai nella sitemap |
 | `scripts/kit-prenotazioni.mjs` | `npm.cmd run kit`: copia testata, piede, dati e il loro CSS nel sito prenotazioni (piano §13.4). Dopo ogni modifica a testata, piede o navigazione si rilancia |
+| `src/lib/cene.ts` | Lettura del foglio delle cene (Apps Script `?azione=sito`): serate, menù, archivio, banner e popup. In locale `CENE_PROVA=si` usa dati di prova |
+| `src/pages/cene-a-tema/` | Pagina e serate passate, server con cache della CDN (piano §14) |
+| `src/pages/api/` | `prenota` (popup), `sito` (posti e avvisi dal vivo), `iscrizione` (anteprime) |
+| `public/js/avvisi.js` | Banner in testata e popup degli eventi, date controllate nel browser |
 | `vercel.json` | `X-Robots-Tag: noindex` sull'host di staging, cache, più avanti i redirect |
 | `docs/`, `materiali/` | Solo in locale, fuori dal repository |
 

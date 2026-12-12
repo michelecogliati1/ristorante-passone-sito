@@ -1,0 +1,35 @@
+---
+// Popup delle anteprime (newsletter): lo apre il bottone «Ricevi le anteprime» del piede.
+// Stesso modulo di /cene-a-tema/#anteprime, stessi dati (nome, cognome, email, WhatsApp e
+// le preferenze), fonte «piede». Sulla pagina Cene a tema il bottone porta al modulo della pagina.
+import ModuloIscrizione from './ModuloIscrizione.astro';
+---
+<dialog class="popup popup--anteprime" id="popup-anteprime" aria-labelledby="popup-anteprime-titolo" data-popup-anteprime>
+  <div class="popup__testa">
+    <p class="occhiello">Le anteprime del Passone</p>
+    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">Chiudi</span></button>
+  </div>
+  <h2 class="t-h3" id="popup-anteprime-titolo">Il menù delle cene a tema, prima di tutti</h2>
+  <p class="popup__sotto">Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.</p>
+  <ModuloIscrizione fonte="piede" id="modulo-piede" />
+</dialog>
+
+<script is:inline>
+  (function () {
+    var d = document.querySelector('[data-popup-anteprime]');
+    if (!d || typeof d.showModal !== 'function') return;
+    function chiudi() { d.close(); }
+    d.addEventListener('click', function (e) { if (e.target === d) chiudi(); });
+    d.querySelectorAll('[data-chiudi-popup]').forEach(function (b) { b.addEventListener('click', chiudi); });
+    d.addEventListener('close', function () { document.documentElement.classList.remove('popup-aperto'); });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-apri-anteprime]');
+      if (!a) return;
+      // Sulla pagina Cene a tema il modulo c'è già: si scende lì
+      if (document.getElementById('anteprime')) return;
+      e.preventDefault();
+      d.showModal();
+      document.documentElement.classList.add('popup-aperto');
+    });
+  })();
+</script>

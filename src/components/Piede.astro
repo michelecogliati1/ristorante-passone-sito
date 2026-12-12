@@ -1,6 +1,8 @@
 ---
 // Piede del Kit Figma v2 (Piede/Desktop 192:755, Piede/Mobile 192:888).
 // Fondo amaranto profondo, logo oro, quattro colonne; su mobile i link diventano pillole.
+// In alto la fascia delle anteprime (newsletter): il bottone apre il modulo in un popup
+// (src/components/PopupAnteprime.astro, nel Layout); senza popup, porta a /cene-a-tema/#anteprime.
 import { CONTATTI } from '../data/contatti';
 import { PIEDE, PRENOTA_HREF } from '../data/navigazione';
 // Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
@@ -10,6 +12,15 @@ const { base = '', cta = { testo: 'Prenota', href: PRENOTA_HREF }, preferenzeCoo
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 ---
 <footer class="piede">
+  <div class="piede__anteprime">
+    <div>
+      <p class="occhiello">Le anteprime del Passone</p>
+      <h2 class="piede__anteprime-titolo">Il menù delle cene a tema, prima di tutti</h2>
+      <p>Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.</p>
+    </div>
+    <a class="btn btn--chiaro" href={u("/cene-a-tema/#anteprime")} data-apri-anteprime>Ricevi le anteprime</a>
+  </div>
+  <div class="piede__filetto piede__filetto--anteprime"></div>
   <div class="piede__colonne">
     <div class="piede__marchio">
       <img src="/img/brand/logo-esteso-oro.svg" width="194" height="76" alt="Ristorante Passone" loading="lazy" />
