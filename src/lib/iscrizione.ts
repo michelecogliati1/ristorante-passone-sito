@@ -142,12 +142,12 @@ export function emailConferma(i: Iscrizione, link: string, sito: string): { ogge
   const elenco = scelte
     .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
     .join('');
-  // Sempre chiara, anche con il tema scuro del telefono: «color-scheme: light only» per Apple Mail,
-  // regole [data-ogsc]/[data-ogsb] per Outlook.com, fondi doppiati da un gradiente (Gmail e Outlook
-  // per app non invertono le immagini di fondo) e testi in .gm-a/.gm-b, che in Gmail per app
-  // annullano l'inversione con mix-blend-mode.
-  const fondo = (c: string) => `background-color:${c};background-image:linear-gradient(${c},${c})`;
-  const testo_ = (t: string) => `<div class="gm-a"><div class="gm-b">${t}</div></div>`;
+  // Chiara anche con il tema scuro: «color-scheme: light only» (Apple Mail e chi lo rispetta),
+  // regole [data-ogsc]/[data-ogsb] per Outlook.com, colori ripetuti in bgcolor. Niente trucchi
+  // con mix-blend-mode o fondi a gradiente: in Gmail rendono il testo bianco sul bianco. Le app di
+  // Gmail possono ancora scurire tutta l'email, ma testo e fondo restano leggibili insieme.
+  const fondo = (c: string) => `background-color:${c}`;
+  const testo_ = (t: string) => t;
   const html = `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>
@@ -156,8 +156,6 @@ body,.sfondo{background-color:#F8F5EF!important}
 @media (prefers-color-scheme:dark){body,.sfondo{background-color:#F8F5EF!important}.carta{background-color:#FDFBF7!important}.amaranto{background-color:#66303A!important}.inchiostro{color:#2E241E!important}.tenue{color:#5b524b!important}.oro-luce{color:#E2CF9E!important}.champagne{color:#EADCB8!important}.bottone{background-color:#8A6C36!important;color:#FFFFFF!important}}
 [data-ogsb] .sfondo{background-color:#F8F5EF!important}[data-ogsb] .carta{background-color:#FDFBF7!important}[data-ogsb] .amaranto{background-color:#66303A!important}[data-ogsb] .bottone{background-color:#8A6C36!important}
 [data-ogsc] .inchiostro{color:#2E241E!important}[data-ogsc] .tenue{color:#5b524b!important}[data-ogsc] .oro-luce{color:#E2CF9E!important}[data-ogsc] .champagne{color:#EADCB8!important}[data-ogsc] .bottone{color:#FFFFFF!important}
-u + .body .gm-a{background:#000;mix-blend-mode:screen}
-u + .body .gm-b{background:#000;mix-blend-mode:difference}
 </style></head>
 <body class="body sfondo" bgcolor="#F8F5EF" style="margin:0;padding:0;${fondo('#F8F5EF')}">
 <table role="presentation" class="sfondo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F8F5EF" style="${fondo('#F8F5EF')}"><tr><td style="padding:24px 12px">
