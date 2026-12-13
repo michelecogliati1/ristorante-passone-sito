@@ -692,8 +692,11 @@ html.menu-aperto { overflow: hidden; }
 .invito { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s7) var(--margine-pagina) 112px; }
 
 @media (max-width: 900px) {
-  .hero-home { min-height: 640px; }
-  .hero-home__testo { padding-bottom: var(--s7); }
+  /* Foto in alto, quadrata e pulita; il velo scende solo in fondo e diventa pieno sotto il testo */
+  .hero-home { min-height: 0; flex-direction: column; align-items: stretch; background: var(--colore-inchiostro); }
+  .hero-home__foto { position: static; height: auto; aspect-ratio: 1 / 1; object-position: center 35%; }
+  .hero-home::before { bottom: auto; height: 100vw; background: linear-gradient(180deg, transparent 45%, rgb(46 36 31 / .7) 78%, var(--colore-inchiostro) 100%); }
+  .hero-home__testo { margin-top: -72px; padding-top: 0; padding-bottom: var(--s7); }
   .hero-home .gruppo-bottoni { flex-direction: column; width: 100%; }
   .info-utili { display: none; }
   .proposte { padding-block: var(--s8); }
@@ -715,21 +718,6 @@ html.menu-aperto { overflow: hidden; }
 @media (max-width: 1200px) and (min-width: 901px) {
   .piede__colonne { flex-wrap: wrap; row-gap: var(--s7); }
   .piede__marchio { flex-basis: 100%; }
-}
-
-/* Prove della hero (13/12/2026, /prova-hero-a/ e /prova-hero-b/): da togliere quando si sceglie.
-   A · «foto-sopra»: su mobile la foto sta in alto, quadrata e senza velo; il velo scende solo nella
-   parte bassa e diventa pieno sotto il testo. Su desktop resta come la homepage.
-   B · «divisa»: stessa sezione d'apertura di Cene a tema (testo sul lino, foto accanto; su mobile sopra). */
-@media (max-width: 900px) {
-  .hero-home--foto-sopra { min-height: 0; flex-direction: column; align-items: stretch; background: var(--colore-inchiostro); }
-  .hero-home--foto-sopra .hero-home__foto { position: static; height: auto; aspect-ratio: 1 / 1; object-position: center 35%; }
-  .hero-home--foto-sopra::before { bottom: auto; height: 100vw; background: linear-gradient(180deg, transparent 45%, rgb(46 36 31 / .7) 78%, var(--colore-inchiostro) 100%); }
-  .hero-home--foto-sopra .hero-home__testo { margin-top: -72px; padding-top: 0; }
-}
-.hero-home-divisa__foto { height: 100%; min-height: 560px; }
-@media (max-width: 900px) {
-  .hero-home-divisa__foto { order: -1; min-height: 0; }
 }
 
 /* ═══ 15. Briciole, pagine in costruzione, mappa del sito ═══ */
