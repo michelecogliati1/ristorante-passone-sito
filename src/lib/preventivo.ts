@@ -1,0 +1,176 @@
+// ═══════════════════════════════════════════════════════════════════════
+// Richieste di preventivo e di appuntamento. Piano di produzione §4.
+//
+// Un solo endpoint, POST /api/preventivo/, per tutti i moduli «richiesta».
+// Brevo fa solo da mittente (API transazionale): l'HTML delle email si
+// compone qui, nessun template da tenere allineato a mano.
+//
+//   1. notifica allo staff (PREVENTIVO_RECIPIENTS, se manca
+//      info@ristorantepassone.it) con replyTo = cliente: si risponde a lui
+//   2. conferma al cliente con il riepilogo: best effort, se fallisce la
+//      richiesta è comunque arrivata
+//
+// Il tipo arriva dal modulo ed è confrontato con un elenco chiuso: un
+// valore sconosciuto viene rifiutato, mai usato.
+// ═══════════════════════════════════════════════════════════════════════
+import { CONTATTI } from '../data/contatti';
+import { chiamaBrevo, variabile } from './iscrizione';
+
+/** Elenco chiuso dei tipi. Si allarga quando arrivano le pagine degli eventi (sezione 04 del Figma). */
+export const TIPI = {
+  matrimonio: {
+    etichetta: 'Matrimonio',
+    oggetto: 'Appuntamento Matrimonio',
+    occhiello: 'Matrimoni al Passone',
+    titolo: 'Abbiamo ricevuto la tua richiesta',
+    intro: 'grazie: la richiesta di appuntamento per il matrimonio è arrivata. Ti ricontattiamo noi a breve per fissare il giorno della visita a sale e giardini.',
+    grazie: '/grazie/preventivo-matrimonio/',
+  },
+} as const;
+export type Tipo = keyof typeof TIPI;
+export function leggiTipo(v: unknown): Tipo | null {
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(TIPI, v) ? (v as Tipo) : null;
+}
+
+export interface Richiesta {
+  tipo: Tipo;
+  nome: string;
+  cognome: string;
+  email: string;
+  telefono: string;
+  data: string;      // gg/mm/aaaa oppure ''
+  persone: number;   // 0 = non indicato
+  messaggio: string;
+  pagina: string;    // percorso da cui arriva, per lo staff
+}
+
+/** Messaggio libero: tiene gli a capo, toglie i caratteri di controllo. */
+export function testoLungo(v: unknown, max: number): string {
+  return String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ')
+    .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+}
+/** «2027-06-12» dal campo date → «12/06/2027». Solo date vere, da oggi a cinque anni. */
+export function leggiData(v: unknown): string {
+  const m = typeof v === 'string' ? v.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  if (!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCDate() !== +m[3]) return '';
+  const oggi = Date.now() - 86400000;
+  if (d.getTime() < oggi || d.getTime() > oggi + 5 * 366 * 86400000) return '';
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+export function leggiPersone(v: unknown): number {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= 1000 ? n : 0;
+}
+export function telefonoValido(v: string): boolean {
+  return /^[+\d][\d\s./-]{5,24}$/.test(v) && v.replace(/\D/g, '').length >= 6;
+}
+
+export function destinatariStaff(): { email: string }[] {
+  const lista = variabile('PREVENTIVO_RECIPIENTS').split(/[,;\s]+/).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e));
+  return (lista.length ? lista : ['info@ristorantepassone.it']).map((email) => ({ email }));
+}
+
+/** Invio con un solo nuovo tentativo su 429 e 5xx. Restituisce lo stato e un codice d'errore leggibile nei log. */
+export async function inviaBrevo(corpo: unknown): Promise<{ ok: boolean; stato: number; errore?: string }> {
+  for (let tentativo = 0; tentativo < 2; tentativo++) {
+    try {
+      const r = await chiamaBrevo('/smtp/email', corpo);
+      if (r.ok) return { ok: true, stato: r.status };
+      const dettaglio = (await r.text()).slice(0, 300);
+      const errore = r.status === 401 && /ip/i.test(dettaglio) ? 'BREVO_IP_BLOCKED'
+        : r.status === 401 ? 'BREVO_CHIAVE' : r.status === 402 ? 'BREVO_QUOTA'
+        : r.status === 429 ? 'BREVO_LIMITE' : r.status >= 500 ? 'BREVO_SERVER' : 'BREVO_RICHIESTA';
+      console.error('[preventivo]', errore, r.status, dettaglio);
+      if (!(r.status === 429 || r.status >= 500) || tentativo) return { ok: false, stato: r.status, errore };
+    } catch (err) {
+      console.error('[preventivo] rete', err);
+      if (tentativo) return { ok: false, stato: 0, errore: 'RETE' };
+    }
+    await new Promise((ok) => setTimeout(ok, 800));
+  }
+  return { ok: false, stato: 0, errore: 'RETE' };
+}
+
+// ─── Email ───
+const esc = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const a_capo = (v: string) => esc(v).replace(/\n/g, '<br>');
+
+function righe(r: Richiesta): [string, string][] {
+  return [
+    ['Nome', `${r.nome} ${r.cognome}`],
+    ['Email', r.email],
+    ['Telefono', r.telefono],
+    ['Data', r.data || 'da decidere'],
+    ['Ospiti previsti', r.persone ? String(r.persone) : 'non indicati'],
+  ];
+}
+function tabella(r: Richiesta): string {
+  return righe(r).map(([k, v]) =>
+    `<tr><td class="tenue" style="padding:6px 14px 6px 0;font:14px Helvetica,Arial,sans-serif;color:#5b524b;white-space:nowrap;vertical-align:top">${k}</td>` +
+    `<td class="inchiostro" style="padding:6px 0;font:600 15px Helvetica,Arial,sans-serif;color:#2E241E">${esc(v)}</td></tr>`).join('');
+}
+
+/** Guscio comune: chiaro anche col tema scuro, colori del Ristorante, Georgia e Helvetica. */
+function guscio(sito: string, occhiello: string, titolo: string, corpo: string): string {
+  const f = (c: string) => `background-color:${c}`;
+  return `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<style>
+:root{color-scheme:light only;supported-color-schemes:light only}
+body,.sfondo{background-color:#F8F5EF!important}
+@media (prefers-color-scheme:dark){body,.sfondo{background-color:#F8F5EF!important}.carta{background-color:#FDFBF7!important}.amaranto{background-color:#66303A!important}.inchiostro{color:#2E241E!important}.tenue{color:#5b524b!important}.oro-luce{color:#E2CF9E!important}.champagne{color:#EADCB8!important}.bottone{background-color:#8A6C36!important;color:#FFFFFF!important}}
+[data-ogsb] .sfondo{background-color:#F8F5EF!important}[data-ogsb] .carta{background-color:#FDFBF7!important}[data-ogsb] .amaranto{background-color:#66303A!important}[data-ogsb] .bottone{background-color:#8A6C36!important}
+[data-ogsc] .inchiostro{color:#2E241E!important}[data-ogsc] .tenue{color:#5b524b!important}[data-ogsc] .oro-luce{color:#E2CF9E!important}[data-ogsc] .champagne{color:#EADCB8!important}[data-ogsc] .bottone{color:#FFFFFF!important}
+</style></head>
+<body class="body sfondo" bgcolor="#F8F5EF" style="margin:0;padding:0;${f('#F8F5EF')}">
+<table role="presentation" class="sfondo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F8F5EF" style="${f('#F8F5EF')}"><tr><td style="padding:24px 12px">
+<table role="presentation" class="carta" cellpadding="0" cellspacing="0" border="0" bgcolor="#FDFBF7" style="max-width:560px;width:100%;margin:0 auto;${f('#FDFBF7')};border:1px solid #D9CAAB">
+<tr><td class="amaranto" bgcolor="#66303A" style="${f('#66303A')};padding:32px 28px">
+  <img src="${esc(sito)}/img/brand/logo-email.png" width="200" height="78" alt="Ristorante Passone" style="display:block;border:0">
+  <div class="champagne" style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">${esc(occhiello)}</div>
+  <div class="oro-luce" style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">${esc(titolo)}</div>
+</td></tr>
+${corpo}
+<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #ECE5D5;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">
+  Ristorante Passone · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}
+</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
+export function emailStaff(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
+  const t = TIPI[r.tipo];
+  const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.data || 'data da decidere', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
+  const corpo = `
+<tr><td class="inchiostro" style="padding:24px 28px 4px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  Nuova richiesta dal sito. Rispondendo a questa email scrivi direttamente al cliente.
+</td></tr>
+<tr><td style="padding:12px 28px"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${tabella(r)}</table></td></tr>
+${r.messaggio ? `<tr><td class="inchiostro" style="padding:8px 28px 20px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E"><div class="tenue" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b524b;margin-bottom:6px">Messaggio</div>${a_capo(r.messaggio)}</td></tr>` : ''}
+<tr><td class="tenue" style="padding:0 28px 20px;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">Inviata da ${esc(sito + r.pagina)}</td></tr>`;
+  const testo = [`Nuova richiesta dal sito · ${t.etichetta}`, '', ...righe(r).map(([k, v]) => `${k}: ${v}`),
+    ...(r.messaggio ? ['', 'Messaggio:', r.messaggio] : []), '', `Inviata da ${sito}${r.pagina}`].join('\n');
+  return { oggetto, html: guscio(sito, `Richiesta dal sito · ${t.etichetta}`, `${r.nome} ${r.cognome}`, corpo), testo };
+}
+
+export function emailCliente(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
+  const t = TIPI[r.tipo];
+  const corpo = `
+<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  Ciao ${esc(r.nome)}, ${esc(t.intro)}
+</td></tr>
+<tr><td style="padding:12px 28px"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${tabella(r)}</table></td></tr>
+${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E"><div class="tenue" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b524b;margin-bottom:6px">Il tuo messaggio</div>${a_capo(r.messaggio)}</td></tr>` : ''}
+<tr><td class="inchiostro" style="padding:16px 28px 8px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">Preferisci parlarci subito?</td></tr>
+<tr><td style="padding:8px 28px 24px">
+  <a href="${esc(CONTATTI.telefonoHref)}" class="bottone" style="display:inline-block;margin:0 8px 8px 0;padding:13px 24px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Chiama ${esc(CONTATTI.telefono)}</a>
+  <a href="${esc(CONTATTI.whatsappHref)}" style="display:inline-block;margin:0 0 8px;padding:12px 23px;border-radius:999px;border:1px solid #8A6C36;color:#6E5329;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Scrivici su WhatsApp</a>
+</td></tr>`;
+  const testo = [`Ciao ${r.nome}, ${t.intro}`, '', ...righe(r).map(([k, v]) => `${k}: ${v}`),
+    ...(r.messaggio ? ['', 'Il tuo messaggio:', r.messaggio] : []), '',
+    `Telefono ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
+  return { oggetto: `${t.titolo} · Ristorante Passone`, html: guscio(sito, t.occhiello, t.titolo, corpo), testo };
+}

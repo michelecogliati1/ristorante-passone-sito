@@ -12,7 +12,7 @@ import { CONTATTI } from '../data/contatti';
 
 export function getStaticPaths() {
   // Pagine già costruite davvero: vanno tolte da qui, es. '/menu-alla-carta/'
-  const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/'];
+  const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/'];
   return PAGINE.filter((p) => !COSTRUITE.includes(p.href)).map((p) => ({
     params: { pagina: p.href.replace(/^\/|\/$/g, '') },
     props: { pagina: p },

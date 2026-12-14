@@ -1,0 +1,170 @@
+---
+// Fascia «Fissiamo un appuntamento» con il modulo dei matrimoni (Kit 224:29379), più la CTA fissa
+// che ci porta. Sta nell'hub e in tutte le pagine di Matrimoni. Il modulo invia a /api/preventivo/
+// (piano §4): notifica allo staff e conferma al cliente, poi /grazie/preventivo-matrimonio/.
+// La CTA fissa sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
+import { CONTATTI } from '../data/contatti';
+---
+<section class="fascia-richiesta" id="richiesta" aria-labelledby="richiesta-titolo" data-richiesta>
+  <div class="fascia-richiesta__testo">
+    <p class="occhiello">Matrimoni al Passone</p>
+    <h2 id="richiesta-titolo">Fissiamo un appuntamento</h2>
+    <p class="t-lead">Visitiamo insieme sale e giardini e costruiamo il vostro giorno, dettaglio per dettaglio.</p>
+    <hr />
+    <p class="fascia-richiesta__parlarci">Preferite parlarci?</p>
+    <div class="gruppo-bottoni">
+      <a class="btn btn--chiaro" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="richiesta">Chiama {CONTATTI.telefono}</a>
+      <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="richiesta">Scrivici su WhatsApp</a>
+    </div>
+  </div>
+
+  <form class="modulo-richiesta" data-modulo-richiesta novalidate>
+    <input type="hidden" name="tipo" value="matrimonio" />
+    <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+    <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> Appuntamento per il matrimonio</p>
+    <div class="modulo-richiesta__riga">
+      <div class="campo">
+        <label for="r-data">Data del matrimonio <span class="campo__opz">(facoltativo)</span></label>
+        <input id="r-data" name="data" type="date" />
+      </div>
+      <div class="campo">
+        <span class="campo__etichetta" id="r-ospiti-etichetta">Ospiti previsti <span class="campo__opz">(facoltativo)</span></span>
+        <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
+          <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in meno</span></button>
+          <output name="ospiti" aria-live="polite">80</output>
+          <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in più</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="modulo-richiesta__riga">
+      <div class="campo">
+        <label for="r-nome">Nome</label>
+        <input id="r-nome" name="nome" autocomplete="given-name" required />
+        <p class="campo__errore" id="r-nome-errore">Scrivi il tuo nome.</p>
+      </div>
+      <div class="campo">
+        <label for="r-cognome">Cognome</label>
+        <input id="r-cognome" name="cognome" autocomplete="family-name" required />
+        <p class="campo__errore" id="r-cognome-errore">Scrivi il tuo cognome.</p>
+      </div>
+    </div>
+    <div class="modulo-richiesta__riga">
+      <div class="campo">
+        <label for="r-email">Email</label>
+        <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-aiuto" />
+        <p class="campo__aiuto" id="r-email-aiuto">Ti rispondiamo qui.</p>
+        <p class="campo__errore" id="r-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
+      </div>
+      <div class="campo">
+        <label for="r-telefono">Telefono</label>
+        <input id="r-telefono" name="telefono" type="tel" autocomplete="tel" required />
+        <p class="campo__errore" id="r-telefono-errore">Scrivi un numero di telefono.</p>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="r-messaggio">Messaggio <span class="campo__opz">(facoltativo)</span></label>
+      <textarea id="r-messaggio" name="messaggio" rows="4" placeholder="Allergie, orari, richieste particolari…"></textarea>
+    </div>
+    <label class="scelta scelta--privacy">
+      <input type="checkbox" name="privacy" required />
+      <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per ricevere una risposta.</span>
+    </label>
+    <p class="campo__errore" id="r-privacy-errore">Serve il consenso per poterti rispondere.</p>
+    <button class="btn" type="submit">Fissa un appuntamento</button>
+    <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
+  </form>
+</section>
+
+<div class="cta-fissa" data-cta-fissa hidden>
+  <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="cta-fissa">Fissa un appuntamento</a>
+</div>
+
+<script is:inline>
+  (function () {
+    var cta = document.querySelector('[data-cta-fissa]');
+    var guarda = document.querySelectorAll('[data-hero], [data-richiesta], .piede');
+    if (cta && 'IntersectionObserver' in window) {
+      var visibili = new Set();
+      var io = new IntersectionObserver(function (voci) {
+        voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
+        cta.hidden = visibili.size > 0;
+      });
+      guarda.forEach(function (n) { io.observe(n); });
+    }
+
+    // Contatore degli ospiti: a passi di 10, da 10 a 400
+    var cont = document.querySelector('[data-contatore]');
+    var out = cont.querySelector('output');
+    function imposta(n) {
+      n = Math.max(10, Math.min(400, n)); out.textContent = n;
+      cont.querySelector('[data-meno]').disabled = n <= 10;
+      cont.querySelector('[data-piu]').disabled = n >= 400;
+    }
+    cont.querySelector('[data-meno]').addEventListener('click', function () { imposta(+out.textContent - 10); });
+    cont.querySelector('[data-piu]').addEventListener('click', function () { imposta(+out.textContent + 10); });
+
+    // Modulo: controlli all'uscita dal campo e all'invio, poi POST a /api/preventivo/
+    var form = document.querySelector('[data-modulo-richiesta]');
+    var esito = form.querySelector('[data-esito]');
+    var bottone = form.querySelector('[type="submit"]');
+    var controlli = {
+      nome: function (v) { return v.trim().length > 0; },
+      cognome: function (v) { return v.trim().length > 0; },
+      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
+      telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
+    };
+    function segna(nome) {
+      var campo = form.elements[nome];
+      var ok = controlli[nome](campo.value);
+      campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      var err = document.getElementById('r-' + nome + '-errore');
+      err.classList.toggle('campo__errore--visibile', !ok);
+      var desc = (campo.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== err.id; });
+      if (!ok) desc.push(err.id);
+      if (desc.length) campo.setAttribute('aria-describedby', desc.join(' ')); else campo.removeAttribute('aria-describedby');
+      return ok;
+    }
+    Object.keys(controlli).forEach(function (n) { form.elements[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
+    var MESSAGGI = {
+      campi: 'Controlla i campi evidenziati e riprova.',
+      invio: 'La richiesta non è partita per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
+      'non-configurato': 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp: ti rispondiamo subito.',
+    };
+    function mostra(t) { esito.textContent = t; esito.hidden = !t; }
+    function sblocca(t) { bottone.disabled = false; bottone.removeAttribute('aria-busy'); bottone.textContent = t; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      mostra('');
+      var primo = null;
+      Object.keys(controlli).forEach(function (n) { if (!segna(n) && !primo) primo = form.elements[n]; });
+      var privacy = form.elements.privacy.checked;
+      document.getElementById('r-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
+      if (!privacy && !primo) primo = form.elements.privacy;
+      if (primo) { primo.focus(); return; }
+      var f = form.elements;
+      var dati = {
+        tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
+        nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
+        data: f.data.value, persone: +out.textContent, messaggio: f.messaggio.value,
+        privacy: true, pagina: location.pathname,
+      };
+      var testoBottone = bottone.textContent;
+      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = 'Invio in corso…';
+      fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
+        .then(function (r) {
+          if (r.ok) {
+            // Per la pagina di ringraziamento: solo tipo, persone e mese, mai dati personali
+            sessionStorage.setItem('richiesta-preventivo', JSON.stringify({ tipo: dati.tipo, persone: dati.persone, mese: dati.data.slice(0, 7), conferma: r.conferma !== false }));
+            location.href = r.grazie || '/';
+            return;
+          }
+          (r.campi || []).forEach(function (n) { if (controlli[n]) segna(n); });
+          mostra(MESSAGGI[r.errore] || MESSAGGI.invio);
+          sblocca(testoBottone);
+        })
+        .catch(function () { mostra(MESSAGGI.invio); sblocca(testoBottone); });
+    });
+  })();
+</script>

@@ -2,14 +2,14 @@
 // Matrimoni (hub) — Figma v2, «Matrimoni (hub) — Desktop» 198:12665 e «— Mobile» 198:13268,
 // rifinito il 14/12/2026: foto armonizzate con lo stesso trattamento, hero nel parco,
 // «Un menù su misura», CTA fissa «Fissa un appuntamento» che porta alla fascia #richiesta.
-// Il modulo arriverà sull'endpoint /api/preventivo/ (fase 4, piano §4): per ora prepara
-// un'email al ristorante con i dati compilati, così nessuna richiesta va persa.
+// Fascia #richiesta, modulo e CTA fissa: componente RichiestaMatrimonio (invio su /api/preventivo/).
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import CardServizio from '../../components/CardServizio.astro';
+import RichiestaMatrimonio from '../../components/RichiestaMatrimonio.astro';
 import { CONTATTI } from '../../data/contatti';
-import { MATRIMONI } from '../../data/navigazione';
+import { CATEGORIE } from '../../data/matrimoni';
 
 const M = '/img/matrimoni/';
 const N = '-ristorante-passone-montevecchia';
@@ -22,39 +22,7 @@ const ragioni = [
   { icona: 'calendario', titolo: 'Ospiti a pochi passi', testo: 'Suite nuziale e appartamenti per gli ospiti al Residence La Corte del Passone.' },
 ];
 
-// Foto e testi alternativi delle card; titoli e link arrivano dalla navigazione
-const FOTO: Record<string, [string, string]> = {
-  'menu-personalizzati': ['menu-personalizzati', 'Menù personalizzato con il nome degli sposi sul tovagliolo'],
-  'gran-buffet-di-aperitivi': ['gran-buffet-di-aperitivi', 'Il buffet degli aperitivi servito in giardino'],
-  'torte-nuziali': ['torte-nuziali', 'Torta nuziale a tre piani con girasoli'],
-  'buffet-di-dolci': ['buffet-di-dolci', 'Alzata di cupcake per il buffet di dolci'],
-  'vini-e-bevande': ['vini-e-bevande', 'La cantina del Passone'],
-  'angolo-liquori': ['angolo-liquori', 'Bottiglie di distillati sugli scaffali dell’angolo liquori'],
-  'allestimento-sala': ['allestimento-sala', 'Sala apparecchiata per un ricevimento di nozze'],
-  'allestimento-giardino': ['allestimento-giardino', 'Tavoli apparecchiati in giardino la sera'],
-  'tavolo-degli-sposi': ['tavolo-degli-sposi', 'Il tavolo degli sposi con le sedie rosse sotto l’affresco'],
-  'centri-tavola-e-fiori': ['centri-tavola-e-fiori', 'Centrotavola di rose rosse'],
-  'tabellone-segnaposti': ['tabellone-segnaposti', 'Tabellone dei segnaposti con i nomi dei tavoli'],
-  'confettata': ['confettata', 'La confettata con confetti bianchi e petali di rosa'],
-  'bomboniere': ['bomboniere', 'Bomboniere confezionate con fiori e tulle'],
-  'wedding-planner': ['wedding-planner', 'Le amiche della sposa con i palloncini nel parco'],
-  'musica-e-ballo': ['musica-e-ballo', 'Gli sposi ballano in sala'],
-  'servizio-fotografico': ['servizio-fotografico', 'Lo sposo apre la portiera dell’auto d’epoca alla sposa'],
-  'animatore-per-bambini': ['animatore-per-bambini', 'Bambini col viso truccato alla festa'],
-  'suite-nuziale': ['suite-nuziale', 'La suite nuziale con la vasca idromassaggio'],
-  'alloggio-ospiti': ['alloggio-ospiti-residence-la-corte', 'Il cortile del Residence La Corte del Passone'],
-};
-const slug = (href: string) => href.replace(/^\/matrimoni\/|\/$/g, '');
-const categorie = MATRIMONI.map((g) => ({
-  id: slug(g.href!),
-  titolo: g.titolo,
-  href: g.href!,
-  quattro: g.voci.length > 6,
-  voci: g.voci.map((v) => {
-    const [file, alt] = FOTO[slug(v.href)];
-    return { ...v, foto: `${M}${file}-card${N}.webp`, alt, alto: slug(v.href) === 'torte-nuziali' };
-  }),
-}));
+const categorie = CATEGORIE.map((c) => ({ ...c, quattro: c.voci.length > 6 }));
 
 const passi = [
   ['Primo incontro', 'Visitiamo insieme sale e giardini e fissiamo la data.'],
@@ -71,7 +39,7 @@ const passi = [
   <Testata />
   <main id="contenuto">
 
-    <section class="cene-hero sezione--cerimonie" data-matrimoni-hero>
+    <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
         <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Matrimoni</li></ol></nav>
         <p class="occhiello">Matrimoni</p>
@@ -139,147 +107,9 @@ const passi = [
       </ol>
     </section>
 
-    <section class="fascia-richiesta" id="richiesta" aria-labelledby="richiesta-titolo" data-richiesta>
-      <div class="fascia-richiesta__testo">
-        <p class="occhiello">Matrimoni al Passone</p>
-        <h2 id="richiesta-titolo">Fissiamo un appuntamento</h2>
-        <p class="t-lead">Visitiamo insieme sale e giardini e costruiamo il vostro giorno, dettaglio per dettaglio.</p>
-        <hr />
-        <p class="fascia-richiesta__parlarci">Preferite parlarci?</p>
-        <div class="gruppo-bottoni">
-          <a class="btn btn--chiaro" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="richiesta">Chiama {CONTATTI.telefono}</a>
-          <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="richiesta">Scrivici su WhatsApp</a>
-        </div>
-      </div>
-
-      <form class="modulo-richiesta" data-modulo-richiesta novalidate>
-        <input type="hidden" name="tipo" value="matrimonio" />
-        <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> Appuntamento per il matrimonio</p>
-        <div class="modulo-richiesta__riga">
-          <div class="campo">
-            <label for="r-data">Data del matrimonio <span class="campo__opz">(facoltativo)</span></label>
-            <input id="r-data" name="data" type="date" />
-          </div>
-          <div class="campo">
-            <span class="campo__etichetta" id="r-ospiti-etichetta">Ospiti previsti <span class="campo__opz">(facoltativo)</span></span>
-            <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
-              <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in meno</span></button>
-              <output name="ospiti" aria-live="polite">80</output>
-              <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in più</span></button>
-            </div>
-          </div>
-        </div>
-        <div class="modulo-richiesta__riga">
-          <div class="campo">
-            <label for="r-nome">Nome</label>
-            <input id="r-nome" name="nome" autocomplete="given-name" required />
-            <p class="campo__errore" id="r-nome-errore">Scrivi il tuo nome.</p>
-          </div>
-          <div class="campo">
-            <label for="r-cognome">Cognome</label>
-            <input id="r-cognome" name="cognome" autocomplete="family-name" required />
-            <p class="campo__errore" id="r-cognome-errore">Scrivi il tuo cognome.</p>
-          </div>
-        </div>
-        <div class="modulo-richiesta__riga">
-          <div class="campo">
-            <label for="r-email">Email</label>
-            <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-aiuto" />
-            <p class="campo__aiuto" id="r-email-aiuto">Ti rispondiamo qui.</p>
-            <p class="campo__errore" id="r-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
-          </div>
-          <div class="campo">
-            <label for="r-telefono">Telefono</label>
-            <input id="r-telefono" name="telefono" type="tel" autocomplete="tel" required />
-            <p class="campo__errore" id="r-telefono-errore">Scrivi un numero di telefono.</p>
-          </div>
-        </div>
-        <div class="campo">
-          <label for="r-messaggio">Messaggio <span class="campo__opz">(facoltativo)</span></label>
-          <textarea id="r-messaggio" name="messaggio" rows="4" placeholder="Allergie, orari, richieste particolari…"></textarea>
-        </div>
-        <label class="scelta scelta--privacy">
-          <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per ricevere una risposta.</span>
-        </label>
-        <p class="campo__errore" id="r-privacy-errore">Serve il consenso per poterti rispondere.</p>
-        <button class="btn" type="submit">Fissa un appuntamento</button>
-        <p class="modulo-richiesta__nota" data-nota hidden>Si apre il tuo programma di posta con la richiesta già scritta: invia l’email e ti rispondiamo noi. Se preferisci, chiamaci o scrivici su WhatsApp.</p>
-      </form>
-    </section>
+    <RichiestaMatrimonio />
 
   </main>
 
-  <div class="cta-fissa" data-cta-fissa hidden>
-    <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="cta-fissa">Fissa un appuntamento</a>
-  </div>
-
   <Piede />
 </Layout>
-
-<script is:inline>
-  (function () {
-    // CTA fissa: compare dopo l'hero, sparisce quando si vedono la fascia della richiesta o il piede
-    var cta = document.querySelector('[data-cta-fissa]');
-    var guarda = document.querySelectorAll('[data-matrimoni-hero], [data-richiesta], .piede');
-    if (cta && 'IntersectionObserver' in window) {
-      var visibili = new Set();
-      var io = new IntersectionObserver(function (voci) {
-        voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
-        cta.hidden = visibili.size > 0;
-      });
-      guarda.forEach(function (n) { io.observe(n); });
-    }
-
-    // Contatore degli ospiti: a passi di 10, da 10 a 400
-    var cont = document.querySelector('[data-contatore]');
-    var out = cont.querySelector('output');
-    function imposta(n) {
-      n = Math.max(10, Math.min(400, n)); out.textContent = n;
-      cont.querySelector('[data-meno]').disabled = n <= 10;
-      cont.querySelector('[data-piu]').disabled = n >= 400;
-    }
-    cont.querySelector('[data-meno]').addEventListener('click', function () { imposta(+out.textContent - 10); });
-    cont.querySelector('[data-piu]').addEventListener('click', function () { imposta(+out.textContent + 10); });
-
-    // Modulo: controlli all'uscita dal campo e all'invio; poi un'email già scritta (endpoint in fase 4)
-    var form = document.querySelector('[data-modulo-richiesta]');
-    var controlli = {
-      nome: function (v) { return v.trim().length > 0; },
-      cognome: function (v) { return v.trim().length > 0; },
-      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
-      telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
-    };
-    function segna(nome) {
-      var campo = form.elements[nome];
-      var ok = controlli[nome](campo.value);
-      campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
-      var err = document.getElementById('r-' + nome + '-errore');
-      err.classList.toggle('campo__errore--visibile', !ok);
-      if (!ok) campo.setAttribute('aria-describedby', ((campo.getAttribute('aria-describedby') || '').replace(err.id, '') + ' ' + err.id).trim());
-      return ok;
-    }
-    Object.keys(controlli).forEach(function (n) { form.elements[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var primo = null;
-      Object.keys(controlli).forEach(function (n) { if (!segna(n) && !primo) primo = form.elements[n]; });
-      var privacy = form.elements.privacy.checked;
-      document.getElementById('r-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
-      if (!privacy && !primo) primo = form.elements.privacy;
-      if (primo) { primo.focus(); return; }
-      var f = form.elements;
-      var data = f.data.value ? f.data.value.split('-').reverse().join('/') : 'da decidere';
-      var corpo = [
-        'Richiesta di appuntamento per il matrimonio',
-        '', 'Nome: ' + f.nome.value.trim() + ' ' + f.cognome.value.trim(),
-        'Email: ' + f.email.value.trim(), 'Telefono: ' + f.telefono.value.trim(),
-        'Data del matrimonio: ' + data, 'Ospiti previsti: ' + out.textContent,
-        '', f.messaggio.value.trim(),
-      ].join('\n');
-      var oggetto = 'Appuntamento matrimonio - ' + f.nome.value.trim() + ' ' + f.cognome.value.trim() + ' - ' + data;
-      form.querySelector('[data-nota]').hidden = false;
-      window.location.href = 'mailto:info@ristorantepassone.it?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo);
-    });
-  })();
-</script>

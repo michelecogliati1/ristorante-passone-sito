@@ -1,0 +1,31 @@
+---
+// «Altri servizi per il matrimonio» in fondo alle pagine di categoria: una fascia lino con le
+// altre categorie in card grandi (foto, nome, quanti servizi), così si capisce che si cambia
+// sezione e non si resta dentro la stessa. Chiede il 14/12/2026 un peso grafico maggiore dei
+// link a pillola del frame 211:25970.
+import { CATEGORIE } from '../data/matrimoni';
+interface Props { attuale: string }
+const { attuale } = Astro.props;
+const altre = CATEGORIE.filter((c) => c.id !== attuale);
+---
+<section class="altre-categorie" aria-labelledby="altre-categorie-titolo">
+  <div class="altre-categorie__testa">
+    <p class="occhiello">Altri servizi per il matrimonio</p>
+    <h2 id="altre-categorie-titolo">Continuate a scoprire</h2>
+    <a class="link-freccia" href="/matrimoni/">Il matrimonio al Passone <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+  </div>
+  <ul class="altre-categorie__elenco">
+    {altre.map((c) => (
+      <li>
+        <a class="categoria-card" href={c.href}>
+          <img class="categoria-card__foto" src={c.foto} alt="" width="842" height="470" loading="lazy" decoding="async" />
+          <span class="categoria-card__corpo">
+            <span class="categoria-card__conteggio">{c.voci.length} servizi</span>
+            <span class="categoria-card__titolo">{c.titolo}</span>
+            <span class="categoria-card__vai" aria-hidden="true"><img src="/img/icone/freccia-destra.svg" width="18" height="18" alt="" /></span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

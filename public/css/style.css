@@ -1159,7 +1159,12 @@ html.popup-aperto { overflow: hidden; }
 .modulo-richiesta .scelta--privacy { color: var(--colore-inchiostro); }
 .modulo-richiesta .scelta--privacy a { color: var(--colore-link); }
 .modulo-richiesta [type="submit"] { width: var(--btn-w-largo); max-width: 100%; }
-.modulo-richiesta__nota { font-size: var(--t-small); }
+.modulo-richiesta__esito {
+  margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-card);
+  background: var(--colore-lino); color: var(--colore-inchiostro); font-size: var(--t-small); font-weight: 600;
+}
+.modulo-richiesta__esito[hidden] { display: none; }
+.modulo-richiesta [type="submit"][aria-busy="true"] { cursor: progress; opacity: .75; }
 
 /* CTA fissa «Fissa un appuntamento»: desktop bottone flottante in basso a destra, mobile barra */
 .cta-fissa { position: fixed; right: var(--s6); bottom: var(--s6); z-index: 40; }
@@ -1191,4 +1196,43 @@ html.popup-aperto { overflow: hidden; }
   .modulo-richiesta__riga { grid-template-columns: 1fr; }
   .fascia-richiesta .gruppo-bottoni { flex-direction: column; }
   .fascia-richiesta .gruppo-bottoni .btn { width: 100%; }
+}
+
+/* Altri servizi per il matrimonio: fascia lino a tutta larghezza, card grandi per categoria */
+.altre-categorie {
+  display: flex; flex-direction: column; gap: 40px;
+  padding: var(--s9) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
+  background: var(--colore-lino);
+}
+.altre-categorie__testa { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); }
+.altre-categorie__elenco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+.categoria-card {
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
+  color: var(--colore-inchiostro); text-decoration: none;
+}
+.categoria-card__foto { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; transition: transform .4s ease; }
+.categoria-card__corpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px var(--s4); padding: 22px 24px 26px; }
+.categoria-card__conteggio {
+  grid-column: 1; font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--colore-link);
+}
+.categoria-card__titolo { grid-column: 1; font-family: var(--font-display); font-size: var(--t-h3); line-height: 1.2; color: var(--colore-titoli); }
+.categoria-card__vai {
+  grid-column: 2; grid-row: 1 / span 2; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--o-300); border-radius: var(--r-pill); transition: background-color .2s ease, border-color .2s ease;
+}
+.categoria-card:hover .categoria-card__foto { transform: scale(1.04); }
+.categoria-card:hover .categoria-card__titolo { color: var(--colore-link); }
+.categoria-card:hover .categoria-card__vai { background: var(--colore-lino); border-color: var(--colore-link); }
+.categoria-card:focus-visible { outline: 2px solid var(--colore-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .categoria-card__foto { transition: none; } .categoria-card:hover .categoria-card__foto { transform: none; } }
+@media (max-width: 900px) {
+  .altre-categorie { padding-block: var(--s8); gap: var(--s6); }
+  .altre-categorie__elenco { grid-template-columns: 1fr; gap: var(--s4); }
+  .categoria-card { flex-direction: row; align-items: stretch; }
+  .categoria-card__foto { width: 34%; flex: none; aspect-ratio: auto; min-height: 112px; }
+  .categoria-card__corpo { min-width: 0; gap: 4px var(--s3); }
+  .categoria-card__titolo { font-size: var(--t-h4); }
+  .categoria-card__corpo { flex: 1; padding: var(--s4); }
+  .categoria-card__vai { width: 40px; height: 40px; }
 }
