@@ -152,7 +152,7 @@ export const CANTINE = [
   { nome: 'Bussia Soprana', chiave: /bussia/i, logo: '/img/cantine/bussia-soprana.webp' },
   { nome: 'Dante Rivetti', chiave: /rivetti/i, logo: '/img/cantine/dante-rivetti.webp' },
   { nome: 'Fattoria Mancini', chiave: /mancini/i, logo: '/img/cantine/fattoria-mancini.webp' },
-  // Senza logo per ora: compaiono con il nome scritto
+  // Senza logo: non vanno nel carosello delle cantine (14/12/2026), solo nella scheda della serata col nome scritto
   { nome: 'Plozza', chiave: /plozza/i, logo: '' },
   { nome: 'Tenute Gregu', chiave: /gregu/i, logo: '' },
   { nome: 'Folini', chiave: /folini/i, logo: '' },

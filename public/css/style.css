@@ -15,6 +15,7 @@
      8. Pagine di servizio
      9–16. Kit, testata, card, fascia CTA, piede, homepage, pagine di servizio, moduli
      17. Cene a tema, popup, banner degli avvisi
+     18. Menù alla carta
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -898,6 +899,8 @@ html.menu-aperto { overflow: hidden; }
 .cene-archivio__traccia, .cene-cantine__traccia {
   list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s5);
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  /* solo in orizzontale: al tocco il carosello non deve muoversi anche in verticale */
+  overflow-y: hidden; overscroll-behavior-x: contain;
 }
 .cene-archivio__traccia::-webkit-scrollbar, .cene-cantine__traccia::-webkit-scrollbar { display: none; }
 .cene-archivio__traccia li { flex: 0 0 calc((100% - 2 * var(--s5)) / 3); scroll-snap-align: start; }
@@ -1045,4 +1048,52 @@ html.popup-aperto { overflow: hidden; }
   .popup { padding: var(--s5); }
   .popup__griglia { grid-template-columns: 1fr; }
   .barra-prenota .t-small { display: none; }
+}
+
+/* ═══ 18. Menù alla carta (Figma 201:22817 / 201:23342) ═══ */
+/* Portate: secondo menù fisso, impilato sotto la testata (e sotto il banner degli avvisi) */
+.portate-nav {
+  position: sticky; top: calc(var(--altezza-avviso, 0px) + var(--altezza-testata, 0px)); z-index: 40;
+  background: var(--colore-fondo); border-bottom: 1px solid var(--colore-pietra);
+}
+.portate-nav ul {
+  max-width: var(--pagina-max); margin-inline: auto; padding: var(--s4) var(--margine-pagina);
+  list-style: none; display: flex; gap: var(--s2);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.portate-nav ul::-webkit-scrollbar { display: none; }
+.portate-nav a {
+  display: inline-flex; align-items: center; height: var(--tocco-min); padding: 0 18px; white-space: nowrap;
+  border-radius: var(--r-pill); font-size: .9375rem; font-weight: 500;
+  color: var(--colore-inchiostro); text-decoration: none;
+  transition: color var(--t-breve) var(--ease);
+}
+.portate-nav a:hover { color: var(--colore-link); }
+.portate-nav a[aria-current="true"] { background: var(--gradiente-azione-scuro); color: var(--colore-bianco); font-weight: 600; }
+
+.menu-carta { max-width: var(--pagina-max); margin-inline: auto; padding: 96px var(--margine-pagina); display: flex; flex-direction: column; gap: 72px; }
+.menu-carta > * { max-width: 880px; }
+.menu-carta__portata { scroll-margin-top: calc(var(--altezza-avviso, 0px) + var(--altezza-testata, 0px) + 100px); }
+.menu-carta__portata h2 { margin-bottom: 20px; }
+.menu-carta__voci { list-style: none; margin: 0; padding: 0; }
+.menu-carta__voce {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s5); align-items: baseline;
+  padding-block: var(--s4); border-top: 1px solid var(--colore-pietra);
+}
+.menu-carta__allergeni { font-family: var(--font-testo); font-size: .8125rem; font-weight: 500; color: var(--colore-inchiostro); }
+.menu-carta__nota { margin-top: var(--s1); font-size: .875rem; line-height: 1.55; }
+.menu-carta__prezzo { font-weight: 600; white-space: nowrap; }
+
+.menu-carta__allergeni-box { display: flex; flex-direction: column; gap: var(--s4); padding-top: var(--s6); border-top: 1px solid var(--o-300); }
+.menu-carta__legenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px var(--s5); font-size: .875rem; }
+.menu-carta__legenda span { font-weight: 600; margin-right: var(--s1); }
+
+@media (max-width: 900px) {
+  .portate-nav ul { padding-block: 12px; }
+  .menu-carta { padding-block: var(--s8); gap: var(--s8); }
+  .menu-carta__voce { gap: var(--s4); }
+  .menu-carta__legenda { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .menu-carta__legenda { grid-template-columns: 1fr; }
 }

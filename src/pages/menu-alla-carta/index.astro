@@ -1,0 +1,145 @@
+---
+// Menù alla carta — Figma v2, «Menù alla carta — Desktop» 201:22817 e «— Mobile» 201:23342.
+// Rifinito il 14/12/2026: foto del coniglio al caffè, un solo bottone «Prenota un tavolo» (niente
+// PDF), piatti solo in italiano. Superata l'apertura, le portate restano come secondo menù fisso
+// sotto la testata e segnano quella che si sta leggendo.
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import FasciaCta from '../../components/FasciaCta.astro';
+import { PRENOTA_HREF } from '../../data/navigazione';
+import { ALLERGENI, PORTATE } from '../../data/menu-alla-carta';
+
+const M = '/img/menu-alla-carta/';
+const N = '-ristorante-passone-montevecchia';
+const HERO = `${M}coniglio-al-caffe${N}-hero.webp`;
+const galleria = [
+  ['galleria-1-coniglio-al-caffe', 'Coniglio al caffè con polenta rustica'],
+  ['galleria-2-sala-apparecchiata', 'La sala del Passone apparecchiata, con il soffitto a travi'],
+  ['galleria-3-sfoglia-con-verdure', 'Sfoglia dorata con verdure di stagione'],
+  ['galleria-4-cantina', 'La cantina dei vini del Passone'],
+  ['galleria-5-terrazza-sotto-il-tendone', 'Tavoli apparecchiati in terrazza sotto il tendone'],
+  ['galleria-6-spaghetti-allo-scoglio', 'Spaghetti allo scoglio con scampi'],
+];
+---
+<Layout
+  title="Menù alla carta · Ristorante Passone · Montevecchia"
+  description="Il menù alla carta del Ristorante Passone a Montevecchia: piatti della tradizione brianzola e proposte di stagione, dagli antipasti ai dessert."
+  ogImage={HERO}
+  ogImageAlt="Coniglio al caffè con polenta rustica sul piatto del Passone"
+  preloadImage={HERO}
+>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie">
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Menù alla carta</li></ol></nav>
+        <p class="occhiello">Menù alla carta · Piatti di stagione</p>
+        <h1>Il menù alla carta</h1>
+        <p class="t-lead">Il menù cambia con le stagioni: piatti della tradizione brianzola accanto a proposte più ricercate.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={PRENOTA_HREF} data-traccia="prenota" data-posizione="hero">Prenota un tavolo</a>
+        </div>
+      </div>
+      <picture>
+        <source media="(max-width: 900px)" srcset={`${M}coniglio-al-caffe${N}-hero-mobile.webp`} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt="Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone" fetchpriority="high" />
+      </picture>
+    </section>
+
+    <nav class="portate-nav" aria-label="Portate del menù" data-portate-nav>
+      <ul>
+        {PORTATE.map((p, i) => <li><a href={`#${p.id}`} aria-current={i === 0 ? 'true' : undefined}>{p.titolo}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="menu-carta">
+      {PORTATE.map((p) => (
+        <section class="menu-carta__portata" id={p.id} aria-labelledby={`titolo-${p.id}`} data-portata>
+          <h2 id={`titolo-${p.id}`}>{p.titolo}</h2>
+          <ul class="menu-carta__voci">
+            {p.piatti.map((v) => (
+              <li class="menu-carta__voce">
+                <div>
+                  <p class="t-piatto">{v.nome}{v.allergeni && <span class="menu-carta__allergeni"> ({v.allergeni})</span>}</p>
+                  {v.nota && <p class="menu-carta__nota">{v.nota}</p>}
+                </div>
+                <p class="menu-carta__prezzo">{v.prezzo}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="menu-carta__allergeni-box" aria-labelledby="titolo-allergeni">
+        <h2 class="t-h3" id="titolo-allergeni">Allergeni</h2>
+        <p>I numeri tra parentesi accanto a ogni piatto indicano gli allergeni presenti. Per allergie o intolleranze avvisaci quando prenoti.</p>
+        <ol class="menu-carta__legenda">
+          {ALLERGENI.map((a, i) => <li><span>({i + 1})</span> {a}</li>)}
+        </ol>
+        <p class="t-small">* In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.</p>
+      </section>
+    </div>
+
+    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-galleria">
+      <div class="galleria__intestazione galleria__intestazione--sinistra">
+        <p class="occhiello">In sala</p>
+        <h2 id="titolo-galleria">I nostri piatti</h2>
+      </div>
+      <div class="galleria__corpo">
+        <button class="galleria__freccia galleria__freccia--indietro" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+        <ul class="galleria__traccia" data-galleria-traccia>
+          {galleria.map(([f, alt]) => <li><img src={`${M}${f}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
+        </ul>
+        <button class="galleria__freccia galleria__freccia--avanti" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
+      </div>
+    </section>
+
+    <section class="invito">
+      <FasciaCta titolo="Prenota il tuo tavolo" />
+    </section>
+
+  </main>
+  <Piede />
+
+  <script is:inline>
+    (function () {
+      // Il sottomenù si ferma sotto la testata: ne segue l'altezza (cambia quando si compatta)
+      var testata = document.querySelector('[data-testata]');
+      if (testata && 'ResizeObserver' in window) {
+        new ResizeObserver(function () {
+          document.documentElement.style.setProperty('--altezza-testata', testata.offsetHeight + 'px');
+        }).observe(testata);
+      }
+
+      // Portata in lettura: evidenziata nel sottomenù, che su mobile scorre per mostrarla
+      var nav = document.querySelector('[data-portate-nav]');
+      var link = nav ? nav.querySelectorAll('a') : [];
+      var lista = nav && nav.querySelector('ul');
+      function segna(id) {
+        link.forEach(function (a) {
+          var su = a.getAttribute('href') === '#' + id;
+          if (su) { a.setAttribute('aria-current', 'true'); lista.scrollTo({ left: a.parentElement.offsetLeft - lista.offsetLeft - 20, behavior: 'smooth' }); }
+          else a.removeAttribute('aria-current');
+        });
+      }
+      if (nav && 'IntersectionObserver' in window) {
+        var oss = new IntersectionObserver(function (voci) {
+          voci.forEach(function (v) { if (v.isIntersecting) segna(v.target.id); });
+        }, { rootMargin: '-35% 0px -60% 0px' });
+        document.querySelectorAll('[data-portata]').forEach(function (s) { oss.observe(s); });
+      }
+
+      var t = document.querySelector('[data-galleria-traccia]');
+      if (!t) return;
+      document.querySelectorAll('[data-galleria]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var li = t.querySelector('li');
+          var passo = li ? li.getBoundingClientRect().width + 24 : 444;
+          t.scrollBy({ left: passo * Number(b.dataset.galleria), behavior: 'smooth' });
+        });
+      });
+    })();
+  </script>
+</Layout>

@@ -197,10 +197,8 @@ const evento = serata && JSON.stringify({
       <div class="cene-cantine__corpo">
         <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Cantine precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
         <ul class="cene-cantine__traccia" data-traccia>
-          {CANTINE.map((c) => (
-            <li>{c.logo
-              ? <img class="logo-cantina" src={c.logo} width="200" height="80" alt={c.nome} loading="lazy" />
-              : <span class="logo-cantina logo-cantina--testo">{c.nome}</span>}</li>
+          {CANTINE.filter((c) => c.logo).map((c) => (
+            <li><img class="logo-cantina" src={c.logo} width="200" height="80" alt={c.nome} loading="lazy" /></li>
           ))}
         </ul>
         <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Cantine successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
