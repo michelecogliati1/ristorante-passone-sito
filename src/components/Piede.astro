@@ -30,7 +30,7 @@ const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
     {PIEDE.map((g) => (
       <div class="piede__gruppo">
         <h2 class="piede__titolo">{g.titolo}</h2>
-        <ul>{g.voci.map((v) => <li><a href={u(v.href)}>{v.etichetta}</a></li>)}</ul>
+        <ul>{g.voci.map((v) => <li><a href={u(v.href)} target={v.esterno ? '_blank' : undefined} rel={v.esterno ? 'noopener' : undefined}>{v.etichetta}</a></li>)}</ul>
       </div>
     ))}
     <div class="piede__gruppo piede__contatti">

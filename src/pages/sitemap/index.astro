@@ -19,7 +19,7 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
       { titolo: 'Eventi', href: '/eventi/' },
       ...EVENTI.flatMap((g) => g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 1 }))),
     ] },
-    { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href })) },
+    { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href, esterno: v.esterno })) },
     { titolo: 'Informazioni', righe: [
       { titolo: 'Privacy', href: CONTATTI.privacy, esterno: true },
       { titolo: 'Cookie policy', href: CONTATTI.cookie, esterno: true },

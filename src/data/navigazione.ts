@@ -103,9 +103,11 @@ export const SALE: Voce[] = [
   { etichetta: 'Sala fumatori', href: '/chi-siamo/le-sale/sala-fumatori/' },
 ];
 
+// TRE e Corte hanno il loro sito: i link vanno lì, senza pagina d'appoggio (deciso il 14/12/2026).
+// Il Passonino un sito non ce l'ha ancora: resta una pagina di questo sito.
 export const STRUTTURE: Voce[] = [
-  { etichetta: 'Pizzeria TRE', href: '/pizzeria-tre/' },
-  { etichetta: 'Residence La Corte del Passone', href: '/residence-la-corte-del-passone/' },
+  { etichetta: 'Pizzeria TRE', href: 'https://www.ristorantepizzeriatre.it/', esterno: true },
+  { etichetta: 'Residence La Corte del Passone', href: 'https://www.residencepassone.it/', esterno: true },
   { etichetta: 'Agriturismo Passonino', href: '/passonino/' },
 ];
 
