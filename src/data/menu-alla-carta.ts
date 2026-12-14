@@ -1,4 +1,4 @@
-// Menù alla carta — testi dal Figma v2, «Menù alla carta — Desktop» 201:22817 (14/12/2026).
+// Menù alla carta — piatti e allergeni dal menù del sito attuale (menu.htm), 14/12/2026.
 // Solo italiano: l'inglese avrà le sue pagine. La fonte è il foglio «Menù · Sito Ristorante Passone»,
 // scheda «Alla carta» (src/lib/menu.ts): questo file è la copia di riserva, usata solo se il foglio
 // non risponde o in locale senza MENU_SCRIPT_URL. Ogni tanto va riallineata al foglio.
@@ -10,13 +10,13 @@ export type Portata = { id: string; titolo: string; piatti: Piatto[] };
 export const PORTATE: Portata[] = [
   {
     id: 'antipasti', titolo: 'Antipasti', piatti: [
-      { nome: 'Merluzzo alla Mediterranea', allergeni: '2,4,9,12', nota: 'Bisque al pomodoro, taggiasche, origano e capperi, con petali di scalogno marinato', prezzo: '22,00 €' },
-      { nome: 'Carpaccio di gamberi rossi e scampi con ricotta di bufala, veli di zucca marinata all’aceto balsamico e semi di papavero', allergeni: '2,6,7', prezzo: '23,00 €' },
-      { nome: 'Tartare di fassona con cardoncelli, castagne e crema al Genussbunker', allergeni: '7', prezzo: '20,00 €' },
+      { nome: 'Baccalà mantecato su patata schiacciata con crema al carciofo, datterino confit e olive taggiasche', allergeni: '4,7,12', prezzo: '22,00 €' },
+      { nome: 'Carpaccio di gamberi rossi e scampi con gel al mandarino, granella di pistacchio di Bronte e olio all’aneto', allergeni: '1,2', prezzo: '23,00 €' },
+      { nome: 'Tartare di fassona con crema di zucca al forno, nocciole, Comté e polvere di caffè', allergeni: '7,8', prezzo: '20,00 €' },
       { nome: 'Culatello Oro Spigaroli con burrata Caseificio Controne', allergeni: '7,12', prezzo: '20,00 €' },
       { nome: 'Antipasto rustico di salumi, formaggini di Montevecchia e giardiniera fatta in casa', allergeni: '7,9', prezzo: '17,00 €' },
-      { nome: 'Sfogliatina di verdure con fonduta di robiola', allergeni: '1,7', prezzo: '17,00 €' },
-      { nome: 'Bistecca vegana di cavolfiore alla barbabietola, la sua crema e crumble al carbone vegetale', allergeni: '1,6,8', prezzo: '16,00 €' },
+      { nome: 'Sfogliatina con verze stufate, luganega e fonduta di taleggio', allergeni: '1,7', prezzo: '17,00 €' },
+      { nome: 'Millefoglie vegana di pasta fillo con hummus di ceci e verdure invernali', allergeni: '1,8', prezzo: '16,00 €' },
     ],
   },
   {
@@ -30,14 +30,14 @@ export const PORTATE: Portata[] = [
   },
   {
     id: 'secondi', titolo: 'Secondi piatti', piatti: [
-      { nome: 'Filetto di branzino con pistacchi su carpaccio di daikon marinato e olio alla vaniglia del Madagascar', allergeni: '1,4,6,8,12', prezzo: '28,00 €' },
-      { nome: 'Tagliata di filetto di patanegra con zucca, scaglie di casera e riduzione al melograno', allergeni: '6,7,9,10,12', prezzo: '28,00 €' },
+      { nome: 'Filetto di branzino con carciofi al forno e olio al mandarino', allergeni: '1,4,9', prezzo: '28,00 €' },
+      { nome: 'Tagliata di filetto di patanegra con zucca, scaglie di Bagoss e riduzione al melograno', allergeni: '6,7,9,10,12', prezzo: '28,00 €' },
       { nome: 'Tagliata di manzo alla rucola selvatica', prezzo: '26,00 €' },
-      { nome: 'Tagliata di filetto di struzzo al radicchio, noci e riduzione al balsamico', allergeni: '8,12', prezzo: '26,00 €' },
-      { nome: 'Filetto di coscia di cervo cbt con salsa alle pere e purè di patate', allergeni: '6,7,9,10,11,12', prezzo: '28,00 €' },
-      { nome: 'Costoletta alla milanese con patate al forno', allergeni: '1,3,7,9', prezzo: '35,00 €' },
-      { nome: 'Coniglio al caffè con polenta rustica', allergeni: '6,7,12', prezzo: '24,00 €' },
-      { nome: 'La fiorentina di manzo sulla piastra', prezzo: '7,00 € all’etto' },
+      { nome: 'Tagliata di filetto di struzzo con porri fritti', allergeni: '1', prezzo: '26,00 €' },
+      { nome: 'Petto di faraona francese in crosta di pasta sfoglia con salsa alle mele golden e calvados con purè di patate', allergeni: '1,6,7,8,9,10,12', prezzo: '26,00 €' },
+      { nome: 'Ossobuco di vitello alla milanese con polenta rustica', allergeni: '6,7,9,10,12', prezzo: '30,00 €' },
+      { nome: 'Coniglio al caffè con polenta rustica', allergeni: '6,7,12', prezzo: '25,00 €' },
+      { nome: 'La fiorentina di manzo sulla piastra', prezzo: '8,00 € all’etto' },
       { nome: 'Selezione di sei formaggi con confetture fatte in casa', allergeni: '7', prezzo: '16,00 €' },
     ],
   },
