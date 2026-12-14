@@ -7,8 +7,11 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import FasciaCta from '../../components/FasciaCta.astro';
 
-const TEL = '+39 349 365 5288';
-const TEL_HREF = 'tel:+393493655288';
+// Numero cambiato il 14/12/2026: lo stesso per telefono e WhatsApp
+const TEL = '+39 350 970 1649';
+const TEL_HREF = 'tel:+393509701649';
+const WA_HREF = 'https://wa.me/393509701649';
+const EMAIL = 'info@aziendaagricolapassonino.it';
 const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecchia-hero.webp';
 ---
 <Layout
@@ -42,9 +45,13 @@ const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecch
       <FasciaCta
         occhiello="Prima di andare"
         titolo="Chiama il Passonino"
-        testo={`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}.`}
+        testo={`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}, anche su WhatsApp, oppure ${EMAIL}.`}
       >
-        <a slot="azioni" class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">Chiama il Passonino</a>
+        <Fragment slot="azioni">
+          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">Chiama il Passonino</a>
+          <a class="btn btn--secondario-scuro" href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="fascia-cta">Scrivi su WhatsApp</a>
+          <a class="btn btn--secondario-scuro" href={`mailto:${EMAIL}`} data-traccia="email_passonino" data-posizione="fascia-cta">Scrivi un’email</a>
+        </Fragment>
       </FasciaCta>
     </section>
 
