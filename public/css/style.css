@@ -1085,6 +1085,8 @@ html.popup-aperto { overflow: hidden; }
 .menu-carta__nota { margin-top: var(--s1); font-size: .875rem; line-height: 1.55; }
 .menu-carta__prezzo { font-weight: 600; white-space: nowrap; }
 
+/* nota di servizio sotto le portate: corsivo Karla, come da regole del brand */
+.menu-carta__servizio { margin: 0; font-style: italic; font-size: var(--t-small); color: var(--colore-inchiostro); }
 .menu-carta__allergeni-box { display: flex; flex-direction: column; gap: var(--s4); padding-top: var(--s6); border-top: 1px solid var(--o-300); }
 .menu-carta__legenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px var(--s5); font-size: .875rem; }
 .menu-carta__legenda span { font-weight: 600; margin-right: var(--s1); }

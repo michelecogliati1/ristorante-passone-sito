@@ -84,13 +84,14 @@ const galleria = [
         </section>
       ))}
 
+      <p class="menu-carta__servizio">In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.</p>
+
       <section class="menu-carta__allergeni-box" aria-labelledby="titolo-allergeni">
         <h2 class="t-h3" id="titolo-allergeni">Allergeni</h2>
         <p>I numeri tra parentesi accanto a ogni piatto indicano gli allergeni presenti. Per allergie o intolleranze avvisaci quando prenoti.</p>
         <ol class="menu-carta__legenda">
           {ALLERGENI.map((a, i) => <li><span>({i + 1})</span> {a}</li>)}
         </ol>
-        <p class="t-small">* In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.</p>
       </section>
     </div>
 
