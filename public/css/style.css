@@ -16,6 +16,7 @@
      9–16. Kit, testata, card, fascia CTA, piede, homepage, pagine di servizio, moduli
      17. Cene a tema, popup, banner degli avvisi
      18. Menù alla carta
+     19. Matrimoni
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -1096,4 +1097,96 @@ html.popup-aperto { overflow: hidden; }
 }
 @media (max-width: 600px) {
   .menu-carta__legenda { grid-template-columns: 1fr; }
+}
+
+/* ═══ 19. Matrimoni (Figma 198:12665 / 198:13268) ═══ */
+.matrimoni-intro { max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) var(--s2); }
+.matrimoni-intro .t-lead { max-width: 820px; }
+
+.matrimoni-sezione { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s7) var(--margine-pagina); display: flex; flex-direction: column; gap: var(--s6); scroll-margin-top: 100px; }
+.matrimoni-sezione__testa { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); }
+.matrimoni-ragioni, .matrimoni-passi { padding-block: var(--s9); gap: 40px; }
+/* la fascia lino delle tappe va a tutta larghezza */
+.matrimoni-passi { max-width: none; padding-inline: max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina))); }
+
+/* Quattro buone ragioni: box della stessa altezza, sempre */
+.ragioni { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
+.ragione {
+  display: flex; flex-direction: column; gap: var(--s3); padding: 28px;
+  background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
+}
+.ragione__icona { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-pill); background: var(--colore-lino); }
+.ragione__titolo, .passo__titolo { font-size: var(--t-h4); line-height: 1.3; }
+.ragione__testo, .passo__testo { font-size: var(--t-small); line-height: 1.55; }
+
+.griglia-card--quattro { grid-template-columns: repeat(4, 1fr); }
+.card-servizio__foto--alto { object-position: center top; }
+
+/* Come funziona */
+.passi { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6); }
+.passo { display: flex; flex-direction: column; gap: 10px; }
+.passo__numero { font-family: var(--font-display); font-size: 2.75rem; line-height: 1; color: var(--colore-azione); }
+
+/* Fascia richiesta (Kit 224:29379): testo e contatti a sinistra, modulo a destra */
+.fascia-richiesta {
+  display: grid; grid-template-columns: minmax(0, 1fr) 560px; gap: 80px; align-items: start;
+  padding: var(--s9) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina))) 104px;
+  background: var(--colore-fondo-scuro); color: var(--colore-fondo); scroll-margin-top: 80px;
+}
+.fascia-richiesta__testo { display: flex; flex-direction: column; gap: var(--s4); }
+.fascia-richiesta .occhiello { color: var(--colore-champagne); }
+.fascia-richiesta h2, .fascia-richiesta__parlarci { color: var(--colore-oro-luce); }
+.fascia-richiesta__parlarci { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.3; }
+.fascia-richiesta hr { width: 100%; height: 1px; margin: 0; border: 0; background: color-mix(in srgb, var(--o-300) 50%, transparent); }
+.fascia-richiesta :focus-visible { outline-color: var(--colore-focus-scuro); }
+.fascia-richiesta .modulo-richiesta :focus-visible { outline-color: var(--colore-focus); }
+
+.modulo-richiesta { display: flex; flex-direction: column; gap: 18px; padding: 36px; background: var(--colore-carta); color: var(--colore-inchiostro); }
+.modulo-richiesta__tipo {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s2);
+  padding: var(--s2) 14px; border-radius: var(--r-pill); background: var(--colore-lino);
+  font-size: var(--t-small); font-weight: 600; color: var(--colore-link);
+}
+.modulo-richiesta__riga { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.modulo-richiesta .campo { gap: 6px; }
+.modulo-richiesta .campo input, .modulo-richiesta .campo textarea { background: var(--colore-carta); }
+.modulo-richiesta .campo input[type="date"] { width: 100%; min-width: 0; }
+.modulo-richiesta .campo textarea { min-height: 112px; }
+.modulo-richiesta .campo textarea::placeholder { color: color-mix(in srgb, var(--colore-inchiostro) 75%, transparent); }
+.contatore--largo { width: 100%; justify-content: space-between; background: var(--colore-carta); }
+.modulo-richiesta .scelta--privacy { color: var(--colore-inchiostro); }
+.modulo-richiesta .scelta--privacy a { color: var(--colore-link); }
+.modulo-richiesta [type="submit"] { width: var(--btn-w-largo); max-width: 100%; }
+.modulo-richiesta__nota { font-size: var(--t-small); }
+
+/* CTA fissa «Fissa un appuntamento»: desktop bottone flottante in basso a destra, mobile barra */
+.cta-fissa { position: fixed; right: var(--s6); bottom: var(--s6); z-index: 40; }
+.cta-fissa[hidden] { display: none; }
+.cta-fissa .btn { box-shadow: 0 8px 24px rgb(46 36 30 / .22); }
+
+@media (max-width: 1200px) and (min-width: 901px) {
+  .ragioni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fascia-richiesta { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: var(--s7); }
+}
+@media (max-width: 900px) {
+  .matrimoni-intro { padding-top: var(--s7); }
+  .ragioni { grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: var(--s4); }
+  .griglia-card--quattro { grid-template-columns: none; }
+  .passi { grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s5); }
+  .fascia-richiesta { grid-template-columns: minmax(0, 1fr); gap: var(--s7); padding-block: var(--s8); }
+  .cta-fissa {
+    left: 0; right: 0; bottom: 0; display: flex;
+    padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
+    background: var(--colore-carta); border-top: var(--bordo);
+    box-shadow: 0 -8px 16px rgb(46 36 30 / .12);
+  }
+  .cta-fissa .btn { flex: 1; box-shadow: none; }
+}
+@media (max-width: 600px) {
+  .ragione { padding: var(--s5); }
+  .passi { grid-template-columns: 1fr; }
+  .modulo-richiesta { padding: var(--s5); }
+  .modulo-richiesta__riga { grid-template-columns: 1fr; }
+  .fascia-richiesta .gruppo-bottoni { flex-direction: column; }
+  .fascia-richiesta .gruppo-bottoni .btn { width: 100%; }
 }

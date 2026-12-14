@@ -1,17 +1,19 @@
 ---
 // Card/Servizio del Kit (231:32136). Tutta la card è il link.
 // Foto a filo, fondo bianco, bordo inchiostro 10%, raggio 6.
-interface Props { href: string; occhiello: string; titolo: string; testo: string; foto: string; alt: string }
-const { href, occhiello, titolo, testo, foto, alt } = Astro.props;
+// testo facoltativo (le card dei servizi per il matrimonio non lo hanno); fotoInAlto per le foto
+// verticali che vanno mostrate dalla cima (la torta nuziale)
+interface Props { href: string; occhiello: string; titolo: string; testo?: string; foto: string; alt: string; fotoInAlto?: boolean }
+const { href, occhiello, titolo, testo, foto, alt, fotoInAlto = false } = Astro.props;
 // Le strutture con un sito proprio (TRE, Corte) si aprono in una scheda nuova
 const esterno = /^https?:/.test(href);
 ---
 <a class="card-servizio" href={href} target={esterno ? '_blank' : undefined} rel={esterno ? 'noopener' : undefined}>
-  <img class="card-servizio__foto" src={foto} alt={alt} width="842" height="470" loading="lazy" decoding="async" />
+  <img class:list={['card-servizio__foto', { 'card-servizio__foto--alto': fotoInAlto }]} src={foto} alt={alt} width="842" height="470" loading="lazy" decoding="async" />
   <span class="card-servizio__corpo">
     <span class="occhiello">{occhiello}</span>
     <span class="card-servizio__titolo">{titolo}</span>
-    <span class="card-servizio__testo">{testo}</span>
+    {testo && <span class="card-servizio__testo">{testo}</span>}
     <span class="card-servizio__link">Scopri <img src="/img/icone/freccia-destra.svg" width="18" height="18" alt="" /></span>
   </span>
 </a>
