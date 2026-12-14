@@ -720,6 +720,10 @@ html.menu-aperto { overflow: hidden; }
   .piede__marchio { flex-basis: 100%; }
 }
 
+/* Agriturismo Passonino (Figma 201:26267 / 201:26591): hero come Cene a tema, poi testo e fascia */
+.passonino-intro { max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) var(--s2); display: flex; flex-direction: column; gap: 20px; }
+.passonino-intro .t-lead { max-width: 760px; }
+
 /* ═══ 15. Briciole, pagine in costruzione, mappa del sito ═══ */
 .contenuto-largo { max-width: var(--pagina-max); margin-inline: auto; padding-inline: var(--margine-pagina); }
 .briciole ol { display: flex; flex-wrap: wrap; gap: var(--s2); list-style: none; padding: 0; margin: 0 0 var(--s4); font-size: .8125rem; }

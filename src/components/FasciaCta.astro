@@ -1,5 +1,6 @@
 ---
 // Fascia CTA del Kit (192:1090): amaranto, cornice sottile oro-300, testo centrato.
+// Bottoni: Prenota e WhatsApp, oppure quelli passati nello slot «azioni».
 import { CONTATTI } from '../data/contatti';
 import { PRENOTA_HREF } from '../data/navigazione';
 interface Props { occhiello?: string; titolo?: string; testo?: string }
@@ -14,7 +15,11 @@ const {
   <h2>{titolo}</h2>
   <p class="t-lead">{testo}</p>
   <div class="fascia-cta__azioni">
-    <a class="btn" href={PRENOTA_HREF}>Prenota un tavolo</a>
-    <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="fascia-cta">Scrivici su WhatsApp</a>
+    {Astro.slots.has('azioni') ? <slot name="azioni" /> : (
+      <>
+        <a class="btn" href={PRENOTA_HREF}>Prenota un tavolo</a>
+        <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="fascia-cta">Scrivici su WhatsApp</a>
+      </>
+    )}
   </div>
 </div>

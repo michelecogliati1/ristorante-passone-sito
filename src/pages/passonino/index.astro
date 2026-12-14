@@ -1,0 +1,53 @@
+---
+// Agriturismo Passonino — Figma v2, «Agriturismo Passonino — Desktop» 201:26267 e «— Mobile» 201:26591.
+// Pagina breve ripresa da quella della Corte (/altre-strutture/agriturismo-passonino/), approvata
+// il 14/12/2026. Quando il Passonino avrà il suo sito, questa pagina diventa un redirect 301 verso di esso.
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import FasciaCta from '../../components/FasciaCta.astro';
+
+const TEL = '+39 349 365 5288';
+const TEL_HREF = 'tel:+393493655288';
+const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecchia-hero.webp';
+---
+<Layout
+  title="Agriturismo Passonino · Montevecchia · Il mondo Passone"
+  description="L’Agriturismo Passonino è l’azienda agricola della famiglia Passone a Montevecchia: campagna, vigne e cavalli, poco distante dal Ristorante Passone."
+  preloadImage={FOTO}
+>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie">
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li>Strutture</li><li aria-current="page">Agriturismo Passonino</li></ol></nav>
+        <p class="occhiello">Il mondo Passone · Montevecchia</p>
+        <h1>Agriturismo Passonino</h1>
+        <p class="t-lead">Poco distante dal ristorante, l’azienda agricola di famiglia: campagna, vigne e cavalli nel paesaggio di Montevecchia.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="hero">Chiama il Passonino</a>
+          <a class="btn btn--secondario" href="#prima-di-andare">Prima di andare</a>
+        </div>
+      </div>
+      <picture><img class="cene-hero__foto" src={FOTO} width="1080" height="608" alt="Passeggiata a cavallo nei prati del Passonino" fetchpriority="high" /></picture>
+    </section>
+
+    <section class="passonino-intro">
+      <h2>La campagna del Passone</h2>
+      <p class="t-lead">Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.</p>
+    </section>
+
+    <section class="invito" id="prima-di-andare">
+      <FasciaCta
+        occhiello="Prima di andare"
+        titolo="Chiama il Passonino"
+        testo={`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}.`}
+      >
+        <a slot="azioni" class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">Chiama il Passonino</a>
+      </FasciaCta>
+    </section>
+
+  </main>
+  <Piede />
+</Layout>
