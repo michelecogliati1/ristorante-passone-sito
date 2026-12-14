@@ -1,6 +1,7 @@
 // Menù alla carta — testi dal Figma v2, «Menù alla carta — Desktop» 201:22817 (14/12/2026).
-// Solo italiano: l'inglese avrà le sue pagine. Più avanti arriva dal foglio «Menù · Sito Ristorante
-// Passone» (piano §9): questo file è il segnaposto con la stessa forma.
+// Solo italiano: l'inglese avrà le sue pagine. La fonte è il foglio «Menù · Sito Ristorante Passone»,
+// scheda «Alla carta» (src/lib/menu.ts): questo file è la copia di riserva, usata solo se il foglio
+// non risponde o in locale senza MENU_SCRIPT_URL. Ogni tanto va riallineata al foglio.
 // Allergeni: da far confermare alla cucina prima del cambio di DNS.
 
 export type Piatto = { nome: string; allergeni?: string; nota?: string; prezzo: string };

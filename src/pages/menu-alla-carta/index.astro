@@ -3,12 +3,24 @@
 // Rifinito il 14/12/2026: foto del coniglio al caffè, un solo bottone «Prenota un tavolo» (niente
 // PDF), piatti solo in italiano. Superata l'apertura, le portate restano come secondo menù fisso
 // sotto la testata e segnano quella che si sta leggendo.
+//
+// PAGINA SERVER CON CACHE. I piatti arrivano dal foglio «Menù · Sito Ristorante Passone», scheda
+// «Alla carta» (src/lib/menu.ts). La CDN tiene la pagina 5 minuti e intanto la rinnova: una
+// modifica nel foglio si vede da sola. Se il foglio non risponde si usa la copia in src/data/.
+export const prerender = false;
+
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import FasciaCta from '../../components/FasciaCta.astro';
 import { PRENOTA_HREF } from '../../data/navigazione';
-import { ALLERGENI, PORTATE } from '../../data/menu-alla-carta';
+import { ALLERGENI } from '../../data/menu-alla-carta';
+import { leggiMenu } from '../../lib/menu';
+
+const { ok, portate: PORTATE } = await leggiMenu('alla-carta');
+Astro.response.headers.set('Cache-Control', ok
+  ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+  : 'public, max-age=0, s-maxage=20');
 
 const M = '/img/menu-alla-carta/';
 const N = '-ristorante-passone-montevecchia';
@@ -62,8 +74,8 @@ const galleria = [
             {p.piatti.map((v) => (
               <li class="menu-carta__voce">
                 <div>
-                  <p class="t-piatto">{v.nome}{v.allergeni && <span class="menu-carta__allergeni"> ({v.allergeni})</span>}</p>
-                  {v.nota && <p class="menu-carta__nota">{v.nota}</p>}
+                  <p class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(',')})</span>}</p>
+                  {v.descrizione && <p class="menu-carta__nota">{v.descrizione}</p>}
                 </div>
                 <p class="menu-carta__prezzo">{v.prezzo}</p>
               </li>
