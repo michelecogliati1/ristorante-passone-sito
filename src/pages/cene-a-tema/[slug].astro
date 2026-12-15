@@ -2,7 +2,7 @@
 // Pagina di una serata passata: /cene-a-tema/<slug>/, come sul sito del TRE.
 // Nasce da sola: il giorno dopo la serata il foglio la passa nell'archivio (azione «sito»
 // dell'Apps Script: le serate con la data passata, più il foglio «Sito · Serate passate»
-// dove finiscono con «Archivia la serata»). L'eroe è sempre la stessa foto; tutto porta
+// dove finiscono con «Archivia la serata»). L'eroe è la foto della sua card del carosello (heroDi); tutto porta
 // alla pagina principale, dove si prenota la prossima serata e ci si iscrive alle anteprime.
 export const prerender = false;
 
@@ -10,7 +10,7 @@ import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import MenuSerata from '../../components/MenuSerata.astro';
-import { cantinaDi, giorno, leggiSito, mese } from '../../lib/cene';
+import { cantinaDi, giorno, heroDi, leggiSito, mese } from '../../lib/cene';
 
 const { slug = '' } = Astro.params;
 const d = await leggiSito();
@@ -23,8 +23,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, s
 
 const prossima = d.serate[0] ?? null;
 const cantina = p.cantina ? { nome: p.cantina, logo: cantinaDi(p.cantina)?.logo ?? '' } : cantinaDi(p.nome);
-const N = '-ristorante-passone-montevecchia';
-const HERO = `/img/cene-a-tema/hero-bottiglie${N}.webp`;
+const HERO = heroDi(p);
 const cta = { testo: prossima ? 'Prossima serata' : 'Ricevi le anteprime', href: prossima ? '/cene-a-tema/#menu' : '/cene-a-tema/#anteprime' };
 ---
 <Layout
@@ -46,10 +45,7 @@ const cta = { testo: prossima ? 'Prossima serata' : 'Ricevi le anteprime', href:
           <a class="btn btn--secondario" href="/cene-a-tema/#anteprime">Ricevi le anteprime</a>
         </div>
       </div>
-      <picture>
-        <source media="(max-width: 900px)" srcset={`/img/cene-a-tema/hero-bottiglie${N}-mobile.webp`} width="1170" height="840" />
-        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt="Le bottiglie delle cantine delle cene a tema, sul tavolo del Passone" fetchpriority="high" />
-      </picture>
+      <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt={`La cena a tema «${p.nome}» al Ristorante Passone`} fetchpriority="high" />
     </section>
 
     {p.menu.length > 0 && (

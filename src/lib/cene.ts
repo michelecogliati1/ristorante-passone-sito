@@ -176,15 +176,21 @@ export const cantinaDi = (testo: string) => CANTINE.find((c) => c.chiave.test(te
 
 // Foto delle card d'archivio quando il foglio non ne indica una: per tema, poi una generica
 const FOTO_TEMA: [RegExp, string][] = [
-  [/fungh|porcin/i, 'serata-funghi'],
-  [/castagn/i, 'serata-castagne'],
+  [/fungh|porcin/i, 'serata-funghi-porcino'],
+  [/castagn/i, 'serata-castagne-ricci'],
   [/selvaggin|cacciagion/i, 'serata-selvaggina'],
-  [/mare|pesce|baccal/i, 'serata-mare'],
+  [/mare|pesce|baccal/i, 'serata-mare-cozze'],
 ];
 export function fotoDi(s: { nome: string; foto?: string }) {
   if (s.foto) return s.foto;
   const t = FOTO_TEMA.find(([r]) => r.test(s.nome));
-  return `/img/cene-a-tema/${t ? t[1] : 'serata-castagne'}-ristorante-passone-montevecchia-card.webp`;
+  return `/img/cene-a-tema/${t ? t[1] : 'serata-castagne-ricci'}-ristorante-passone-montevecchia-card.webp`;
+}
+/** Foto dell'eroe della pagina di una serata passata: la stessa della card del carosello, nel
+ *  formato dell'eroe (file «…-hero.webp» accanto a «…-card.webp», 15/12/2026). Ogni card in
+ *  /img/cene-a-tema/ deve avere il suo hero. */
+export function heroDi(s: { nome: string; foto?: string }) {
+  return fotoDi(s).replace(/-card\.webp$/, '-hero.webp');
 }
 
 // ═══ Dati di prova (solo sviluppo in locale, senza CENE_SCRIPT_URL) ═══

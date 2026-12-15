@@ -11,7 +11,7 @@ export const SERATE_PASSATE_SITO: (SerataPassata & { avviso?: string })[] = [
     codice: 'sito-mare-2026', data: '2026-09-18',
     nome: 'Il Mare di Settembre', slug: 'il-mare-di-settembre',
     descrizione: 'Un aperitivo e quattro portate di mare, ognuna con il suo vino. Con il bel tempo, in giardino.',
-    prezzo: '80 € a persona, vini in abbinamento e caffè inclusi', cantina: '', foto: '/img/cene-a-tema/serata-mare-settembre-2026-ristorante-passone-montevecchia-card.webp',
+    prezzo: '80 € a persona, vini in abbinamento e caffè inclusi', cantina: '', foto: '',
     menu: [
       { portata: 'Aperitivo', piatto: 'Crostino con burro di Montevecchia montato e acciuga del Cantabrico «Fredo» (1, 4, 7); Zuppetta di zucca e paprika con polpo arrostito (4, 9, 12)', vino: 'Metodo Classico «Ivan», Dante Rivetti' },
       { portata: 'Antipasto', piatto: '«Pizza» di gambero: carpaccio di gambero viola «Don Gambero» con salsa al datterino, bufala e crumble al basilico (1, 2, 7, 8)', vino: 'Arneis delle Langhe, Traversa' },
