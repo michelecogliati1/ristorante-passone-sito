@@ -76,8 +76,13 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.ok) return;
-      var viva = (d.serate || []).filter(function (x) { return x.codice === serata.codice; })[0];
-      applica(viva || { disponibilita: 'telefono', postiOnline: null, maxPersone: 0 });
+      // Il codice nasce da data e nome: se nel frattempo il nome è cambiato nel foglio (o la
+      // pagina arriva dalla cache della CDN) si cerca la serata per data. Se non c'è proprio
+      // si lascia lo stato della pagina: la soglia la controlla comunque /api/prenota/.
+      var serate = d.serate || [];
+      var viva = serate.filter(function (x) { return x.codice === serata.codice; })[0]
+        || serate.filter(function (x) { return x.data === serata.data; })[0];
+      if (viva) applica(viva);
     })
     .catch(function () {});
 

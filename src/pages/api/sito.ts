@@ -5,8 +5,9 @@ import { leggiSito } from '../../lib/cene';
 // - disponibilità della prossima serata (popup «Prenota online»);
 // - banner e popup della testata (public/js/avvisi.js), su ogni pagina.
 // Solo dati che sono già pubblici: niente clienti, niente archivio completo.
-// La CDN tiene la risposta 30 secondi e intanto la rinnova: una modifica nel
-// foglio si vede entro un minuto, e l'Apps Script non regge il carico delle visite.
+// La CDN tiene la risposta 30 secondi e intanto la rinnova; una copia vecchia si usa al
+// massimo per 2 minuti (15/12/2026: con 1 giorno il primo visitatore dopo una modifica della
+// soglia vedeva ancora «posti online esauriti»). L'Apps Script non regge il carico delle visite.
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
@@ -20,7 +21,7 @@ export const GET: APIRoute = async () => {
     status: d.ok ? 200 : 502,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': d.ok ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400' : 'no-store',
+      'cache-control': d.ok ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=120' : 'no-store',
     },
   });
 };
