@@ -50,7 +50,7 @@ export const SERATE_PASSATE_SITO: (SerataPassata & { avviso?: string })[] = [
     codice: 'sito-patanegra-2026', data: '2026-02-27',
     nome: 'Il Patanegra e i Vini Spagnoli', slug: 'il-patanegra-e-i-vini-spagnoli',
     descrizione: 'Una notte ibérica: il patanegra tagliato al coltello, le tapas e quattro portate, con i vini di Marqués de Cáceres e Marqués de Riscal.',
-    prezzo: '80 € a persona, vini in abbinamento e caffè inclusi', cantina: '', foto: '/img/cene-a-tema/serata-patanegra-2026-ristorante-passone-montevecchia-card.webp',
+    prezzo: '80 € a persona, vini in abbinamento e caffè inclusi', cantina: '', foto: '/img/cene-a-tema/serata-patanegra-fetta-ristorante-passone-montevecchia-card.webp',
     menu: [
       { portata: 'Per iniziare', piatto: 'Patanegra bellota 100% ibérico tagliato al coltello dal cortador', vino: '' },
       { portata: 'Tapas', piatto: '«Matrimonio» di acciuga marinata e sottolio; Chorizo e peperone piquillo; Polpo e maionese alla paprika affumicata', vino: 'Rueda (verdejo), Marqués de Cáceres' },
