@@ -1152,7 +1152,26 @@ html.popup-aperto { overflow: hidden; }
 .modulo-richiesta__riga { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
 .modulo-richiesta .campo { gap: 6px; }
 .modulo-richiesta .campo input, .modulo-richiesta .campo textarea { background: var(--colore-carta); }
-.modulo-richiesta .campo input[type="date"] { width: 100%; min-width: 0; }
+.modulo-richiesta .campo { min-width: 0; }
+/* Campo data: su iPhone Safari gli dà una larghezza propria e sborda; così resta nella colonna */
+.modulo-richiesta .campo input[type="date"] {
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  -webkit-appearance: none; appearance: none; line-height: var(--campo-h);
+}
+.modulo-richiesta .campo input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.modulo-richiesta .campo input:disabled { opacity: .45; cursor: not-allowed; }
+/* «Ancora da definire» sotto data e ospiti: la casella resta una casella, non un campo */
+.campo .scelta input { height: 20px; padding: 0; border: 0; background: none; }
+.scelta--piccola { min-height: var(--tocco-min); align-items: center; font-size: var(--t-small); font-weight: 400; }
+.scelta--piccola input { margin-top: 0; }
+/* Ospiti: il numero si scrive nel mezzo, − e + ai lati */
+.modulo-richiesta .contatore input {
+  flex: 1; min-width: 0; width: auto; height: 100%; padding: 0; border: 0; border-radius: 0;
+  background: transparent; text-align: center; font-weight: 600; font-size: 1.0625rem;
+}
+.modulo-richiesta .contatore input:focus-visible { outline-offset: -2px; }
+.contatore--spento { opacity: .45; }
+.modulo-richiesta .contatore[aria-invalid="true"], .modulo-richiesta .contatore:has(input[aria-invalid="true"]) { border-color: var(--colore-errore); }
 .modulo-richiesta .campo textarea { min-height: 112px; }
 .modulo-richiesta .campo textarea::placeholder { color: color-mix(in srgb, var(--colore-inchiostro) 75%, transparent); }
 .contatore--largo { width: 100%; justify-content: space-between; background: var(--colore-carta); }
@@ -1236,3 +1255,18 @@ html.popup-aperto { overflow: hidden; }
   .categoria-card__corpo { flex: 1; padding: var(--s4); }
   .categoria-card__vai { width: 40px; height: 40px; }
 }
+
+/* Nota di revisione prima della fascia #richiesta: da togliere con la scelta fra appuntamento e preventivo */
+.nota-revisione {
+  display: flex; flex-direction: column; gap: var(--s4);
+  margin: 0; padding: var(--s6) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
+  background: var(--colore-carta); border-top: 2px dashed var(--colore-link); color: var(--colore-inchiostro);
+}
+.nota-revisione p { margin: 0; }
+.nota-revisione__etichetta { font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--colore-link); }
+.nota-revisione__opzioni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
+.nota-revisione__opzioni > div { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s5); background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card); }
+.nota-revisione__titolo { font-family: var(--font-display); font-size: var(--t-h4); color: var(--colore-titoli); }
+.nota-revisione__titolo span { display: block; margin-top: 2px; font-family: var(--font-testo); font-size: var(--t-small); font-style: italic; color: var(--colore-link); }
+.nota-revisione__piede { font-size: var(--t-small); font-style: italic; }
+@media (max-width: 900px) { .nota-revisione__opzioni { grid-template-columns: 1fr; } }

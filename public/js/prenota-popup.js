@@ -43,7 +43,6 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href$="#prenota"]');
     if (!a || popup.contains(a)) return;
-    if (a.dataset.telefonoSostituito) return;
     e.preventDefault();
     apri();
   });
@@ -56,17 +55,17 @@
     var aperta = prenotabile(s);
     var testo = s.disponibilita === 'pochi' ? 'Restano ' + s.postiOnline + (s.postiOnline === 1 ? ' posto online' : ' posti online')
       : s.disponibilita === 'completa' ? 'Serata al completo'
-      : s.disponibilita === 'telefono' ? 'Posti online esauriti: prenota al telefono' : '';
+      : s.disponibilita === 'telefono' ? 'Posti online esauriti: prenota al telefono o su WhatsApp' : '';
     document.querySelectorAll('[data-posti]').forEach(function (n) { n.textContent = testo; n.hidden = !testo; });
     q('[data-solo-telefono]').hidden = aperta;
     form.hidden = !aperta;
-    // I bottoni «Prenota online» della pagina diventano «Chiama per prenotare»
+    // Posti online finiti: i bottoni della pagina aprono sempre il popup, che al posto del modulo
+    // mostra telefono e WhatsApp. Testi corti: quello in testata resta «Prenota» e sta su una riga.
     if (!aperta) {
+      q('[data-passo-titolo]').textContent = 'Prenota';
       document.querySelectorAll('a[href$="#prenota"]').forEach(function (a) {
         if (popup.contains(a)) return;
-        a.textContent = 'Chiama per prenotare';
-        a.setAttribute('href', 'tel:+390399930075');
-        a.dataset.telefonoSostituito = '1';
+        a.textContent = a.closest('.testata') ? 'Prenota' : 'Prenota al telefono o su WhatsApp';
       });
     }
     stato.max = aperta ? (s.maxPersone || 10) : 10;

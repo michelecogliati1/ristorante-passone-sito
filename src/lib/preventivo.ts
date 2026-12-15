@@ -20,11 +20,15 @@ import { chiamaBrevo, variabile } from './iscrizione';
 export const TIPI = {
   matrimonio: {
     etichetta: 'Matrimonio',
-    oggetto: 'Appuntamento Matrimonio',
+    oggetto: 'Richiesta appuntamento matrimonio',
     occhiello: 'Matrimoni al Passone',
     titolo: 'Abbiamo ricevuto la tua richiesta',
     intro: 'grazie: la richiesta di appuntamento per il matrimonio è arrivata. Ti ricontattiamo noi a breve per fissare il giorno della visita a sale e giardini.',
     grazie: '/grazie/preventivo-matrimonio/',
+    // Email allo staff: si capisce subito che è una richiesta di appuntamento e cosa fare
+    occhielloStaff: 'Richiesta di appuntamento · Matrimonio',
+    richiestaStaff: 'Richiesta di appuntamento per un matrimonio: la coppia vuole venire a visitare sale e giardini.',
+    daFare: 'contatta la coppia entro un giorno lavorativo per fissare data e ora della visita.',
   },
 } as const;
 export type Tipo = keyof typeof TIPI;
@@ -103,8 +107,8 @@ function righe(r: Richiesta): [string, string][] {
     ['Nome', `${r.nome} ${r.cognome}`],
     ['Email', r.email],
     ['Telefono', r.telefono],
-    ['Data', r.data || 'da decidere'],
-    ['Ospiti previsti', r.persone ? String(r.persone) : 'non indicati'],
+    ['Data del matrimonio', r.data || 'ancora da definire'],
+    ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],
   ];
 }
 function tabella(r: Richiesta): string {
@@ -121,7 +125,7 @@ function guscio(sito: string, occhiello: string, titolo: string, corpo: string):
 <style>
 :root{color-scheme:light only;supported-color-schemes:light only}
 body,.sfondo{background-color:#F8F5EF!important}
-@media (prefers-color-scheme:dark){body,.sfondo{background-color:#F8F5EF!important}.carta{background-color:#FDFBF7!important}.amaranto{background-color:#66303A!important}.inchiostro{color:#2E241E!important}.tenue{color:#5b524b!important}.oro-luce{color:#E2CF9E!important}.champagne{color:#EADCB8!important}.bottone{background-color:#8A6C36!important;color:#FFFFFF!important}}
+@media (prefers-color-scheme:dark){body,.sfondo{background-color:#F8F5EF!important}.carta{background-color:#FDFBF7!important}.amaranto{background-color:#66303A!important}.inchiostro{color:#2E241E!important}.tenue{color:#5b524b!important}.oro-luce{color:#E2CF9E!important}.champagne{color:#EADCB8!important}.lino{background-color:#F1E8D6!important}.oro{color:#6E5329!important}.bottone{background-color:#8A6C36!important;color:#FFFFFF!important}}
 [data-ogsb] .sfondo{background-color:#F8F5EF!important}[data-ogsb] .carta{background-color:#FDFBF7!important}[data-ogsb] .amaranto{background-color:#66303A!important}[data-ogsb] .bottone{background-color:#8A6C36!important}
 [data-ogsc] .inchiostro{color:#2E241E!important}[data-ogsc] .tenue{color:#5b524b!important}[data-ogsc] .oro-luce{color:#E2CF9E!important}[data-ogsc] .champagne{color:#EADCB8!important}[data-ogsc] .bottone{color:#FFFFFF!important}
 </style></head>
@@ -143,17 +147,22 @@ ${corpo}
 
 export function emailStaff(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
   const t = TIPI[r.tipo];
-  const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.data || 'data da decidere', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
+  const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.data || 'data da definire', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
   const corpo = `
 <tr><td class="inchiostro" style="padding:24px 28px 4px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  Nuova richiesta dal sito. Rispondendo a questa email scrivi direttamente al cliente.
+  <b>${esc(t.richiestaStaff)}</b>
 </td></tr>
+<tr><td style="padding:12px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+  <td class="lino" bgcolor="#F1E8D6" style="background-color:#F1E8D6;border-left:3px solid #8A6C36;padding:14px 16px;font:15px/1.55 Helvetica,Arial,sans-serif;color:#2E241E">
+    <div class="oro" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6E5329;margin-bottom:4px">Da fare</div>
+    <span class="inchiostro">${esc(t.daFare)}</span> Rispondi a questa email per scrivere direttamente al cliente, oppure chiamalo.
+  </td></tr></table></td></tr>
 <tr><td style="padding:12px 28px"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${tabella(r)}</table></td></tr>
 ${r.messaggio ? `<tr><td class="inchiostro" style="padding:8px 28px 20px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E"><div class="tenue" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b524b;margin-bottom:6px">Messaggio</div>${a_capo(r.messaggio)}</td></tr>` : ''}
 <tr><td class="tenue" style="padding:0 28px 20px;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">Inviata da ${esc(sito + r.pagina)}</td></tr>`;
-  const testo = [`Nuova richiesta dal sito · ${t.etichetta}`, '', ...righe(r).map(([k, v]) => `${k}: ${v}`),
+  const testo = [t.richiestaStaff, '', `Da fare: ${t.daFare}`, '', ...righe(r).map(([k, v]) => `${k}: ${v}`),
     ...(r.messaggio ? ['', 'Messaggio:', r.messaggio] : []), '', `Inviata da ${sito}${r.pagina}`].join('\n');
-  return { oggetto, html: guscio(sito, `Richiesta dal sito · ${t.etichetta}`, `${r.nome} ${r.cognome}`, corpo), testo };
+  return { oggetto, html: guscio(sito, t.occhielloStaff, `${r.nome} ${r.cognome}`, corpo), testo };
 }
 
 export function emailCliente(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {

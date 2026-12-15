@@ -42,6 +42,9 @@ export const POST: APIRoute = async ({ request }) => {
   if (!r.cognome) campi.push('cognome');
   if (!emailValida(r.email)) campi.push('email');
   if (!telefonoValido(r.telefono)) campi.push('telefono');
+  // Data e ospiti: un valore valido oppure «ancora da definire» spuntato
+  if (!r.data && d['data-da-definire'] !== true) campi.push('data');
+  if (!r.persone && d['persone-da-definire'] !== true) campi.push('persone');
   if (d.privacy !== true) campi.push('privacy');
   if (campi.length) return json({ ok: false, errore: 'campi', campi }, 422);
 

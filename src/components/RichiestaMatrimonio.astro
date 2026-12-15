@@ -5,6 +5,23 @@
 // La CTA fissa sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
 import { CONTATTI } from '../data/contatti';
 ---
+{/* NOTA DI REVISIONE, da togliere quando si sceglie fra A e B (vale per hub e pagine di Matrimoni).
+    Spiega a chi rivede le pagine che il modulo qui sotto è una delle due strade possibili. */}
+<aside class="nota-revisione" aria-label="Nota di revisione">
+  <p class="nota-revisione__etichetta">Nota di revisione · ipotesi da validare</p>
+  <div class="nota-revisione__opzioni">
+    <div>
+      <p class="nota-revisione__titolo">A · Fissa un appuntamento <span>online, qui sotto</span></p>
+      <p>La coppia lascia data, ospiti e contatti. Arriva una richiesta allo staff, che la chiama per fissare giorno e ora della visita a sale e giardini. Alla coppia arriva una conferma.</p>
+    </div>
+    <div>
+      <p class="nota-revisione__titolo">B · Richiedi un preventivo <span>da valutare</span></p>
+      <p>Stesso modulo, ma con la richiesta di un preventivo. Rispondiamo con esempi di menù e i servizi accessori con le loro forbici di prezzo; i dettagli si definiscono insieme durante l’appuntamento.</p>
+    </div>
+  </div>
+  <p class="nota-revisione__piede">Scelta la strada, si aggiornano titolo, testi, bottoni ed email di tutte le pagine di Matrimoni, e questa nota sparisce.</p>
+</aside>
+
 <section class="fascia-richiesta" id="richiesta" aria-labelledby="richiesta-titolo" data-richiesta>
   <div class="fascia-richiesta__testo">
     <p class="occhiello">Matrimoni al Passone</p>
@@ -24,16 +41,20 @@ import { CONTATTI } from '../data/contatti';
     <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> Appuntamento per il matrimonio</p>
     <div class="modulo-richiesta__riga">
       <div class="campo">
-        <label for="r-data">Data del matrimonio <span class="campo__opz">(facoltativo)</span></label>
+        <label for="r-data">Data del matrimonio</label>
         <input id="r-data" name="data" type="date" />
+        <label class="scelta scelta--piccola"><input type="checkbox" name="data-da-definire" data-da-definire="data" /> <span>Ancora da definire</span></label>
+        <p class="campo__errore" id="r-data-errore">Scegli una data, oppure spunta «Ancora da definire».</p>
       </div>
       <div class="campo">
-        <span class="campo__etichetta" id="r-ospiti-etichetta">Ospiti previsti <span class="campo__opz">(facoltativo)</span></span>
+        <label for="r-persone" id="r-ospiti-etichetta">Ospiti previsti</label>
         <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
           <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in meno</span></button>
-          <output name="ospiti" aria-live="polite">80</output>
+          <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="80" />
           <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">Dieci ospiti in più</span></button>
         </div>
+        <label class="scelta scelta--piccola"><input type="checkbox" name="persone-da-definire" data-da-definire="persone" /> <span>Ancora da definire</span></label>
+        <p class="campo__errore" id="r-persone-errore">Scrivi il numero degli ospiti (da 1 a 1000), oppure spunta «Ancora da definire».</p>
       </div>
     </div>
     <div class="modulo-richiesta__riga">
@@ -92,16 +113,33 @@ import { CONTATTI } from '../data/contatti';
       guarda.forEach(function (n) { io.observe(n); });
     }
 
-    // Contatore degli ospiti: a passi di 10, da 10 a 400
+    // Ospiti: si scrive il numero (tastiera numerica) o si usano − e +, a passi di 10.
+    // «Ancora da definire» spegne il campo accanto, per la data e per gli ospiti.
     var cont = document.querySelector('[data-contatore]');
-    var out = cont.querySelector('output');
-    function imposta(n) {
-      n = Math.max(10, Math.min(400, n)); out.textContent = n;
-      cont.querySelector('[data-meno]').disabled = n <= 10;
-      cont.querySelector('[data-piu]').disabled = n >= 400;
+    var ospiti = cont.querySelector('input');
+    function aggiorna() {
+      var n = parseInt(ospiti.value, 10) || 0;
+      cont.querySelector('[data-meno]').disabled = ospiti.disabled || n <= 10;
+      cont.querySelector('[data-piu]').disabled = ospiti.disabled || n >= 1000;
     }
-    cont.querySelector('[data-meno]').addEventListener('click', function () { imposta(+out.textContent - 10); });
-    cont.querySelector('[data-piu]').addEventListener('click', function () { imposta(+out.textContent + 10); });
+    function passo(d) {
+      var n = parseInt(ospiti.value, 10) || 0;
+      n = d > 0 ? Math.floor(n / 10) * 10 + 10 : Math.ceil(n / 10) * 10 - 10;
+      ospiti.value = Math.max(10, Math.min(1000, n)); aggiorna();
+      if (ospiti.getAttribute('aria-invalid') === 'true') segna('persone');
+    }
+    cont.querySelector('[data-meno]').addEventListener('click', function () { passo(-1); });
+    cont.querySelector('[data-piu]').addEventListener('click', function () { passo(1); });
+    ospiti.addEventListener('input', function () { ospiti.value = ospiti.value.replace(/\D/g, '').slice(0, 4); aggiorna(); });
+    document.querySelectorAll('[data-da-definire]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        var campo = c.dataset.daDefinire === 'data' ? document.getElementById('r-data') : ospiti;
+        campo.disabled = c.checked;
+        cont.classList.toggle('contatore--spento', ospiti.disabled);
+        aggiorna(); segna(c.dataset.daDefinire);
+      });
+    });
+    aggiorna();
 
     // Modulo: controlli all'uscita dal campo e all'invio, poi POST a /api/preventivo/
     var form = document.querySelector('[data-modulo-richiesta]');
@@ -112,6 +150,8 @@ import { CONTATTI } from '../data/contatti';
       cognome: function (v) { return v.trim().length > 0; },
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
       telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
+      data: function (v) { return form.elements['data-da-definire'].checked || /^\d{4}-\d{2}-\d{2}$/.test(v); },
+      persone: function (v) { var n = +v; return form.elements['persone-da-definire'].checked || (/^\d+$/.test(v) && n >= 1 && n <= 1000); },
     };
     function segna(nome) {
       var campo = form.elements[nome];
@@ -125,6 +165,7 @@ import { CONTATTI } from '../data/contatti';
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { form.elements[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
+    form.elements.data.addEventListener('change', function () { segna('data'); });
     var MESSAGGI = {
       campi: 'Controlla i campi evidenziati e riprova.',
       invio: 'La richiesta non è partita per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
@@ -146,7 +187,9 @@ import { CONTATTI } from '../data/contatti';
       var dati = {
         tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
-        data: f.data.value, persone: +out.textContent, messaggio: f.messaggio.value,
+        data: f['data-da-definire'].checked ? '' : f.data.value, 'data-da-definire': f['data-da-definire'].checked,
+        persone: f['persone-da-definire'].checked ? 0 : +f.persone.value, 'persone-da-definire': f['persone-da-definire'].checked,
+        messaggio: f.messaggio.value,
         privacy: true, pagina: location.pathname,
       };
       var testoBottone = bottone.textContent;
