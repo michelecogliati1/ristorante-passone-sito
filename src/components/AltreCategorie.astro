@@ -19,6 +19,7 @@ const altre = CATEGORIE.filter((c) => c.id !== attuale);
       <li>
         <a class="categoria-card" href={c.href}>
           <img class="categoria-card__foto" src={c.foto} alt="" width="842" height="470" loading="lazy" decoding="async" />
+          {c.avviso && <span class="etichetta-placeholder">{c.avviso}</span>}
           <span class="categoria-card__corpo">
             <span class="categoria-card__conteggio">{c.voci.length} servizi</span>
             <span class="categoria-card__titolo">{c.titolo}</span>

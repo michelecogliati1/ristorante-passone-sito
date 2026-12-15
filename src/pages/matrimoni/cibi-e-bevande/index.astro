@@ -36,7 +36,7 @@ const HERO = `${M}menu-personalizzati-hero-ristorante-passone-montevecchia.webp`
       </div>
       <picture>
         <source media="(max-width: 900px)" srcset={`${M}menu-personalizzati-hero-mobile-ristorante-passone-montevecchia.webp`} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="Il menù personalizzato degli sposi, appoggiato sul tovagliolo di lino" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="Un piatto del Passone sulla tavola apparecchiata, visto dall’alto" fetchpriority="high" />
       </picture>
     </section>
 
@@ -51,7 +51,7 @@ const HERO = `${M}menu-personalizzati-hero-ristorante-passone-montevecchia.webp`
       </div>
       <div class="griglia-card">
         {C.voci.map((v) => (
-          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} link={`Scopri ${v.etichetta.toLowerCase()}`} />
+          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={`Scopri ${v.etichetta.toLowerCase()}`} />
         ))}
       </div>
     </section>

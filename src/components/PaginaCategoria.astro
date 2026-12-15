@@ -52,7 +52,7 @@ const HERO = `${M}${hero}-hero${N}`;
       </div>
       <div class:list={['griglia-card', { 'griglia-card--quattro': quattro }]}>
         {C.voci.map((v) => (
-          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} link={`Scopri ${v.etichetta.toLowerCase()}`} />
+          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={`Scopri ${v.etichetta.toLowerCase()}`} />
         ))}
       </div>
     </section>

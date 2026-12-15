@@ -944,6 +944,7 @@ html.menu-aperto { overflow: hidden; }
   box-shadow: 0 -8px 16px rgb(46 36 31 / .16);
 }
 .barra-prenota[hidden] { display: none; }
+.barra-prenota .btn { flex: none; white-space: nowrap; }
 .barra-prenota__titolo { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.2; color: var(--colore-oro-luce); }
 
 /* Popup (dialog): prenotazione, anteprime, eventi dal foglio */
@@ -1185,10 +1186,6 @@ html.popup-aperto { overflow: hidden; }
 .modulo-richiesta__esito[hidden] { display: none; }
 .modulo-richiesta [type="submit"][aria-busy="true"] { cursor: progress; opacity: .75; }
 
-/* CTA fissa «Fissa un appuntamento»: desktop bottone flottante in basso a destra, mobile barra */
-.cta-fissa { position: fixed; right: var(--s6); bottom: var(--s6); z-index: 40; }
-.cta-fissa[hidden] { display: none; }
-.cta-fissa .btn { box-shadow: 0 8px 24px rgb(46 36 30 / .22); }
 
 @media (max-width: 1200px) and (min-width: 901px) {
   .ragioni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1200,13 +1197,6 @@ html.popup-aperto { overflow: hidden; }
   .griglia-card--quattro { grid-template-columns: none; }
   .passi { grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s5); }
   .fascia-richiesta { grid-template-columns: minmax(0, 1fr); gap: var(--s7); padding-block: var(--s8); }
-  .cta-fissa {
-    left: 0; right: 0; bottom: 0; display: flex;
-    padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
-    background: var(--colore-carta); border-top: var(--bordo);
-    box-shadow: 0 -8px 16px rgb(46 36 30 / .12);
-  }
-  .cta-fissa .btn { flex: 1; box-shadow: none; }
 }
 @media (max-width: 600px) {
   .ragione { padding: var(--s5); }
@@ -1274,17 +1264,18 @@ html.popup-aperto { overflow: hidden; }
 /* ═══ 19b. Sottopagine dei servizi per il matrimonio (Figma 197:6558, 197:8042, 197:2852…) ═══ */
 .matrimoni-sezione__testa p:not(.occhiello) { margin: 0; font-size: var(--t-small); }
 
-/* Fasce alterne foto/testo: foto a filo del bordo, fondo avorio e lino */
+/* Fasce alterne foto/testo: foto a filo del bordo, metà e metà così le righe restano allineate
+   (stesso schema di .alternanza in homepage, con le colonne uguali per tutte le righe) */
 .fasce-servizio { padding-top: var(--s7); }
 .fasce-servizio__testa { max-width: var(--pagina-max); margin: 0 auto var(--s6); padding-inline: var(--margine-pagina); }
 .fasce { list-style: none; margin: 0; padding: 0; }
-.fascia-servizio { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 840fr); align-items: stretch; height: 516px; }
-.fascia-servizio:nth-child(even) { grid-template-columns: minmax(0, 792fr) minmax(0, 648fr); background: var(--colore-lino); }
+.fascia-servizio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.fascia-servizio:nth-child(even) { background: var(--colore-lino); }
 .fascia-servizio:nth-child(even) .fascia-servizio__foto { order: 2; }
-.fascia-servizio__foto { display: block; width: 100%; height: 100%; object-fit: cover; }
-.fascia-servizio__testo { display: flex; flex-direction: column; justify-content: center; gap: var(--s3); max-width: 600px; padding: var(--s7) 88px; }
+.fascia-servizio__foto { display: block; width: 100%; height: 520px; object-fit: cover; }
+.fascia-servizio__testo { display: flex; flex-direction: column; gap: var(--s3); max-width: 640px; padding: 72px 88px; }
 .fascia-servizio:nth-child(even) .fascia-servizio__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
-.fascia-servizio__testo p { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+.fascia-servizio__testo p { margin: 0; line-height: 1.6; }
 .fascia-servizio__numero { font-size: .75rem; font-weight: 600; letter-spacing: .2em; color: var(--colore-link); }
 .fascia-servizio__titolo { font-size: var(--t-h3); line-height: 1.25; }
 
@@ -1313,14 +1304,23 @@ html.popup-aperto { overflow: hidden; }
 .menu-card__voci { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--colore-link); }
 .menu-card__voci li::before { content: "— "; }
 
-/* Fasce del menù: degustazione (lino, foto a sinistra) e stampa (foto a destra) */
-.menu-fascia { display: grid; grid-template-columns: minmax(0, 792fr) minmax(0, 648fr); align-items: stretch; height: 560px; }
-.menu-fascia--lino { grid-template-columns: minmax(0, 600fr) minmax(0, 840fr); background: var(--colore-lino); }
-.menu-fascia__foto { display: block; width: 100%; height: 100%; object-fit: cover; }
-.menu-fascia__testo { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--s3); max-width: 640px; padding: var(--s7) 88px; }
+/* Fasce del menù: degustazione (lino, foto a sinistra) e stampa (foto a destra), metà e metà */
+.menu-fascia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.menu-fascia--lino { background: var(--colore-lino); }
+.menu-fascia__cornice { position: relative; }
+.menu-fascia__foto { display: block; width: 100%; height: 560px; object-fit: cover; }
+.menu-fascia__testo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); max-width: 640px; padding: 72px 88px; }
 .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
 .menu-fascia__testo p:not(.occhiello) { margin: 0; }
 .menu-fascia__testo .btn { margin-top: var(--s2); }
+
+/* Etichetta sulle foto provvisorie: si deve vedere, per ricordarsi di cambiarle */
+.card-servizio, .categoria-card { position: relative; }
+.etichetta-placeholder {
+  position: absolute; top: var(--s3); left: var(--s3); z-index: 1; max-width: calc(100% - 2 * var(--s3));
+  padding: 6px 10px; background: var(--colore-carta); border: 2px dashed var(--colore-link); border-radius: var(--r-card);
+  font-size: .75rem; font-weight: 600; letter-spacing: .12em; line-height: 1.3; text-transform: uppercase; color: var(--colore-link);
+}
 
 /* Nota lino prima degli altri servizi */
 .nota-servizio {
@@ -1339,7 +1339,8 @@ html.popup-aperto { overflow: hidden; }
 .elenco-torte__voce p { margin: 0; font-size: var(--t-small); line-height: 1.55; }
 
 @media (max-width: 1200px) and (min-width: 901px) {
-  .fascia-servizio__testo, .menu-fascia__testo { padding-inline: var(--s7); }
+  .fascia-servizio__testo, .menu-fascia__testo,
+  .fascia-servizio:nth-child(even) .fascia-servizio__testo, .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding-inline: var(--s7); }
 }
 @media (max-width: 900px) {
   /* Fasce: carosello di card, come la griglia dei servizi */
@@ -1352,20 +1353,21 @@ html.popup-aperto { overflow: hidden; }
     scroll-padding-inline: var(--margine-pagina);
   }
   .fascia-servizio, .fascia-servizio:nth-child(even) {
-    display: flex; flex-direction: column; height: auto; scroll-snap-align: start; overflow: hidden;
+    display: flex; flex-direction: column; scroll-snap-align: start; overflow: hidden;
     background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
   }
   .fascia-servizio:nth-child(even) .fascia-servizio__foto { order: 0; }
   .fascia-servizio__foto { height: 240px; }
-  .fascia-servizio__testo, .fascia-servizio:nth-child(even) .fascia-servizio__testo { justify-content: flex-start; padding: 20px 22px var(--s5); gap: var(--s2); }
+  .fascia-servizio__testo, .fascia-servizio:nth-child(even) .fascia-servizio__testo { padding: 20px 22px var(--s5); gap: var(--s2); }
+  .fascia-servizio__testo p { font-size: var(--t-small); line-height: 1.55; }
   .fascia-servizio__titolo { font-size: var(--t-h4); }
 
   .box-numerati { grid-template-columns: 1fr; gap: var(--s4); }
   .menu-card__griglia--due { grid-template-columns: none; }
 
-  .menu-fascia, .menu-fascia--lino { grid-template-columns: 1fr; height: auto; }
+  .menu-fascia { grid-template-columns: 1fr; }
   .menu-fascia__foto { height: auto; aspect-ratio: 39 / 28; }
-  .menu-fascia:not(.menu-fascia--lino) .menu-fascia__foto { order: -1; }
+  .menu-fascia__cornice { order: -1; }
   .menu-fascia__testo, .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding: var(--s7) var(--margine-pagina); }
 
   .nota-servizio { flex-direction: column; align-items: flex-start; padding: var(--s5); }

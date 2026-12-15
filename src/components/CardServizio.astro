@@ -3,13 +3,14 @@
 // Foto a filo, fondo bianco, bordo inchiostro 10%, raggio 6.
 // testo facoltativo (le card dei servizi per il matrimonio non lo hanno); fotoInAlto per le foto
 // verticali che vanno mostrate dalla cima (la torta nuziale)
-interface Props { href: string; occhiello: string; titolo: string; testo?: string; foto: string; alt: string; fotoInAlto?: boolean; link?: string }
-const { href, occhiello, titolo, testo, foto, alt, fotoInAlto = false, link = 'Scopri' } = Astro.props;
+interface Props { href: string; occhiello: string; titolo: string; testo?: string; foto: string; alt: string; fotoInAlto?: boolean; link?: string; etichetta?: string }
+const { href, occhiello, titolo, testo, foto, alt, fotoInAlto = false, link = 'Scopri', etichetta } = Astro.props;
 // Le strutture con un sito proprio (TRE, Corte) si aprono in una scheda nuova
 const esterno = /^https?:/.test(href);
 ---
 <a class="card-servizio" href={href} target={esterno ? '_blank' : undefined} rel={esterno ? 'noopener' : undefined}>
   <img class:list={['card-servizio__foto', { 'card-servizio__foto--alto': fotoInAlto }]} src={foto} alt={alt} width="842" height="470" loading="lazy" decoding="async" />
+  {etichetta && <span class="etichetta-placeholder">{etichetta}</span>}
   <span class="card-servizio__corpo">
     <span class="occhiello">{occhiello}</span>
     <span class="card-servizio__titolo">{titolo}</span>

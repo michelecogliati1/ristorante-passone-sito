@@ -85,7 +85,7 @@ const passi = [
         </div>
         <div class:list={['griglia-card', { 'griglia-card--quattro': c.quattro }]}>
           {c.voci.map((v) => (
-            <CardServizio href={v.href} occhiello={c.titolo} titolo={v.etichetta} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} />
+            <CardServizio href={v.href} occhiello={c.titolo} titolo={v.etichetta} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} />
           ))}
         </div>
       </section>

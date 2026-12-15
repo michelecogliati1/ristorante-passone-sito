@@ -2,7 +2,7 @@
 // Fascia «Fissiamo un appuntamento» con il modulo dei matrimoni (Kit 224:29379), più la CTA fissa
 // che ci porta. Sta nell'hub e in tutte le pagine di Matrimoni. Il modulo invia a /api/preventivo/
 // (piano §4): notifica allo staff e conferma al cliente, poi /grazie/preventivo-matrimonio/.
-// La CTA fissa sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
+// La barra in basso sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
 import { CONTATTI } from '../data/contatti';
 ---
 {/* NOTA DI REVISIONE, da togliere quando si sceglie fra A e B (vale per hub e pagine di Matrimoni).
@@ -96,8 +96,13 @@ import { CONTATTI } from '../data/contatti';
   </form>
 </section>
 
-<div class="cta-fissa" data-cta-fissa hidden>
-  <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="cta-fissa">Fissa un appuntamento</a>
+{/* Barra in basso, come quella delle cene a tema (desktop e mobile) */}
+<div class="barra-prenota sezione--scura" data-cta-fissa hidden>
+  <div class="barra-prenota__testo">
+    <p class="barra-prenota__titolo">Il vostro matrimonio</p>
+    <p class="t-small">Visitiamo insieme sale e giardini, senza impegno.</p>
+  </div>
+  <a class="btn btn--compatto" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="cta-fissa">Fissa un appuntamento</a>
 </div>
 
 <script is:inline>

@@ -20,7 +20,7 @@ const GRUPPI = [
   ] },
   { id: 'bambini', titolo: 'Menù per bambini', sotto: 'Per i più piccoli, due possibilità.', grandi: true, menu: [
     { titolo: 'Menù principale con porzioni ridotte', testo: 'Lo stesso menù dei grandi, in porzioni a misura di bambino.', voci: ['Fino a 10 anni'], foto: 'menu-porzioni-ridotte', alt: 'Un piatto di gnocchi con le verdure' },
-    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Tortino al cioccolato con gelato e arancia' },
+    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Un piatto di spaghetti' },
   ] },
 ];
 ---
@@ -31,7 +31,7 @@ const GRUPPI = [
   h1="Menù personalizzato per il vostro matrimonio"
   lead="Sapori di stagione, scelti e assaggiati insieme."
   intro="Il vostro menù, cucito su misura. Partiamo dalla stagione, lo assaggiate alla prova menù e lo adattiamo a ogni invitato: bambini, vegetariani, allergie."
-  hero="aperitivo-terrazzo-nel-parco" heroAlt="La tavola apparecchiata sul terrazzo, fra gli alberi del parco"
+  hero="menu-piatto" heroAlt="Gamberi e purè nel piatto del Passone, sulla tavola apparecchiata vista dall’alto"
 >
   {GRUPPI.map((g) => (
     <section class="matrimoni-sezione" aria-labelledby={`${g.id}-titolo`}>
@@ -71,6 +71,9 @@ const GRUPPI = [
       <p>Un menù stampato per ogni tavolo, coordinato con tableau, segnaposto e partecipazioni.</p>
       <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="stampa">Chiedi un esempio</a>
     </div>
-    <img class="menu-fascia__foto" src={`${M}menu-stampa${N}`} alt="Menù stampato con i nomi degli sposi, sul tovagliolo accanto alle posate" width="900" height="778" loading="lazy" decoding="async" />
+    <div class="menu-fascia__cornice">
+      <img class="menu-fascia__foto" src={`${M}menu-stampa${N}`} alt="Menù stampato con i nomi degli sposi, sul tovagliolo accanto alle posate" width="900" height="778" loading="lazy" decoding="async" />
+      <span class="etichetta-placeholder">Placeholder da cambiare</span>
+    </div>
   </section>
 </SottopaginaMatrimonio>
