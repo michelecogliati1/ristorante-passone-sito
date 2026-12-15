@@ -185,4 +185,8 @@ export const PAGINE: Pagina[] = [
   ...dai(FESTE),
 ];
 
+// Pagine costruite davvero (le altre rispondono «in costruzione» da [...pagina].astro, in noindex).
+// Quando si costruisce una pagina si aggiunge qui: entra anche nella sitemap XML.
+export const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/'];
+
 export const titoloDi = (href: string) => PAGINE.find((p) => p.href === href)?.titolo ?? '';

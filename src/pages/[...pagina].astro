@@ -7,12 +7,11 @@
 import Layout from '../layouts/Layout.astro';
 import Testata from '../components/Testata.astro';
 import Piede from '../components/Piede.astro';
-import { PAGINE, titoloDi, type Pagina } from '../data/navigazione';
+import { COSTRUITE, PAGINE, titoloDi, type Pagina } from '../data/navigazione';
 import { CONTATTI } from '../data/contatti';
 
 export function getStaticPaths() {
-  // Pagine già costruite davvero: vanno tolte da qui, es. '/menu-alla-carta/'
-  const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/'];
+  // Pagine già costruite davvero: l'elenco COSTRUITE sta in src/data/navigazione.ts
   return PAGINE.filter((p) => !COSTRUITE.includes(p.href)).map((p) => ({
     params: { pagina: p.href.replace(/^\/|\/$/g, '') },
     props: { pagina: p },

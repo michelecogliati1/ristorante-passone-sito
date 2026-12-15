@@ -1,12 +1,27 @@
 ---
 // Mappa del sito (Figma 251:36703): tutte le pagine, nello stesso ordine del menù.
+// PAGINA SERVER CON CACHE (15/12/2026): sotto «Chi siamo» ci sono le serate passate
+// delle cene a tema, lette dal foglio come in /cene-a-tema/. È l'unico posto del sito con un
+// link a quelle pagine: nella navigazione non ci sono, ci si arriva dalle ricerche.
+export const prerender = false;
+
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE } from '../../data/navigazione';
 import { CONTATTI } from '../../data/contatti';
+import { leggiSito, mese } from '../../lib/cene';
 
 type Riga = { titolo: string; href: string; livello?: number; esterno?: boolean };
+
+const d = await leggiSito();
+Astro.response.headers.set('Cache-Control', d.ok
+  ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
+  : 'public, max-age=0, s-maxage=60');
+const serate: Riga[] = d.passate
+  .filter((p) => p.slug && p.menu.length > 0)
+  .map((p) => ({ titolo: p.data ? `${p.nome} · ${mese(p.data).toLowerCase()}` : p.nome, href: `/cene-a-tema/${p.slug}/` }));
+
 const colonne: { titolo: string; righe: Riga[] }[][] = [
   [
     { titolo: 'Il ristorante', righe: [
@@ -34,6 +49,7 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
         ...(v.href === '/chi-siamo/le-sale/' ? SALE.map((s) => ({ titolo: s.etichetta, href: s.href, livello: 2 })) : []),
       ]),
     ] },
+    ...(serate.length > 0 ? [{ titolo: 'Cene a tema · serate passate', righe: serate }] : []),
   ],
   [
     { titolo: 'Matrimoni', righe: [
