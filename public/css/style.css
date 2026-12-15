@@ -575,12 +575,14 @@ html.menu-aperto { overflow: hidden; }
 .piede a:not(.btn):hover { color: var(--colore-champagne); text-decoration: underline; }
 .piede :focus-visible { outline-color: var(--colore-focus-scuro); }
 .piede ul { list-style: none; padding: 0; }
-.piede__colonne { display: flex; gap: 56px; align-items: flex-start; }
-.piede__marchio { flex: 0 0 300px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; line-height: 1.6; }
+.piede__colonne { display: flex; gap: 48px; align-items: flex-start; }
+.piede__marchio { flex: 0 0 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; line-height: 1.6; }
 .piede__marchio img { width: 194px; height: auto; }
 .piede__gruppo { flex: 1 1 0; min-width: 0; }
 .piede__gruppo ul { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; line-height: 1.6; }
 .piede__titolo { font-size: var(--t-h4); line-height: 1.3; color: var(--colore-oro-luce); }
+.piede__gruppo.piede__contatti { flex: 0 0 auto; }
+.piede__email { white-space: nowrap; }
 .piede__contatti li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.55; }
 .piede__contatti img { flex: none; margin-top: 2px; }
 .piede__filetto { height: 1px; background: var(--o-300); margin-block: var(--s7); }
@@ -1250,14 +1252,15 @@ html.popup-aperto { overflow: hidden; }
 .nota-revisione {
   display: flex; flex-direction: column; gap: var(--s4);
   margin: 0; padding: var(--s6) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
-  background: var(--colore-carta); border-top: 2px dashed var(--colore-link); color: var(--colore-inchiostro);
+  background: var(--colore-errore-fondo); border-block: 4px dashed var(--colore-errore); color: var(--colore-inchiostro);
 }
 .nota-revisione p { margin: 0; }
-.nota-revisione__etichetta { font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--colore-link); }
+.nota-revisione__etichetta { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-card); background: var(--colore-errore); font-size: .875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--colore-bianco); }
+.nota-revisione__etichetta::before { content: "!"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--colore-bianco); color: var(--colore-errore); letter-spacing: 0; }
 .nota-revisione__opzioni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
-.nota-revisione__opzioni > div { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s5); background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card); }
+.nota-revisione__opzioni > div { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s5); background: var(--colore-bianco); border: 2px solid var(--colore-errore); border-radius: var(--r-card); }
 .nota-revisione__titolo { font-family: var(--font-display); font-size: var(--t-h4); color: var(--colore-titoli); }
-.nota-revisione__titolo span { display: block; margin-top: 2px; font-family: var(--font-testo); font-size: var(--t-small); font-style: italic; color: var(--colore-link); }
+.nota-revisione__titolo span { display: block; margin-top: 2px; font-family: var(--font-testo); font-size: var(--t-small); font-style: italic; color: var(--colore-errore); }
 .nota-revisione__piede { font-size: var(--t-small); font-style: italic; }
 @media (max-width: 900px) { .nota-revisione__opzioni { grid-template-columns: 1fr; } }
 
@@ -1314,13 +1317,30 @@ html.popup-aperto { overflow: hidden; }
 .menu-fascia__testo p:not(.occhiello) { margin: 0; }
 .menu-fascia__testo .btn { margin-top: var(--s2); }
 
-/* Etichetta sulle foto provvisorie: si deve vedere, per ricordarsi di cambiarle */
-.card-servizio, .categoria-card { position: relative; }
+/* Segnalazioni di lavoro (foto provvisorie, note di revisione). Usano apposta il rosso degli errori
+   e non i colori del marchio: devono saltare all'occhio e sparire a sito finito (piano §15). */
+.card-servizio, .categoria-card, .menu-card, .cene-hero__cornice { position: relative; }
 .etichetta-placeholder {
-  position: absolute; top: var(--s3); left: var(--s3); z-index: 1; max-width: calc(100% - 2 * var(--s3));
-  padding: 6px 10px; background: var(--colore-carta); border: 2px dashed var(--colore-link); border-radius: var(--r-card);
-  font-size: .75rem; font-weight: 600; letter-spacing: .12em; line-height: 1.3; text-transform: uppercase; color: var(--colore-link);
+  position: absolute; top: var(--s3); left: var(--s3); z-index: 2; max-width: calc(100% - 2 * var(--s3));
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--colore-errore); border-radius: var(--r-card);
+  box-shadow: 0 4px 14px rgb(46 36 30 / .35);
+  font-size: .8125rem; font-weight: 700; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; color: var(--colore-bianco);
 }
+.etichetta-placeholder::before { content: "!"; display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--colore-bianco); color: var(--colore-errore); font-size: .8125rem; letter-spacing: 0; }
+:has(> .etichetta-placeholder) > img, img[alt^="Foto da trovare"] { outline: 4px dashed var(--colore-errore); outline-offset: -4px; }
+
+/* Linguetta «Da sistemare» a sinistra: quante segnalazioni ci sono nella pagina (public/js/da-sistemare.js) */
+.da-sistemare {
+  position: fixed; left: 0; top: 50%; z-index: 60; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: var(--s3) 10px; border: 0; border-radius: 0 var(--r-card) var(--r-card) 0;
+  background: var(--colore-errore); color: var(--colore-bianco); cursor: pointer;
+  box-shadow: 0 6px 18px rgb(46 36 30 / .3); font: inherit;
+}
+.da-sistemare__numero { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--colore-bianco); color: var(--colore-errore); font-weight: 700; }
+.da-sistemare__testo { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.da-sistemare:focus-visible { outline: 3px solid var(--colore-inchiostro); outline-offset: 2px; }
 
 /* Nota lino prima degli altri servizi */
 .nota-servizio {

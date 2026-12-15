@@ -12,7 +12,7 @@ export const slugMatrimoni = (href: string) => href.replace(/^\/matrimoni\/|\/$/
 const PLACEHOLDER = 'Placeholder da cambiare';
 
 export const SERVIZI: Record<string, { file: string; alt: string; testo?: string; avviso?: string }> = {
-  'menu-personalizzati': { file: 'menu-personalizzati', alt: 'Un piatto del Passone sulla tavola apparecchiata, visto dall’alto', testo: 'Menù per stagione, vegetariani, vegani e per i bambini, con prova menù.' },
+  'menu-personalizzati': { file: 'menu-personalizzati-piatto', alt: 'Un secondo di carne con la polenta, servito nel piatto del Passone', testo: 'Menù per stagione, vegetariani, vegani e per i bambini, con prova menù.' },
   'gran-buffet-di-aperitivi': { file: 'gran-buffet-di-aperitivi', alt: 'Il buffet degli aperitivi servito in giardino', testo: 'Isole a tema in giardino, in sala o sui terrazzini.' },
   'torte-nuziali': { file: 'torte-nuziali', alt: 'Torta nuziale a tre piani con girasoli', testo: 'Chantilly, millefoglie, Saint Honoré: decorate sul vostro stile.' },
   'buffet-di-dolci': { file: 'buffet-di-dolci', alt: 'Alzata di cupcake per il buffet di dolci', testo: 'Pasticceria, dolci al cucchiaio, frutta e candy bar.', avviso: PLACEHOLDER },

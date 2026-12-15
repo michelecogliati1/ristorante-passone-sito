@@ -14,8 +14,10 @@ import { CONTATTI } from '../data/contatti';
 interface Props {
   categoria: string; slug: string; title: string; description: string; noindex?: boolean;
   h1: string; lead: string; intro: string; hero: string; heroAlt: string; nota?: string;
+  /** Etichetta «placeholder» sulla foto dell'hero, finché non arriva quella definitiva */
+  avvisoHero?: string;
 }
-const { categoria, slug, title, description, noindex = false, h1, lead, intro, hero, heroAlt, nota } = Astro.props;
+const { categoria, slug, title, description, noindex = false, h1, lead, intro, hero, heroAlt, nota, avvisoHero } = Astro.props;
 const C = CATEGORIE.find((c) => c.id === categoria)!;
 const voce = C.voci.find((v) => v.slug === slug)!;
 const altri = C.voci.filter((v) => v.slug !== slug);
@@ -38,9 +40,10 @@ const HERO = `${M}${hero}-hero${N}`;
           <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
         </div>
       </div>
-      <picture>
+      <picture class="cene-hero__cornice">
         <source media="(max-width: 900px)" srcset={`${M}${hero}-hero-mobile${N}`} width="780" height="560" />
         <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={heroAlt} fetchpriority="high" />
+        {avvisoHero && <span class="etichetta-placeholder">{avvisoHero}</span>}
       </picture>
     </section>
 

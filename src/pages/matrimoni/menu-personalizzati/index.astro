@@ -9,7 +9,7 @@ const M = '/img/matrimoni/';
 const N = '-ristorante-passone-montevecchia.webp';
 const GRUPPI = [
   { id: 'principale', titolo: 'Menù principale', sotto: 'Tre punti di partenza, da cucire su di voi.', grandi: false, menu: [
-    { titolo: 'Menù autunno-inverno', testo: 'Zucca, funghi, castagne e brasati: i sapori caldi della stagione fredda.', voci: ['Primi della tradizione brianzola', 'Carni e selvaggina', 'Rossi strutturati in abbinamento'], foto: 'menu-autunno-inverno', alt: 'Un secondo di carne con la polenta, servito nel piatto del Passone' },
+    { titolo: 'Menù autunno-inverno', testo: 'Zucca, funghi, castagne e brasati: i sapori caldi della stagione fredda.', voci: ['Primi della tradizione brianzola', 'Carni e selvaggina', 'Rossi strutturati in abbinamento'], foto: 'menu-autunno-inverno-radicchio', alt: 'Radicchio di stagione nel piatto del Passone' },
     { titolo: 'Menù primavera-estate', testo: 'Erbe, verdure dell’orto e pesce: un pranzo leggero, anche all’aperto.', voci: ['Antipasti freschi', 'Primi con verdure di stagione', 'Bollicine e bianchi'], foto: 'menu-primavera-estate', alt: 'Sfogliatina con verdure di stagione e salsa bianca' },
     { titolo: 'Menù rinfresco', testo: 'Al posto del pranzo servito, un buffet a isole: gli ospiti si muovono, assaggiano, brindano.', voci: ['Isole salate e dolci', 'In giardino o in sala', 'Perfetto per le cerimonie in giornata'], foto: 'menu-rinfresco', alt: 'Gli ospiti si servono al buffet del rinfresco' },
   ] },
@@ -20,7 +20,7 @@ const GRUPPI = [
   ] },
   { id: 'bambini', titolo: 'Menù per bambini', sotto: 'Per i più piccoli, due possibilità.', grandi: true, menu: [
     { titolo: 'Menù principale con porzioni ridotte', testo: 'Lo stesso menù dei grandi, in porzioni a misura di bambino.', voci: ['Fino a 10 anni'], foto: 'menu-porzioni-ridotte', alt: 'Un piatto di gnocchi con le verdure' },
-    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Un piatto di spaghetti' },
+    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Un piatto di spaghetti', avviso: 'Placeholder da cambiare' },
   ] },
 ];
 ---
@@ -31,7 +31,7 @@ const GRUPPI = [
   h1="Menù personalizzato per il vostro matrimonio"
   lead="Sapori di stagione, scelti e assaggiati insieme."
   intro="Il vostro menù, cucito su misura. Partiamo dalla stagione, lo assaggiate alla prova menù e lo adattiamo a ogni invitato: bambini, vegetariani, allergie."
-  hero="menu-piatto" heroAlt="Gamberi e purè nel piatto del Passone, sulla tavola apparecchiata vista dall’alto"
+  hero="menu-personalizzati-piatto" heroAlt="Un secondo di carne con la polenta nel piatto del Passone, sulla tavola apparecchiata vista dall’alto"
 >
   {GRUPPI.map((g) => (
     <section class="matrimoni-sezione" aria-labelledby={`${g.id}-titolo`}>
@@ -43,6 +43,7 @@ const GRUPPI = [
         {g.menu.map((m) => (
           <li class="menu-card">
             <img class="menu-card__foto" src={`${M}${m.foto}${N}`} alt={m.alt} width="842" height="564" loading="lazy" decoding="async" />
+            {'avviso' in m && m.avviso && <span class="etichetta-placeholder">{m.avviso}</span>}
             <div class="menu-card__corpo">
               <h3 class="menu-card__titolo">{m.titolo}</h3>
               <p class="menu-card__testo">{m.testo}</p>
