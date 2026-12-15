@@ -151,10 +151,12 @@ const MEGA: Record<'matrimoni' | 'eventi', {
   (function () {
     var t = document.querySelector('[data-testata]');
     if (!t) return;
-    // Testata compatta dopo lo scroll
+    // Testata compatta dopo lo scroll. Due soglie (isteresi): compattandosi la testata perde ~32 px e
+    // lo scroll si sposta, con una soglia sola cambiava stato avanti e indietro (sfarfallio, come la Corte).
     var compatta = false;
     function scorri() {
-      var c = window.scrollY > 120;
+      var y = window.scrollY;
+      var c = compatta ? y > 40 : y > 120;
       if (c !== compatta) { compatta = c; t.classList.toggle('testata--compatta', c); }
     }
     window.addEventListener('scroll', scorri, { passive: true });
