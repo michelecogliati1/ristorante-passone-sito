@@ -15,19 +15,21 @@ export const SERVIZI: Record<string, { file: string; alt: string; testo?: string
   'buffet-di-dolci': { file: 'buffet-di-dolci', alt: 'Alzata di cupcake per il buffet di dolci', testo: 'Pasticceria, dolci al cucchiaio, frutta e candy bar.' },
   'vini-e-bevande': { file: 'vini-e-bevande', alt: 'La cantina del Passone', testo: 'Selezione tradizionale o premium, dalle bollicine ai rossi.' },
   'angolo-liquori': { file: 'angolo-liquori', alt: 'Bottiglie di distillati sugli scaffali dell’angolo liquori', testo: 'Distillati e liquori pregiati per chiudere la festa.' },
-  'allestimento-sala': { file: 'allestimento-sala', alt: 'Sala apparecchiata per un ricevimento di nozze' },
-  'allestimento-giardino': { file: 'allestimento-giardino', alt: 'Tavoli apparecchiati in giardino la sera' },
-  'tavolo-degli-sposi': { file: 'tavolo-degli-sposi', alt: 'Il tavolo degli sposi con le sedie rosse sotto l’affresco' },
-  'centri-tavola-e-fiori': { file: 'centri-tavola-e-fiori', alt: 'Centrotavola di rose rosse' },
-  'tabellone-segnaposti': { file: 'tabellone-segnaposti', alt: 'Tabellone dei segnaposti con i nomi dei tavoli' },
-  'confettata': { file: 'confettata', alt: 'La confettata con confetti bianchi e petali di rosa' },
-  'bomboniere': { file: 'bomboniere', alt: 'Bomboniere confezionate con fiori e tulle' },
-  'wedding-planner': { file: 'wedding-planner', alt: 'Le amiche della sposa con i palloncini nel parco' },
-  'musica-e-ballo': { file: 'musica-e-ballo', alt: 'Gli sposi ballano in sala' },
-  'servizio-fotografico': { file: 'servizio-fotografico', alt: 'Lo sposo apre la portiera dell’auto d’epoca alla sposa' },
-  'animatore-per-bambini': { file: 'animatore-per-bambini', alt: 'Bambini col viso truccato alla festa' },
-  'suite-nuziale': { file: 'suite-nuziale', alt: 'La suite nuziale con la vasca idromassaggio' },
-  'alloggio-ospiti': { file: 'alloggio-ospiti-residence-la-corte', alt: 'Il cortile del Residence La Corte del Passone' },
+  'allestimento-sala': { file: 'allestimento-sala', alt: 'Sala apparecchiata per un ricevimento di nozze', testo: 'Tavoli, tovagliato e mise en place nello stile che scegliete.' },
+  'allestimento-giardino': { file: 'allestimento-giardino', alt: 'Tavoli apparecchiati in giardino la sera', testo: 'Cerimonia e aperitivo all’aperto, nel verde del Parco.' },
+  'tavolo-degli-sposi': { file: 'tavolo-degli-sposi', alt: 'Il tavolo degli sposi con le sedie rosse sotto l’affresco', testo: 'Il tavolo d’onore, con fiori e dettagli coordinati.' },
+  'centri-tavola-e-fiori': { file: 'centri-tavola-e-fiori', alt: 'Centrotavola di rose rosse', testo: 'Composizioni floreali abbinate al bouquet e ai colori.' },
+  'tabellone-segnaposti': { file: 'tabellone-segnaposti', alt: 'Tabellone dei segnaposti con i nomi dei tavoli', testo: 'Tableau e segnaposto coordinati con la grafica delle nozze.' },
+  'confettata': { file: 'confettata', alt: 'La confettata con confetti bianchi e petali di rosa', testo: 'Il buffet di confetti, allestito e servito per gli ospiti.' },
+  'bomboniere': { file: 'bomboniere', alt: 'Bomboniere confezionate con fiori e tulle', testo: 'Idee e allestimento del tavolo delle bomboniere.' },
+  'wedding-planner': { file: 'wedding-planner', alt: 'Le amiche della sposa con i palloncini nel parco', testo: 'Professionisti di fiducia per seguire ogni dettaglio.' },
+  'musica-e-ballo': { file: 'musica-e-ballo', alt: 'Gli sposi ballano in sala', testo: 'Musicisti e dj di fiducia, e lo spazio giusto per il ballo.' },
+  'servizio-fotografico': { file: 'servizio-fotografico', alt: 'Lo sposo apre la portiera dell’auto d’epoca alla sposa', testo: 'Fotografi di fiducia e gli angoli più belli del Passone.' },
+  'animatore-per-bambini': { file: 'animatore-per-bambini', alt: 'Bambini col viso truccato alla festa', testo: 'Giochi e attività in uno spazio dedicato ai più piccoli.' },
+  'suite-nuziale': { file: 'suite-nuziale', alt: 'La suite nuziale con la vasca idromassaggio', testo: 'La suite per la prima notte, al Residence La Corte del Passone.' },
+  'alloggio-ospiti': { file: 'alloggio-ospiti', alt: 'Il soggiorno di un appartamento del Residence La Corte del Passone', testo: 'Appartamenti per gli ospiti che arrivano da lontano.' },
+  // Solo per la card della categoria Pernottamento: il cortile del residence
+  'residence-la-corte': { file: 'alloggio-ospiti-residence-la-corte', alt: 'Il cortile del Residence La Corte del Passone' },
 };
 
 /** La foto che rappresenta ogni categoria nel blocco «Altri servizi per il matrimonio». */
@@ -35,7 +37,7 @@ const FOTO_CATEGORIA: Record<string, string> = {
   'cibi-e-bevande': 'menu-personalizzati',
   allestimento: 'allestimento-sala',
   intrattenimento: 'musica-e-ballo',
-  pernottamento: 'alloggio-ospiti',
+  pernottamento: 'residence-la-corte',
 };
 
 export const fotoCard = (slug: string) => `${M}${SERVIZI[slug].file}-card${N}.webp`;

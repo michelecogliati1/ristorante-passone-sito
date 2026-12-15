@@ -1,0 +1,76 @@
+---
+// Matrimoni · Menù personalizzati — Figma v2, 197:8042 (desktop) e 197:8453 (mobile).
+// Foto ridistribuite il 15/12/2026: autunno-inverno prende il piatto che era di primavera-estate,
+// primavera-estate la sfogliatina, vegetariano la foto che era del vegano; vegano e allergie hanno
+// un segnaposto «Foto da trovare»; porzioni ridotte, bambini e degustazione piatti diversi.
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+
+const M = '/img/matrimoni/';
+const N = '-ristorante-passone-montevecchia.webp';
+const GRUPPI = [
+  { id: 'principale', titolo: 'Menù principale', sotto: 'Tre punti di partenza, da cucire su di voi.', grandi: false, menu: [
+    { titolo: 'Menù autunno-inverno', testo: 'Zucca, funghi, castagne e brasati: i sapori caldi della stagione fredda.', voci: ['Primi della tradizione brianzola', 'Carni e selvaggina', 'Rossi strutturati in abbinamento'], foto: 'menu-autunno-inverno', alt: 'Un secondo di carne con la polenta, servito nel piatto del Passone' },
+    { titolo: 'Menù primavera-estate', testo: 'Erbe, verdure dell’orto e pesce: un pranzo leggero, anche all’aperto.', voci: ['Antipasti freschi', 'Primi con verdure di stagione', 'Bollicine e bianchi'], foto: 'menu-primavera-estate', alt: 'Sfogliatina con verdure di stagione e salsa bianca' },
+    { titolo: 'Menù rinfresco', testo: 'Al posto del pranzo servito, un buffet a isole: gli ospiti si muovono, assaggiano, brindano.', voci: ['Isole salate e dolci', 'In giardino o in sala', 'Perfetto per le cerimonie in giornata'], foto: 'menu-rinfresco', alt: 'Gli ospiti si servono al buffet del rinfresco' },
+  ] },
+  { id: 'esigenze', titolo: 'Menù per esigenze particolari', sotto: 'Nessun invitato resta con il piatto a metà.', grandi: false, menu: [
+    { titolo: 'Menù vegetariano', testo: 'Un menù completo, non un ripiego: dall’antipasto al dolce.', voci: ['Per tutti o solo per alcuni ospiti'], foto: 'menu-vegetariano', alt: 'Piatto vegetariano con verdure, servito nel piatto del Passone' },
+    { titolo: 'Menù vegano', testo: 'Piatti pensati da zero, senza ingredienti di origine animale.', voci: ['Anche il dolce'], foto: 'menu-vegano', alt: 'Foto da trovare: menù vegano' },
+    { titolo: 'Menù per allergie e intolleranze', testo: 'Ce le segnalate una volta: la cucina prepara un piatto dedicato a ogni invitato.', voci: ['Celiachia, lattosio, frutta a guscio e altre'], foto: 'menu-allergie-e-intolleranze', alt: 'Foto da trovare: menù per allergie e intolleranze' },
+  ] },
+  { id: 'bambini', titolo: 'Menù per bambini', sotto: 'Per i più piccoli, due possibilità.', grandi: true, menu: [
+    { titolo: 'Menù principale con porzioni ridotte', testo: 'Lo stesso menù dei grandi, in porzioni a misura di bambino.', voci: ['Fino a 10 anni'], foto: 'menu-porzioni-ridotte', alt: 'Un piatto di gnocchi con le verdure' },
+    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Tortino al cioccolato con gelato e arancia' },
+  ] },
+];
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="menu-personalizzati"
+  title="Menù personalizzato per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Menù di stagione, rinfresco, menù vegetariano, vegano, per allergie e per i bambini, con la prova menù: il menù del vostro matrimonio al Ristorante Passone."
+  h1="Menù personalizzato per il vostro matrimonio"
+  lead="Sapori di stagione, scelti e assaggiati insieme."
+  intro="Il vostro menù, cucito su misura. Partiamo dalla stagione, lo assaggiate alla prova menù e lo adattiamo a ogni invitato: bambini, vegetariani, allergie."
+  hero="aperitivo-terrazzo-nel-parco" heroAlt="La tavola apparecchiata sul terrazzo, fra gli alberi del parco"
+>
+  {GRUPPI.map((g) => (
+    <section class="matrimoni-sezione" aria-labelledby={`${g.id}-titolo`}>
+      <div class="matrimoni-sezione__testa">
+        <h2 id={`${g.id}-titolo`}>{g.titolo}</h2>
+        <p>{g.sotto}</p>
+      </div>
+      <ul class:list={['griglia-card', 'menu-card__griglia', { 'menu-card__griglia--due': g.grandi }]}>
+        {g.menu.map((m) => (
+          <li class="menu-card">
+            <img class="menu-card__foto" src={`${M}${m.foto}${N}`} alt={m.alt} width="842" height="564" loading="lazy" decoding="async" />
+            <div class="menu-card__corpo">
+              <h3 class="menu-card__titolo">{m.titolo}</h3>
+              <p class="menu-card__testo">{m.testo}</p>
+              <ul class="menu-card__voci">{m.voci.map((v) => <li>{v}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="menu-fascia menu-fascia--lino" aria-labelledby="degustazione-titolo">
+    <img class="menu-fascia__foto" src={`${M}menu-degustazione${N}`} alt="Un tris di assaggi nel piatto del Passone" width="900" height="840" loading="lazy" decoding="async" />
+    <div class="menu-fascia__testo">
+      <p class="occhiello">Matrimoni · Menù</p>
+      <h2 id="degustazione-titolo">Menù degustazione</h2>
+      <p>Prima di scegliere, assaggiate. Organizziamo la prova menù con la nostra responsabile dei matrimoni.</p>
+      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="degustazione">Prenota la prova menù</a>
+    </div>
+  </section>
+
+  <section class="menu-fascia" aria-labelledby="stampa-titolo">
+    <div class="menu-fascia__testo">
+      <p class="occhiello">Matrimoni · Menù</p>
+      <h2 id="stampa-titolo">Stampa menù personalizzati</h2>
+      <p>Un menù stampato per ogni tavolo, coordinato con tableau, segnaposto e partecipazioni.</p>
+      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="stampa">Chiedi un esempio</a>
+    </div>
+    <img class="menu-fascia__foto" src={`${M}menu-stampa${N}`} alt="Menù stampato con i nomi degli sposi, sul tovagliolo accanto alle posate" width="900" height="778" loading="lazy" decoding="async" />
+  </section>
+</SottopaginaMatrimonio>

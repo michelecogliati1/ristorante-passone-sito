@@ -1,0 +1,28 @@
+---
+// Fasce alterne foto/testo delle sottopagine dei matrimoni (Gran buffet, Torte, Vini premium, Liquori).
+// Desktop: righe a tutta larghezza, foto a filo del bordo, fondo avorio e lino alternati.
+// Mobile: carosello orizzontale di card, come la griglia dei servizi.
+interface Voce { titolo: string; testo: string; foto: string; alt: string }
+interface Props { id: string; titolo: string; voci: Voce[]; sottotitolo?: string }
+const { id, titolo, voci, sottotitolo } = Astro.props;
+const M = '/img/matrimoni/';
+const N = '-ristorante-passone-montevecchia.webp';
+---
+<section class="fasce-servizio" aria-labelledby={id}>
+  <div class="matrimoni-sezione__testa fasce-servizio__testa">
+    <h2 id={id}>{titolo}</h2>
+    {sottotitolo && <p>{sottotitolo}</p>}
+  </div>
+  <ol class="fasce">
+    {voci.map((v, i) => (
+      <li class="fascia-servizio">
+        <img class="fascia-servizio__foto" src={`${M}${v.foto}${N}`} alt={v.alt} width="900" height="774" loading="lazy" decoding="async" />
+        <div class="fascia-servizio__testo">
+          <span class="fascia-servizio__numero">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="fascia-servizio__titolo">{v.titolo}</h3>
+          <p>{v.testo}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

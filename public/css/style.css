@@ -1270,3 +1270,108 @@ html.popup-aperto { overflow: hidden; }
 .nota-revisione__titolo span { display: block; margin-top: 2px; font-family: var(--font-testo); font-size: var(--t-small); font-style: italic; color: var(--colore-link); }
 .nota-revisione__piede { font-size: var(--t-small); font-style: italic; }
 @media (max-width: 900px) { .nota-revisione__opzioni { grid-template-columns: 1fr; } }
+
+/* ═══ 19b. Sottopagine dei servizi per il matrimonio (Figma 197:6558, 197:8042, 197:2852…) ═══ */
+.matrimoni-sezione__testa p:not(.occhiello) { margin: 0; font-size: var(--t-small); }
+
+/* Fasce alterne foto/testo: foto a filo del bordo, fondo avorio e lino */
+.fasce-servizio { padding-top: var(--s7); }
+.fasce-servizio__testa { max-width: var(--pagina-max); margin: 0 auto var(--s6); padding-inline: var(--margine-pagina); }
+.fasce { list-style: none; margin: 0; padding: 0; }
+.fascia-servizio { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 840fr); align-items: stretch; height: 516px; }
+.fascia-servizio:nth-child(even) { grid-template-columns: minmax(0, 792fr) minmax(0, 648fr); background: var(--colore-lino); }
+.fascia-servizio:nth-child(even) .fascia-servizio__foto { order: 2; }
+.fascia-servizio__foto { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fascia-servizio__testo { display: flex; flex-direction: column; justify-content: center; gap: var(--s3); max-width: 600px; padding: var(--s7) 88px; }
+.fascia-servizio:nth-child(even) .fascia-servizio__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
+.fascia-servizio__testo p { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+.fascia-servizio__numero { font-size: .75rem; font-weight: 600; letter-spacing: .2em; color: var(--colore-link); }
+.fascia-servizio__titolo { font-size: var(--t-h3); line-height: 1.25; }
+
+/* Box numerati: stessa altezza su tutte le righe (Buffet di dolci, Vini · selezione tradizionale) */
+.box-numerati { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--s5); }
+.box-numerato {
+  display: flex; flex-direction: column; gap: var(--s2); padding: 28px;
+  background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
+}
+.box-numerato__numero { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--colore-azione); margin-bottom: var(--s2); }
+.box-numerato__titolo { font-size: var(--t-h4); line-height: 1.3; }
+.box-numerato__testo { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+
+/* Card dei menù: foto, titolo, testo e voci con la lineetta */
+.menu-card__griglia { list-style: none; margin: 0; padding: 0; }
+.menu-card__griglia--due { grid-template-columns: repeat(2, 1fr); }
+.menu-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
+}
+.menu-card__foto { display: block; width: 100%; height: auto; aspect-ratio: 419 / 281; object-fit: cover; }
+.menu-card__griglia--due .menu-card__foto { aspect-ratio: 642 / 429; }
+.menu-card__corpo { display: flex; flex-direction: column; gap: var(--s2); padding: 20px 22px var(--s5); }
+.menu-card__titolo { font-size: var(--t-h4); line-height: 1.3; }
+.menu-card__testo { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+.menu-card__voci { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--colore-link); }
+.menu-card__voci li::before { content: "— "; }
+
+/* Fasce del menù: degustazione (lino, foto a sinistra) e stampa (foto a destra) */
+.menu-fascia { display: grid; grid-template-columns: minmax(0, 792fr) minmax(0, 648fr); align-items: stretch; height: 560px; }
+.menu-fascia--lino { grid-template-columns: minmax(0, 600fr) minmax(0, 840fr); background: var(--colore-lino); }
+.menu-fascia__foto { display: block; width: 100%; height: 100%; object-fit: cover; }
+.menu-fascia__testo { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--s3); max-width: 640px; padding: var(--s7) 88px; }
+.menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
+.menu-fascia__testo p:not(.occhiello) { margin: 0; }
+.menu-fascia__testo .btn { margin-top: var(--s2); }
+
+/* Nota lino prima degli altri servizi */
+.nota-servizio {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s5);
+  max-width: calc(var(--pagina-max) - 2 * var(--margine-pagina)); margin: var(--s7) auto 0;
+  padding: var(--s5) var(--s6); background: var(--colore-lino); border-radius: var(--r-card);
+}
+.nota-servizio p { margin: 0; }
+@media (max-width: 1500px) { .nota-servizio { margin-inline: var(--margine-pagina); } }
+
+/* Torte · prova -v2: elenco delle torte */
+.elenco-torte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); }
+.elenco-torte__voce { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px var(--s3); padding: var(--s5) 0; border-top: var(--bordo-card); }
+.elenco-torte__numero { grid-row: span 2; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; color: var(--colore-azione); }
+.elenco-torte__titolo { font-size: var(--t-h4); line-height: 1.3; }
+.elenco-torte__voce p { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+
+@media (max-width: 1200px) and (min-width: 901px) {
+  .fascia-servizio__testo, .menu-fascia__testo { padding-inline: var(--s7); }
+}
+@media (max-width: 900px) {
+  /* Fasce: carosello di card, come la griglia dei servizi */
+  .fasce-servizio { padding-inline: var(--margine-pagina); }
+  .fasce-servizio__testa { padding-inline: 0; margin-bottom: var(--s5); }
+  .fasce {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 296px; gap: var(--s4);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--margine-pagina)); padding: 0 var(--margine-pagina) var(--s3);
+    scroll-padding-inline: var(--margine-pagina);
+  }
+  .fascia-servizio, .fascia-servizio:nth-child(even) {
+    display: flex; flex-direction: column; height: auto; scroll-snap-align: start; overflow: hidden;
+    background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card);
+  }
+  .fascia-servizio:nth-child(even) .fascia-servizio__foto { order: 0; }
+  .fascia-servizio__foto { height: 240px; }
+  .fascia-servizio__testo, .fascia-servizio:nth-child(even) .fascia-servizio__testo { justify-content: flex-start; padding: 20px 22px var(--s5); gap: var(--s2); }
+  .fascia-servizio__titolo { font-size: var(--t-h4); }
+
+  .box-numerati { grid-template-columns: 1fr; gap: var(--s4); }
+  .menu-card__griglia--due { grid-template-columns: none; }
+
+  .menu-fascia, .menu-fascia--lino { grid-template-columns: 1fr; height: auto; }
+  .menu-fascia__foto { height: auto; aspect-ratio: 39 / 28; }
+  .menu-fascia:not(.menu-fascia--lino) .menu-fascia__foto { order: -1; }
+  .menu-fascia__testo, .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding: var(--s7) var(--margine-pagina); }
+
+  .nota-servizio { flex-direction: column; align-items: flex-start; padding: var(--s5); }
+  .elenco-torte { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .box-numerato { padding: var(--s5); }
+  .nota-servizio .btn { width: 100%; }
+}

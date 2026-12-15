@@ -1,0 +1,23 @@
+---
+// Matrimoni · Buffet di dolci — Figma v2, 197:2852 (desktop) e 197:3235 (mobile).
+// I cinque box hanno tutti la stessa altezza (richiesta del 15/12/2026), come le ragioni della pagina Matrimoni.
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="buffet-di-dolci"
+  title="Buffet di dolci per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Pasticceria italiana, mousse e dolci al cucchiaio, frutta e candy bar: il buffet di dolci del vostro matrimonio al Ristorante Passone."
+  h1="Gran buffet di dolci per il vostro matrimonio"
+  lead="Personalizzate il vostro buffet dei dolci ideale"
+  intro="Per chiudere in dolcezza: pasticceria, dolci al cucchiaio, frutta e confetti."
+  hero="buffet-di-dolci" heroAlt="Alzata di cupcake con la crema bianca per il buffet di dolci"
+>
+  <BoxNumerati id="dolci-titolo" titolo="I nostri buffet su misura" voci={[
+    { titolo: 'Pasticceria italiana tradizionale', testo: 'I classici della pasticceria italiana, in piccolo formato.' },
+    { titolo: 'Mousse e dolci al cucchiaio', testo: 'Mousse e dolci al cucchiaio, alla frutta e al cioccolato.' },
+    { titolo: 'Frutta e macedonie', testo: 'Frutta fresca e macedonie, per una pausa leggera tra un dolce e l’altro.' },
+    { titolo: 'Candy bar e confetti', testo: 'Caramelle e confetti artigianali in tanti gusti e colori.' },
+    { titolo: 'Allestimento buffet di dolci per il vostro matrimonio', testo: 'Allestiamo il buffet con decorazioni coordinate al vostro matrimonio.' },
+  ]} />
+</SottopaginaMatrimonio>

@@ -1,0 +1,28 @@
+---
+// Matrimoni · Vini e bevande — Figma v2, 197:4943 (desktop) e 197:5349 (mobile).
+// «Bianchi d’eccezione»: foto trovata il 15/12/2026 al posto del segnaposto del frame.
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+import FasceServizio from '../../../components/FasceServizio.astro';
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="vini-e-bevande"
+  title="Vini e bevande per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Selezione tradizionale o premium, dalle bollicine ai grandi rossi: i vini e le bevande del vostro matrimonio, dalla cantina del Ristorante Passone."
+  h1="Vini e bevande selezionate"
+  lead="Vini e bevande selezionate per il vostro giorno speciale"
+  intro="Un vino per ogni portata, dalla selezione tradizionale alle etichette premium."
+  hero="vini-e-bevande" heroAlt="La cantina del Passone, con le bottiglie sugli scaffali di legno"
+  nota="Vini e bevande li scegliamo insieme al primo appuntamento, sul menù che avete scelto."
+>
+  <BoxNumerati id="tradizionale-titolo" titolo="Selezione tradizionale" voci={[
+    { titolo: 'Bianchi eleganti e raffinati', testo: 'Pinot Grigio con gli antipasti, Chardonnay con il pesce.' },
+    { titolo: 'Rossi intensi e armoniosi', testo: 'Merlot morbidi e Sangiovese robusti per i piatti più saporiti.' },
+    { titolo: 'Bollicine per dolci momenti', testo: 'Prosecco e Franciacorta per brindare al taglio della torta.' },
+  ]} />
+  <FasceServizio id="premium-titolo" titolo="Selezione premium" voci={[
+    { titolo: 'Bianchi d’eccezione', testo: 'Riesling e Sauvignon Blanc dalle note distintive.', foto: 'vini-bianchi', alt: 'Bottiglie di vino bianco in fila' },
+    { titolo: 'Rossi di carattere', testo: 'Barolo e Amarone, per gli intenditori.', foto: 'vini-rossi', alt: 'Bottiglie di grandi rossi accanto a una cassa di legno' },
+    { titolo: 'Bollicine eleganti', testo: 'Champagne e Metodo Classico per il brindisi più importante.', foto: 'vini-bollicine', alt: 'Bottiglie di bollicine nel secchiello di cristallo, fra i fiori' },
+  ]} />
+</SottopaginaMatrimonio>

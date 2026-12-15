@@ -1,0 +1,19 @@
+---
+// Matrimoni · Torte nuziali — Figma v2, 195:845 (desktop) e 195:1251 (mobile).
+// Le foto di millefoglie, Saint Honoré, crostata e allestimento del taglio non ci sono ancora:
+// segnaposto col logo, da sostituire con file dello stesso nome (piano §13.2).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import FasceServizio from '../../../components/FasceServizio.astro';
+import { TORTE } from '../../../data/torte';
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="torte-nuziali"
+  title="Torte nuziali personalizzate · Ristorante Passone · Montevecchia"
+  description="Chantilly, millefoglie, Saint Honoré e crostata di frutta: la torta nuziale fatta a mano dal pasticcere del Ristorante Passone e decorata sul vostro stile."
+  h1="Torte nuziali personalizzate"
+  lead="Un viaggio di sapori tra le torte ideali per il vostro matrimonio"
+  intro="Il dolce finale, fatto a mano dal nostro pasticcere e decorato sul vostro stile."
+  hero="torte-nuziali" heroAlt="Torta nuziale a due piani decorata con ortensie e foglie d’edera"
+>
+  <FasceServizio id="torte-titolo" titolo="Le nostre torte nuziali personalizzate" voci={TORTE} />
+</SottopaginaMatrimonio>

@@ -1,0 +1,20 @@
+---
+// Box bianchi numerati delle sottopagine dei matrimoni (Buffet di dolci, Vini · selezione tradizionale).
+// Stessa altezza su ogni riga e fra le righe, come le «Quattro buone ragioni» della pagina Matrimoni.
+interface Props { id: string; titolo: string; voci: { titolo: string; testo: string }[] }
+const { id, titolo, voci } = Astro.props;
+---
+<section class="matrimoni-sezione" aria-labelledby={id}>
+  <div class="matrimoni-sezione__testa">
+    <h2 id={id}>{titolo}</h2>
+  </div>
+  <ol class="box-numerati">
+    {voci.map((v, i) => (
+      <li class="box-numerato">
+        <span class="box-numerato__numero">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="box-numerato__titolo">{v.titolo}</h3>
+        <p class="box-numerato__testo">{v.testo}</p>
+      </li>
+    ))}
+  </ol>
+</section>

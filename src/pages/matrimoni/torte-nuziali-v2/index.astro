@@ -1,0 +1,67 @@
+---
+// Matrimoni · Torte nuziali, versione di prova (richiesta del 15/12/2026): le torte in elenco con una
+// breve descrizione, poi una galleria fotografica a scorrimento. Fuori dal menù e in noindex: si
+// confronta con /matrimoni/torte-nuziali/ e poi si tiene una delle due.
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import { TORTE } from '../../../data/torte';
+
+const N = '-ristorante-passone-montevecchia.webp';
+const GALLERIA = [
+  'Torta nuziale a due piani con ortensie e foglie d’edera',
+  'Torta chantilly a tre piani con fragole, mirtilli e peonie',
+  'Torta nuziale con girasoli, davanti agli sposi',
+  'Foto da trovare',
+];
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="torte-nuziali" noindex
+  title="Torte nuziali personalizzate (prova) · Ristorante Passone · Montevecchia"
+  description="Chantilly, millefoglie, Saint Honoré e crostata di frutta: la torta nuziale fatta a mano dal pasticcere del Ristorante Passone e decorata sul vostro stile."
+  h1="Torte nuziali personalizzate"
+  lead="Un viaggio di sapori tra le torte ideali per il vostro matrimonio"
+  intro="Il dolce finale, fatto a mano dal nostro pasticcere e decorato sul vostro stile."
+  hero="torte-nuziali" heroAlt="Torta nuziale a due piani decorata con ortensie e foglie d’edera"
+>
+  <section class="matrimoni-sezione" aria-labelledby="torte-titolo">
+    <div class="matrimoni-sezione__testa">
+      <h2 id="torte-titolo">Le nostre torte nuziali personalizzate</h2>
+    </div>
+    <ol class="elenco-torte">
+      {TORTE.map((t, i) => (
+        <li class="elenco-torte__voce">
+          <span class="elenco-torte__numero">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="elenco-torte__titolo">{t.titolo}</h3>
+          <p>{t.testo}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="galleria" aria-labelledby="galleria-torte-titolo">
+    <div class="galleria__intestazione galleria__intestazione--sinistra">
+      <p class="occhiello">Dal nostro laboratorio</p>
+      <h2 id="galleria-torte-titolo">Le torte dei nostri sposi</h2>
+    </div>
+    <div class="galleria__corpo" data-scorrevole>
+      <button class="galleria__freccia galleria__freccia--indietro" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+      <ul class="galleria__traccia" data-traccia>
+        {GALLERIA.map((alt, i) => <li><img src={`/img/matrimoni/torte-galleria-${i + 1}${N}`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
+      </ul>
+      <button class="galleria__freccia galleria__freccia--avanti" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-scorrevole]').forEach(function (box) {
+      var t = box.querySelector('[data-traccia]');
+      if (!t) return;
+      box.querySelectorAll('[data-scorri]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var li = t.querySelector('li');
+          var passo = li ? li.getBoundingClientRect().width + 24 : 300;
+          t.scrollBy({ left: passo * Number(b.dataset.scorri), behavior: 'smooth' });
+        });
+      });
+    });
+  </script>
+</SottopaginaMatrimonio>

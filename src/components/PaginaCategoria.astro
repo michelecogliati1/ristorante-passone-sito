@@ -1,0 +1,66 @@
+---
+// Pagina di categoria dei matrimoni (Allestimento, Intrattenimento, Pernottamento): stesso schema
+// di Cibi e bevande (211:25760) — hero, introduzione, griglia dei servizi, altre categorie, richiesta.
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import CardServizio from './CardServizio.astro';
+import AltreCategorie from './AltreCategorie.astro';
+import RichiestaMatrimonio from './RichiestaMatrimonio.astro';
+import { CATEGORIE } from '../data/matrimoni';
+import { CONTATTI } from '../data/contatti';
+
+interface Props {
+  id: string; title: string; description: string;
+  hero: string; heroAlt: string; lead: string; intro: string; titoloServizi: string; quattro?: boolean;
+}
+const { id, title, description, hero, heroAlt, lead, intro, titoloServizi, quattro = false } = Astro.props;
+const C = CATEGORIE.find((c) => c.id === id)!;
+const M = '/img/matrimoni/';
+const N = '-ristorante-passone-montevecchia.webp';
+const HERO = `${M}${hero}-hero${N}`;
+---
+<Layout title={title} description={description} preloadImage={HERO}>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/matrimoni/">Matrimoni</a></li><li aria-current="page">{C.titolo}</li></ol></nav>
+        <p class="occhiello">Matrimoni · {C.voci.length} servizi</p>
+        <h1>{C.titolo}</h1>
+        <p class="t-lead">{lead}</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">Fissa un appuntamento</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+      <picture>
+        <source media="(max-width: 900px)" srcset={`${M}${hero}-hero-mobile${N}`} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={heroAlt} fetchpriority="high" />
+      </picture>
+    </section>
+
+    <section class="matrimoni-intro">
+      <p class="t-lead">{intro}</p>
+    </section>
+
+    <section class="matrimoni-sezione matrimoni-categoria" aria-labelledby="servizi-titolo">
+      <div class="matrimoni-sezione__testa">
+        <p class="occhiello">I servizi</p>
+        <h2 id="servizi-titolo">{titoloServizi}</h2>
+      </div>
+      <div class:list={['griglia-card', { 'griglia-card--quattro': quattro }]}>
+        {C.voci.map((v) => (
+          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} link={`Scopri ${v.etichetta.toLowerCase()}`} />
+        ))}
+      </div>
+    </section>
+
+    <AltreCategorie attuale={id} />
+
+    <RichiestaMatrimonio />
+  </main>
+
+  <Piede />
+</Layout>

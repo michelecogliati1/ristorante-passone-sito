@@ -1,0 +1,20 @@
+---
+// Matrimoni · Angolo liquori — Figma v2, 197:7313 (desktop) e 197:7695 (mobile). Nessuna modifica al frame.
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import FasceServizio from '../../../components/FasceServizio.astro';
+---
+<SottopaginaMatrimonio
+  categoria="cibi-e-bevande" slug="angolo-liquori"
+  title="Angolo liquori per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Amari, grappe, rum, whisky e cognac: l’angolo liquori per chiudere la festa del vostro matrimonio al Ristorante Passone."
+  h1="Angolo liquori"
+  lead="La nostra selezione di liquori pregiati per gli ospiti"
+  intro="Per chiudere la festa, un angolo dedicato a liquori e distillati."
+  hero="angolo-liquori" heroAlt="Bottiglie di whisky sugli scaffali dell’angolo liquori"
+  nota="La selezione si definisce al primo appuntamento, insieme a vini e bevande."
+>
+  <FasceServizio id="liquori-titolo" titolo="La nostra selezione di liquori" voci={[
+    { titolo: 'Selezione classica', testo: 'Limoncello, Braulio, Montenegro, liquirizia, Amaro del Capo, Cynar e grappe.', foto: 'liquori-classica', alt: 'Bottiglie di grappa e distillati' },
+    { titolo: 'Selezione pregiata', testo: 'Rum invecchiati, whisky e cognac di alta gamma, per gli intenditori.', foto: 'liquori-pregiata', alt: 'Bottiglie di whisky invecchiati sugli scaffali' },
+  ]} />
+</SottopaginaMatrimonio>
