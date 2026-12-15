@@ -1,0 +1,26 @@
+---
+// Matrimoni · Allestimento della sala per il vostro matrimonio — Figma v2, 197:8831 (desktop) e 197:9251 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="allestimento-sala"
+  title="Allestimento della sala per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Tema, tavoli, tovagliato, mise en place e decorazioni: l’allestimento della sala per il vostro matrimonio al Ristorante Passone di Montevecchia."
+  h1="Allestimento della sala per il vostro matrimonio"
+  lead="Armonia ed eleganza in ogni angolo della sala"
+  intro="Tavoli, fiori e mise en place: la sala si veste del vostro stile."
+  hero="allestimento-sala" heroAlt="Sala apparecchiata per un ricevimento di nozze"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta di allestimento della sala" voci={[
+    { titolo: 'Tema e stile nuziale', testo: 'Classico, moderno o rustico: il tema guida ogni scelta.' },
+    { titolo: 'Disposizione di tavoli e sedie', testo: 'Tavoli rotondi o imperiali, disposti per stare comodi e chiacchierare.' },
+    { titolo: 'Allestimento tavolo torta nuziale', testo: 'Un tavolo scenografico per la torta, coordinato con il tema.' },
+    { titolo: 'Decorazioni della sala', testo: 'Fiori e centrotavola nei colori che scegliete voi.' },
+    { titolo: 'Tovagliato e biancheria', testo: 'Tovaglie a scelta e i sottopiatti esclusivi del Passone.' },
+    { titolo: 'Stoviglie, posate e bicchieri', testo: 'Piatti, posate e bicchieri secondo il galateo e il menù.' },
+    { titolo: 'Buffet e bevande', testo: 'Angoli buffet e bar allestiti con cura.' },
+  ]} />
+</SottopaginaMatrimonio>

@@ -1,0 +1,22 @@
+---
+// Matrimoni · Animazione per bambini al matrimonio — Figma v2, 197:16411 (desktop) e 197:16755 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="intrattenimento" slug="animatore-per-bambini"
+  title="Animazione per bambini al matrimonio · Ristorante Passone · Montevecchia"
+  description="Animatori esperti e uno spazio tutto per i bambini: laboratori, cacce al tesoro e magia mentre i grandi festeggiano."
+  h1="Animazione per bambini al matrimonio"
+  lead="Gioia e divertimento per i piccoli ospiti"
+  intro="Mentre i grandi festeggiano, i bambini giocano: animatori esperti, in uno spazio tutto loro."
+  hero="animatore-per-bambini" heroAlt="Bambini col viso truccato alla festa"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="Le nostre proposte di animazione per bambini" voci={[
+    { titolo: 'Animatore A: creatività e fantasia', testo: 'Laboratori, burattini e giochi creativi.', segnala: 'Animatore da identificare' },
+    { titolo: 'Animatore B: energia e avventura', testo: 'Cacce al tesoro, sport e balli all’aperto.', segnala: 'Animatore da identificare' },
+    { titolo: 'Prestigiatore illusionista: il mondo dell’incredibile', testo: 'Uno spettacolo di magia per bambini e adulti.' },
+  ]} />
+</SottopaginaMatrimonio>

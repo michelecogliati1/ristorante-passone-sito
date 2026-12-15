@@ -1,0 +1,23 @@
+---
+// Matrimoni · Musica da matrimonio e ballo — Figma v2, 197:15101 (desktop) e 197:15445 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="intrattenimento" slug="musica-e-ballo"
+  title="Musica e ballo per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Musica dal vivo o dj per il vostro matrimonio: la colonna sonora la scegliete voi, pista e postazione musicale le prepariamo noi."
+  h1="Musica da matrimonio e ballo"
+  lead="Armonie e ritmi per un matrimonio incantato"
+  intro="Musica dal vivo o dj: la colonna sonora la scegliete voi, lo spazio per ballare lo prepariamo noi."
+  hero="musica-e-ballo" heroAlt="Gli sposi ballano in sala"
+  avvisoHero="Placeholder da cambiare"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="Le nostre proposte per musica e ballo" voci={[
+    { titolo: 'Allestimento spazi musica e ballo', testo: 'Pista da ballo e postazione musicale pronte, con l’acustica giusta.' },
+    { titolo: 'Elena Mapelli: il tocco magico per la vostra musica', testo: 'Voce versatile e coinvolgente: costruisce con voi la colonna sonora della giornata.' },
+    { titolo: 'Eventuale secondo partner', testo: 'Secondo partner musicale: da definire.', segnala: 'Partner da definire' },
+  ]} />
+</SottopaginaMatrimonio>

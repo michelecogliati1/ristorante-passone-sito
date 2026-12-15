@@ -1,0 +1,23 @@
+---
+// Matrimoni · Alloggio per gli ospiti — Figma v2, 197:17705 (desktop) e 197:18048 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="pernottamento" slug="alloggio-ospiti"
+  title="Alloggio per gli ospiti del matrimonio · Ristorante Passone · Montevecchia"
+  description="Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti del matrimonio che arrivano da lontano."
+  h1="Alloggio per gli ospiti"
+  lead="Soggiorni incantati nella Corte del Passone"
+  intro="Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti che arrivano da lontano."
+  hero="alloggio-ospiti" heroAlt="Il soggiorno dell’appartamento Malva alla Corte del Passone"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="I nostri appartamenti" voci={[
+    { titolo: 'Appartamento Malva', testo: 'Travi a vista e tessuti caldi.' },
+    { titolo: 'Appartamento Sambuco', testo: 'Colori solari e pavimenti in cotto.' },
+    { titolo: 'Appartamento Basilico', testo: 'Luminoso, con pareti verdi e cucina attrezzata.' },
+    { titolo: 'Appartamento Rosmarino', testo: 'Toni terracotta e soffitti alti con travi bianche.' },
+  ]} />
+</SottopaginaMatrimonio>

@@ -1,7 +1,10 @@
 ---
-// Box bianchi numerati delle sottopagine dei matrimoni (Buffet di dolci, Vini · selezione tradizionale).
-// Stessa altezza su ogni riga e fra le righe, come le «Quattro buone ragioni» della pagina Matrimoni.
-interface Props { id: string; titolo: string; voci: { titolo: string; testo: string }[] }
+// Box bianchi numerati delle sottopagine dei matrimoni (Buffet di dolci, Vini, Allestimento, ...).
+// Stessa altezza su ogni riga e fra le righe, come le «Quattro buone ragioni» della pagina Matrimoni:
+// comanda il box, i titoli possono andare su una riga o su due.
+// «segnala»: una voce ancora da definire (partner, animatori) ha il bordo rosso e un'etichetta, come
+// le foto provvisorie, e la conta la linguetta «Da sistemare» (richiesta del 15/12/2026).
+interface Props { id: string; titolo: string; voci: { titolo: string; testo: string; segnala?: string }[] }
 const { id, titolo, voci } = Astro.props;
 ---
 <section class="matrimoni-sezione" aria-labelledby={id}>
@@ -10,7 +13,8 @@ const { id, titolo, voci } = Astro.props;
   </div>
   <ol class="box-numerati">
     {voci.map((v, i) => (
-      <li class="box-numerato">
+      <li class:list={['box-numerato', { 'box-numerato--segnalato': v.segnala }]}>
+        {v.segnala && <span class="etichetta-segnalazione">{v.segnala}</span>}
         <span class="box-numerato__numero">{String(i + 1).padStart(2, '0')}</span>
         <h3 class="box-numerato__titolo">{v.titolo}</h3>
         <p class="box-numerato__testo">{v.testo}</p>

@@ -1,0 +1,24 @@
+---
+// Matrimoni · Allestimento bomboniere per il vostro matrimonio — Figma v2, 197:13543 (desktop) e 197:13955 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="bomboniere"
+  title="Bomboniere per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Bomboniere dal cuore di Montevecchia: piante aromatiche, il Passonino di nostra produzione, crema mani al rosmarino e riso Acquerello."
+  h1="Allestimento bomboniere per il vostro matrimonio"
+  lead="Ricordi autentici dal cuore di Montevecchia"
+  intro="Un ricordo di Montevecchia da portare a casa."
+  hero="bomboniere" heroAlt="Bomboniere confezionate con fiori e tulle"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="Le nostre idee per le bomboniere del vostro matrimonio" voci={[
+    { titolo: 'Allestimento tavolo bomboniere', testo: 'Un tavolo delle bomboniere allestito come parte della scenografia.' },
+    { titolo: 'Piante aromatiche di Montevecchia', testo: 'Piante aromatiche coltivate sulle colline di Montevecchia.' },
+    { titolo: 'Bottiglia di Passonino di nostra produzione', testo: 'Il vino della nostra azienda agricola, il Passonino.' },
+    { titolo: 'Crema mani al rosmarino di Montevecchia', testo: 'Crema mani al rosmarino di Montevecchia, con ingredienti naturali.' },
+    { titolo: 'Riso Acquerello', testo: 'Riso Acquerello in confezione regalo, per chi ama cucinare.' },
+  ]} />
+</SottopaginaMatrimonio>

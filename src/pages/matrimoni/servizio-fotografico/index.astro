@@ -1,0 +1,27 @@
+---
+// Matrimoni · Servizio fotografico per il vostro matrimonio — Figma v2, 197:15756 (desktop) e 197:16100 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="intrattenimento" slug="servizio-fotografico"
+  title="Servizio fotografico per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Fotografi di fiducia, discreti, e gli angoli più belli del Passone e del Parco del Curone per le foto del vostro matrimonio."
+  h1="Servizio fotografico per il vostro matrimonio"
+  lead="Arte ed emozione in ogni scatto"
+  intro="Fotografi di fiducia, discreti, e gli angoli più belli del Passone per i vostri scatti."
+  hero="servizio-fotografico" heroAlt="Lo sposo apre la portiera dell’auto d’epoca alla sposa"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta per il servizio fotografico" voci={[
+    { titolo: 'Postazione e spazio fotografi', testo: 'Uno spazio riservato ai fotografi, per lavorare senza disturbare.' },
+    { titolo: 'Eugenio Luti, il narratore visivo del vostro amore', testo: 'Stile fotogiornalistico: racconta la giornata con discrezione.' },
+    { titolo: 'Puntofoto Merate, eleganza e personalizzazione', testo: 'Servizi eleganti e su misura, attenti alle richieste degli sposi.' },
+  ]} />
+  {/* NOTA DI LAVORO, da togliere prima di andare online (richiesta del 15/12/2026) */}
+  <aside class="nota-revisione nota-revisione--pagina" aria-label="Nota di lavoro">
+    <p class="nota-revisione__etichetta">Nota interna · da decidere</p>
+    <p>Da valutare internamente: come dare più spazio a Eugenio Luti in questa pagina, e chiedergli altre foto dei matrimoni al Passone da usare nelle pagine del sito dedicate alle nozze.</p>
+  </aside>
+</SottopaginaMatrimonio>

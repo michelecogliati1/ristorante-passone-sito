@@ -1329,6 +1329,16 @@ html.popup-aperto { overflow: hidden; }
 }
 .etichetta-placeholder::before { content: "!"; display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--colore-bianco); color: var(--colore-errore); font-size: .8125rem; letter-spacing: 0; }
 :has(> .etichetta-placeholder) > img, img[alt^="Foto da trovare"] { outline: 4px dashed var(--colore-errore); outline-offset: -4px; }
+/* Voce dei box ancora da definire (partner, animatori): bordo tratteggiato ed etichetta in testa */
+.box-numerato--segnalato { position: relative; border: 2px dashed var(--colore-errore); }
+.etichetta-segnalazione {
+  position: absolute; top: 0; right: var(--s4); transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; background: var(--colore-errore); border-radius: var(--r-card);
+  font-size: .75rem; font-weight: 700; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; color: var(--colore-bianco);
+}
+/* Nota interna in una pagina (non un'ipotesi da validare: una cosa da fare prima di andare online) */
+.nota-revisione--pagina { margin-top: var(--s7); }
 
 /* Linguetta «Da sistemare» a sinistra: quante segnalazioni ci sono nella pagina (public/js/da-sistemare.js) */
 .da-sistemare {

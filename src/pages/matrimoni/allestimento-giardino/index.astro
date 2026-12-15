@@ -1,0 +1,26 @@
+---
+// Matrimoni · Allestimento del giardino — Figma v2, 197:9638 (desktop) e 197:10058 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="allestimento-giardino"
+  title="Allestimento del giardino per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Matrimonio all’aperto nei giardini del Passone: tavoli nel verde, gazebo, luci per la sera e un piano B se piove."
+  h1="Allestimento del giardino"
+  lead="Magia nuziale nel cuore della natura"
+  intro="Un matrimonio all’aperto, nei giardini del Passone."
+  hero="allestimento-giardino" heroAlt="Tavoli apparecchiati in giardino la sera, con le luci fra gli alberi"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="I nostri allestimenti personalizzati" voci={[
+    { titolo: 'Tema e stile giardino', testo: 'Romantico, rustico-chic o bohémien, in armonia con il verde.' },
+    { titolo: 'Disposizione di tavoli e sedie', testo: 'Tavoli e sedie disposti per valorizzare il paesaggio.' },
+    { titolo: 'Tendoni e gazebo nuziali', testo: 'Tendoni e gazebo eleganti, per il sole e per gli imprevisti.' },
+    { titolo: 'Decorazioni per il matrimonio all’aperto', testo: 'Luci a filo e lanterne per la sera.' },
+    { titolo: 'Zona buffet nel giardino', testo: 'Un angolo buffet comodo da raggiungere, immerso nel verde.' },
+    { titolo: 'Sicurezza e accesso per tutti', testo: 'Percorsi sicuri e accessibili a tutti gli ospiti.' },
+    { titolo: 'Piano B per il maltempo', testo: 'Se piove, la festa continua al coperto, senza interruzioni.' },
+  ]} />
+</SottopaginaMatrimonio>

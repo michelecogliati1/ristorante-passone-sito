@@ -1,0 +1,23 @@
+---
+// Matrimoni · Suite nuziale — Figma v2, 197:17066 (desktop) e 197:17402 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="pernottamento" slug="suite-nuziale"
+  title="Suite nuziale alla Corte del Passone · Ristorante Passone · Montevecchia"
+  description="La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante: archi in pietra, affreschi e bagno con jacuzzi per due."
+  h1="Suite nuziale"
+  lead="Raffinato relax tra storia e benessere"
+  intro="La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante."
+  hero="suite-nuziale" heroAlt="La suite nuziale con la vasca idromassaggio sotto la volta affrescata"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="Tutti i dettagli della vostra suite nuziale" voci={[
+    { titolo: 'Letto matrimoniale', testo: 'Archi in pietra e affreschi attorno al letto matrimoniale.' },
+    { titolo: 'Bagno con jacuzzi', testo: 'Bagno privato con jacuzzi per due.' },
+    { titolo: 'Omaggio di benvenuto', testo: 'Bollicine e cioccolatini vi aspettano in camera.' },
+    { titolo: 'Colazione in camera', testo: 'Colazione in camera, su richiesta.' },
+  ]} />
+</SottopaginaMatrimonio>

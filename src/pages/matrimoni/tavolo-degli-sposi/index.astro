@@ -1,0 +1,23 @@
+---
+// Matrimoni · Allestimento del tavolo degli sposi — Figma v2, 197:10445 (desktop) e 197:10853 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="tavolo-degli-sposi"
+  title="Il tavolo degli sposi · Ristorante Passone · Montevecchia"
+  description="Il tavolo degli sposi al Ristorante Passone: posizione centrale, decorazioni nei colori delle nozze, centrotavola e sedute dedicate."
+  h1="Allestimento del tavolo degli sposi"
+  lead="Raffinatezza e intimità per il vostro giorno speciale"
+  intro="Il tavolo degli sposi: al centro della sala, al centro della festa."
+  hero="tavolo-degli-sposi" heroAlt="Il tavolo degli sposi con le sedie rosse sotto l’affresco"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta per il tavolo degli sposi" voci={[
+    { titolo: 'Posizione del tavolo', testo: 'In posizione centrale, comodo da raggiungere anche con l’abito da sposa.' },
+    { titolo: 'Decorazioni del tavolo degli sposi', testo: 'Decorazioni nei colori del matrimonio, eleganti e senza eccessi.' },
+    { titolo: 'Centrotavola sposi', testo: 'Si nota, ma non copre la vista sugli ospiti.' },
+    { titolo: 'Sedute degli sposi', testo: 'Sedute speciali per gli sposi, con dettagli floreali.' },
+  ]} />
+</SottopaginaMatrimonio>

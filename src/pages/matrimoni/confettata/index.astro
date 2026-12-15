@@ -1,0 +1,21 @@
+---
+// Matrimoni · Allestimento confettata matrimonio — Figma v2, 197:12786 (desktop) e 197:13181 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="confettata"
+  title="Allestimento della confettata per il matrimonio · Ristorante Passone · Montevecchia"
+  description="La confettata del vostro matrimonio: vasi, alzatine e sacchettini nel vostro stile, confetti classici e gusti nuovi, anche senza glutine e vegani."
+  h1="Allestimento confettata matrimonio"
+  lead="Dolcezza e stile in ogni dettaglio"
+  intro="Il buffet dei confetti, allestito e servito per i vostri ospiti."
+  hero="confettata" heroAlt="La confettata con confetti bianchi e petali di rosa"
+  avvisoHero="Placeholder · serve una foto più bella"
+>
+  <BoxNumerati id="proposte-titolo" titolo="Le nostre idee per la confettata" voci={[
+    { titolo: 'Presentazione e decorazione', testo: 'Vasi, alzatine e sacchettini nello stile del vostro matrimonio.' },
+    { titolo: 'Selezione dei confetti', testo: 'Dai classici alla mandorla ai gusti nuovi, anche senza glutine e vegani.' },
+  ]} />
+</SottopaginaMatrimonio>

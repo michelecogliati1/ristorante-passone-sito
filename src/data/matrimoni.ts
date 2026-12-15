@@ -21,7 +21,7 @@ export const SERVIZI: Record<string, { file: string; alt: string; testo?: string
   'allestimento-sala': { file: 'allestimento-sala', alt: 'Sala apparecchiata per un ricevimento di nozze', testo: 'Tavoli, tovagliato e mise en place nello stile che scegliete.' },
   'allestimento-giardino': { file: 'allestimento-giardino', alt: 'Tavoli apparecchiati in giardino la sera', testo: 'Cerimonia e aperitivo all’aperto, nel verde del Parco.' },
   'tavolo-degli-sposi': { file: 'tavolo-degli-sposi', alt: 'Il tavolo degli sposi con le sedie rosse sotto l’affresco', testo: 'Il tavolo d’onore, con fiori e dettagli coordinati.' },
-  'centri-tavola-e-fiori': { file: 'centri-tavola-e-fiori', alt: 'Centrotavola di rose rosse', testo: 'Composizioni floreali abbinate al bouquet e ai colori.', avviso: PLACEHOLDER },
+  'centri-tavola-e-fiori': { file: 'centri-tavola-e-fiori', alt: 'Centrotavola di rose rosse', testo: 'Composizioni floreali abbinate al bouquet e ai colori.' },
   'tabellone-segnaposti': { file: 'tabellone-segnaposti', alt: 'Tabellone dei segnaposti con i nomi dei tavoli', testo: 'Tableau e segnaposto coordinati con la grafica delle nozze.', avviso: PLACEHOLDER },
   'confettata': { file: 'confettata', alt: 'La confettata con confetti bianchi e petali di rosa', testo: 'Il buffet di confetti, allestito e servito per gli ospiti.' },
   'bomboniere': { file: 'bomboniere', alt: 'Bomboniere confezionate con fiori e tulle', testo: 'Idee e allestimento del tavolo delle bomboniere.' },

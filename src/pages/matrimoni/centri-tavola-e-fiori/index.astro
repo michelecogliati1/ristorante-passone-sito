@@ -1,0 +1,24 @@
+---
+// Matrimoni · Centri tavola e fiori per il vostro matrimonio — Figma v2, 197:11228 (desktop) e 197:11640 (mobile).
+// Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
+import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<SottopaginaMatrimonio
+  categoria="allestimento" slug="centri-tavola-e-fiori"
+  title="Centri tavola e fiori per il matrimonio · Ristorante Passone · Montevecchia"
+  description="Erbe aromatiche di Montevecchia, candele, rose galleggianti e bouquet: i centri tavola del vostro matrimonio al Ristorante Passone."
+  h1="Centri tavola e fiori per il vostro matrimonio"
+  lead="Creazioni uniche per tavole incantate"
+  intro="Fiori, erbe aromatiche e candele: ogni tavola ha il suo centrotavola."
+  hero="centri-tavola-e-fiori" heroAlt="Centrotavola di rose rosse"
+  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+>
+  <BoxNumerati id="proposte-titolo" titolo="Le nostre proposte di centri tavola" voci={[
+    { titolo: 'Piante aromatiche di Montevecchia', testo: 'Erbe aromatiche delle colline di Montevecchia, profumate e rustiche.' },
+    { titolo: 'Vasi con candele', testo: 'Luce soffusa e atmosfera romantica, per le cene.' },
+    { titolo: 'Rose galleggianti', testo: 'Petali di rosa sull’acqua, per un effetto delicato.' },
+    { titolo: 'Bouquet di fiori', testo: 'Composizioni di fiori nei colori del vostro matrimonio.' },
+    { titolo: 'Mille e un Evento, esperti in allestimenti floreali', testo: 'Collaboriamo con Mille e un Evento, fioriste specializzate in allestimenti nuziali.' },
+  ]} />
+</SottopaginaMatrimonio>
