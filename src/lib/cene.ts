@@ -15,6 +15,7 @@
 // (gli stessi valori di APPS_SCRIPT_URL / APPS_SCRIPT_SEGRETO delle
 // prenotazioni). In sviluppo senza URL si usano i dati di prova in fondo.
 // ═══════════════════════════════════════════════════════════════════════
+import { SERATE_PASSATE_SITO } from '../data/serate-passate';
 
 export type Disponibilita = 'aperta' | 'pochi' | 'telefono' | 'completa';
 export interface Portata { portata: string; piatto: string; vino: string }
@@ -25,6 +26,8 @@ export interface Serata {
 export interface SerataPassata {
   data: string; nome: string; slug: string; descrizione: string; prezzo: string;
   cantina: string; menu: Portata[]; foto: string; codice: string;
+  /** Solo per le serate scritte nel codice: etichetta rossa «da sistemare» sulla card */
+  avviso?: string;
 }
 export interface Avviso {
   id: string; tipo: 'banner' | 'popup' | 'entrambi'; dal: string; al: string;
@@ -52,8 +55,20 @@ async function chiedi(azione: string, ms: number) {
   return r.json();
 }
 
+/** Archivio del foglio più le serate scritte nel codice (src/data/serate-passate.ts), dalla più recente */
+function conArchivioSito(d: DatiSito): DatiSito {
+  const slug = new Set(d.passate.map((p) => p.slug));
+  const passate = [...d.passate, ...SERATE_PASSATE_SITO.filter((p) => !slug.has(p.slug))]
+    .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  return { ...d, passate };
+}
+
 /** Tutto quello che serve al sito. Mai un'eccezione: se il foglio non risponde, ok = false. */
 export async function leggiSito(ms = 15000): Promise<DatiSito> {
+  return conArchivioSito(await leggiFoglio(ms));
+}
+
+async function leggiFoglio(ms: number): Promise<DatiSito> {
   if (PROVA) return datiDiProva();
   if (!URL_SCRIPT) return { ok: false, serate: [], passate: [], avvisi: [] };
   try {

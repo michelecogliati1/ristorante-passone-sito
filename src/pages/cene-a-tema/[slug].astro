@@ -15,8 +15,8 @@ import { cantinaDi, giorno, leggiSito, mese } from '../../lib/cene';
 const { slug = '' } = Astro.params;
 const d = await leggiSito();
 const p = d.passate.find((x) => x.slug === slug);
-if (!p) {
-  // Foglio lento o serata tolta dall'archivio: si torna alla pagina principale
+if (!p || p.menu.length === 0) {
+  // Foglio lento, serata tolta dall'archivio o senza menù: si torna alla pagina principale
   return Astro.redirect('/cene-a-tema/', 302);
 }
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800');

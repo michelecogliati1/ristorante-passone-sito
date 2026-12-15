@@ -912,12 +912,11 @@ html.menu-aperto { overflow: hidden; }
   background: var(--colore-bianco); border-radius: var(--r-card); overflow: hidden;
   color: var(--colore-inchiostro); text-decoration: none;
 }
-.sezione--scura a.card-serata { color: var(--colore-inchiostro); }
+.sezione--scura .card-serata { position: relative; color: var(--colore-inchiostro); }
 .card-serata img { width: 100%; height: 220px; object-fit: cover; }
 .card-serata__testo { display: flex; flex-direction: column; gap: var(--s2); padding: 20px 22px var(--s5); }
 .sezione--scura .card-serata .occhiello { color: var(--colore-link); }
-.card-serata .t-h4 { font-family: var(--font-display); color: var(--colore-titoli); transition: color var(--t-breve) var(--ease); }
-.card-serata:hover .t-h4 { color: var(--colore-link); }
+.card-serata .t-h4 { font-family: var(--font-display); color: var(--colore-titoli); }
 
 .frecce { display: flex; gap: var(--s3); }
 .freccia-tonda {
@@ -1267,17 +1266,18 @@ html.popup-aperto { overflow: hidden; }
 /* ═══ 19b. Sottopagine dei servizi per il matrimonio (Figma 197:6558, 197:8042, 197:2852…) ═══ */
 .matrimoni-sezione__testa p:not(.occhiello) { margin: 0; font-size: var(--t-small); }
 
-/* Fasce alterne foto/testo: foto a filo del bordo, metà e metà così le righe restano allineate
-   (stesso schema di .alternanza in homepage, con le colonne uguali per tutte le righe) */
+/* Fasce alterne foto/testo: stesse colonne sfalsate di .alternanza in homepage.
+   Righe dispari: foto a sinistra 41,667%, testo 1fr; righe pari (lino): testo 1fr, foto a destra 45%.
+   Le colonne di testo si sovrappongono in parte e le foto non sono in colonna: è voluto (15/12/2026). */
 .fasce-servizio { padding-top: var(--s7); }
 .fasce-servizio__testa { max-width: var(--pagina-max); margin: 0 auto var(--s6); padding-inline: var(--margine-pagina); }
 .fasce { list-style: none; margin: 0; padding: 0; }
-.fascia-servizio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-.fascia-servizio:nth-child(even) { background: var(--colore-lino); }
+.fascia-servizio { display: grid; grid-template-columns: 41.667% 1fr; align-items: center; }
+.fascia-servizio:nth-child(even) { grid-template-columns: 1fr 45%; background: var(--colore-lino); }
 .fascia-servizio:nth-child(even) .fascia-servizio__foto { order: 2; }
-.fascia-servizio__foto { display: block; width: 100%; height: 520px; object-fit: cover; }
-.fascia-servizio__testo { display: flex; flex-direction: column; gap: var(--s3); max-width: 640px; padding: 72px 88px; }
-.fascia-servizio:nth-child(even) .fascia-servizio__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
+.fascia-servizio__foto { display: block; width: 100%; height: 560px; object-fit: cover; }
+.fascia-servizio__testo { display: flex; flex-direction: column; gap: var(--s3); padding: 72px 152px 72px 88px; }
+.fascia-servizio:nth-child(even) .fascia-servizio__testo { padding: 72px 88px 72px var(--margine-pagina); }
 .fascia-servizio__testo p { margin: 0; line-height: 1.6; }
 .fascia-servizio__numero { font-size: .75rem; font-weight: 600; letter-spacing: .2em; color: var(--colore-link); }
 .fascia-servizio__titolo { font-size: var(--t-h3); line-height: 1.25; }
@@ -1308,12 +1308,12 @@ html.popup-aperto { overflow: hidden; }
 .menu-card__voci li::before { content: "— "; }
 
 /* Fasce del menù: degustazione (lino, foto a sinistra) e stampa (foto a destra), metà e metà */
-.menu-fascia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-.menu-fascia--lino { background: var(--colore-lino); }
+.menu-fascia { display: grid; grid-template-columns: 1fr 45%; align-items: center; }
+.menu-fascia--lino { grid-template-columns: 41.667% 1fr; background: var(--colore-lino); }
 .menu-fascia__cornice { position: relative; }
 .menu-fascia__foto { display: block; width: 100%; height: 560px; object-fit: cover; }
-.menu-fascia__testo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); max-width: 640px; padding: 72px 88px; }
-.menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding-left: max(var(--margine-pagina), calc((100vw - var(--pagina-max)) / 2 + var(--margine-pagina))); }
+.menu-fascia__testo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); padding: 72px 88px 72px var(--margine-pagina); }
+.menu-fascia--lino .menu-fascia__testo { padding: 72px 152px 72px 88px; }
 .menu-fascia__testo p:not(.occhiello) { margin: 0; }
 .menu-fascia__testo .btn { margin-top: var(--s2); }
 
@@ -1360,7 +1360,7 @@ html.popup-aperto { overflow: hidden; }
 
 @media (max-width: 1200px) and (min-width: 901px) {
   .fascia-servizio__testo, .menu-fascia__testo,
-  .fascia-servizio:nth-child(even) .fascia-servizio__testo, .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding-inline: var(--s7); }
+  .fascia-servizio:nth-child(even) .fascia-servizio__testo, .menu-fascia--lino .menu-fascia__testo { padding-inline: var(--s7); }
 }
 @media (max-width: 900px) {
   /* Fasce: carosello di card, come la griglia dei servizi */
@@ -1388,7 +1388,7 @@ html.popup-aperto { overflow: hidden; }
   .menu-fascia { grid-template-columns: 1fr; }
   .menu-fascia__foto { height: auto; aspect-ratio: 39 / 28; }
   .menu-fascia__cornice { order: -1; }
-  .menu-fascia__testo, .menu-fascia:not(.menu-fascia--lino) .menu-fascia__testo { padding: var(--s7) var(--margine-pagina); }
+  .menu-fascia__testo, .menu-fascia--lino .menu-fascia__testo { padding: var(--s7) var(--margine-pagina); }
 
   .nota-servizio { flex-direction: column; align-items: flex-start; padding: var(--s5); }
   .elenco-torte { grid-template-columns: 1fr; }

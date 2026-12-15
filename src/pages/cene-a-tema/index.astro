@@ -172,14 +172,17 @@ const evento = serata && JSON.stringify({
               const c = p.cantina || cantinaDi(p.nome)?.nome;
               return (
                 <li>
-                  <a class="card-serata" href={`/cene-a-tema/${p.slug}/`}>
+                  {/* Nessun link (15/12/2026): le pagine delle serate passate esistono solo come
+                      ingresso dalle ricerche, il carosello si guarda e basta */}
+                  <div class="card-serata">
                     <img src={fotoDi(p)} width="382" height="220" alt="" loading="lazy" decoding="async" />
+                    {p.avviso && <span class="etichetta-placeholder">{p.avviso}</span>}
                     <span class="card-serata__testo">
                       <span class="occhiello">{p.data ? mese(p.data) : 'Cena a tema'}</span>
                       <span class="t-h4">{p.nome}</span>
                       <span class="t-small">{c ? `Con i vini di ${c}` : 'Cinque portate, ognuna con il suo vino'}</span>
                     </span>
-                  </a>
+                  </div>
                 </li>
               );
             })}
