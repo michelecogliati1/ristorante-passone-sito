@@ -137,18 +137,22 @@ const evento = serata && JSON.stringify({
       </section>
     )}
 
-    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino">
-      <div class="galleria__intestazione galleria__intestazione--sinistra">
-        <p class="occhiello">D’estate</p>
-        <h2 id="titolo-giardino">Incontri sotto le stelle, nei nostri giardini</h2>
-        <p class="t-lead">Le cene a tema estive si spostano nei giardini del Passone, nel Parco Regionale di Montevecchia e della Valle del Curone.</p>
+    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino" data-scorrevole>
+      <div class="galleria__testa">
+        <div class="galleria__intestazione galleria__intestazione--sinistra">
+          <p class="occhiello">D’estate</p>
+          <h2 id="titolo-giardino">Incontri sotto le stelle, nei nostri giardini</h2>
+          <p class="t-lead">Le cene a tema estive si spostano nei giardini del Passone, nel Parco Regionale di Montevecchia e della Valle del Curone.</p>
+        </div>
+        <div class="frecce">
+          <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+        </div>
       </div>
-      <div class="galleria__corpo" data-scorrevole>
-        <button class="galleria__freccia galleria__freccia--indietro" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+      <div class="galleria__corpo">
         <ul class="galleria__traccia" data-traccia>
           {giardino.map((alt, i) => <li><img src={`/img/cene-a-tema/giardino-${i + 1}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
         </ul>
-        <button class="galleria__freccia galleria__freccia--avanti" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
       </div>
     </section>
 

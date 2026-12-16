@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
-import { PREFERENZE, VALIDITA_MS, chiamaBrevo, decifra, json, listaAnteprime, testo, variabile } from '../../lib/iscrizione';
+import { PREFERENZE, VALIDITA_MS, chiamaBrevo, decifra, emailBenvenuto, json, listaAnteprime, testo, variabile, type Iscrizione } from '../../lib/iscrizione';
 
 // POST /api/conferma-iscrizione/ — secondo passo: arriva dalla pagina
 // /grazie/iscrizione-confermata/ con il codice del link. Se il codice è
 // nostro e non è scaduto, il contatto entra in Brevo nella lista delle
-// anteprime (o si aggiorna, se c'era già). Confermare due volte non fa danni.
+// anteprime (o si aggiorna, se c'era già) e riceve l'email «Iscrizione confermata».
+// Confermare due volte non fa danni (al più arriva una seconda email di benvenuto).
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
@@ -57,9 +58,29 @@ export const POST: APIRoute = async ({ request }) => {
       console.error('[conferma-iscrizione] Brevo', r.status, (await r.text()).slice(0, 300));
       return json({ ok: false, errore: 'brevo' }, 502);
     }
+    await inviaBenvenuto(i, new URL(request.url).origin);
     return json({ ok: true, fonte: i.fonte });
   } catch (err) {
     console.error('[conferma-iscrizione] rete', err);
     return json({ ok: false, errore: 'brevo' }, 502);
   }
 };
+
+/** Email «Iscrizione confermata». Se non parte si scrive nel log: l'iscrizione resta valida. */
+async function inviaBenvenuto(i: Iscrizione, sito: string): Promise<void> {
+  const m = emailBenvenuto(i, sito);
+  try {
+    const r = await chiamaBrevo('/smtp/email', {
+      sender: { name: 'Ristorante Passone', email: variabile('BREVO_MITTENTE') || 'info@ristorantepassone.it' },
+      to: [{ email: i.email, name: `${i.nome} ${i.cognome}` }],
+      replyTo: { email: 'info@ristorantepassone.it' },
+      subject: m.oggetto,
+      htmlContent: m.html,
+      textContent: m.testo,
+      tags: ['iscrizione-anteprime-benvenuto', `fonte-${i.fonte}`],
+    });
+    if (!r.ok) console.error('[conferma-iscrizione] email di benvenuto', r.status, (await r.text()).slice(0, 300));
+  } catch (err) {
+    console.error('[conferma-iscrizione] email di benvenuto, rete', err);
+  }
+}

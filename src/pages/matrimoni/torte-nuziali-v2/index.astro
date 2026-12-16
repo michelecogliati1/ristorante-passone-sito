@@ -37,17 +37,21 @@ const GALLERIA = [
     </ol>
   </section>
 
-  <section class="galleria" aria-labelledby="galleria-torte-titolo">
-    <div class="galleria__intestazione galleria__intestazione--sinistra">
-      <p class="occhiello">Dal nostro laboratorio</p>
-      <h2 id="galleria-torte-titolo">Le torte dei nostri sposi</h2>
+  <section class="galleria" aria-labelledby="galleria-torte-titolo" data-scorrevole>
+    <div class="galleria__testa">
+      <div class="galleria__intestazione galleria__intestazione--sinistra">
+        <p class="occhiello">Dal nostro laboratorio</p>
+        <h2 id="galleria-torte-titolo">Le torte dei nostri sposi</h2>
+      </div>
+      <div class="frecce">
+        <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+        <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+      </div>
     </div>
-    <div class="galleria__corpo" data-scorrevole>
-      <button class="galleria__freccia galleria__freccia--indietro" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
+    <div class="galleria__corpo">
       <ul class="galleria__traccia" data-traccia>
         {GALLERIA.map((alt, i) => <li><img src={`/img/matrimoni/torte-galleria-${i + 1}${N}`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
       </ul>
-      <button class="galleria__freccia galleria__freccia--avanti" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
     </div>
   </section>
 

@@ -1,8 +1,8 @@
 ---
 // Barra fissa in basso per prenotare un tavolo (homepage e Menù alla carta, richiesta del 16/12/2026):
 // prende il posto della fascia «Ti aspettiamo al Passone» in fondo alla pagina.
-// Desktop: titolo, «Prenota un tavolo» e «Scrivici su WhatsApp». Mobile: «Prenota» più le icone di
-// telefono e WhatsApp, per chiamare o scrivere senza passare dai contatti.
+// Desktop: titolo, «Prenota un tavolo» e «Scrivici su WhatsApp». Mobile: la scritta «Prenota il tuo
+// tavolo» e i tasti di telefono e WhatsApp, senza rimando ai contatti (16/12/2026).
 // Sparisce quando si vedono l'hero della pagina ([data-hero]) o il piede.
 // Da rivedere quando si potrà prenotare il tavolo online (piano, «Prenotazione tavoli online»).
 import { CONTATTI } from '../data/contatti';
@@ -12,11 +12,11 @@ const { posizione } = Astro.props;
 ---
 <div class="barra-prenota barra-tavolo sezione--scura" data-barra-tavolo hidden>
   <div class="barra-prenota__testo">
-    <p class="barra-prenota__titolo">Ti aspettiamo al Passone</p>
+    <p class="barra-prenota__titolo"><span class="barra-tavolo__lungo">Ti aspettiamo al Passone</span><span class="barra-tavolo__breve">Prenota il tuo tavolo</span></p>
     <p class="t-small">Chiamaci o scrivici su WhatsApp.</p>
   </div>
   <div class="barra-tavolo__azioni">
-    <a class="btn btn--compatto" href={PRENOTA_HREF} data-traccia="prenota" data-posizione={posizione}><span class="barra-tavolo__lungo">Prenota un tavolo</span><span class="barra-tavolo__breve">Prenota</span></a>
+    <a class="btn btn--compatto barra-tavolo__prenota" href={PRENOTA_HREF} data-traccia="prenota" data-posizione={posizione}>Prenota un tavolo</a>
     <a class="btn btn--compatto btn--secondario-scuro barra-tavolo__lungo" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione={posizione}>Scrivici su WhatsApp</a>
     <a class="barra-tavolo__icona" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione={posizione} data-telefono-link><img src="/img/icone/telefono-chiaro.svg" width="22" height="22" alt="" /><span class="solo-lettori">Chiamaci al {CONTATTI.telefono}</span></a>
     <a class="barra-tavolo__icona" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione={posizione} data-whatsapp-link><img src="/img/icone/whatsapp-chiaro.svg" width="22" height="22" alt="" /><span class="solo-lettori">Scrivici su WhatsApp</span></a>

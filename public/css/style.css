@@ -672,6 +672,9 @@ html.menu-aperto { overflow: hidden; }
 .galleria__intestazione { text-align: center; padding-inline: var(--margine-pagina); margin-bottom: 40px; }
 .galleria__intestazione h2 { margin-top: var(--s3); }
 .galleria__corpo { position: relative; }
+/* Testa della galleria: titolo a sinistra, frecce tonde in alto a destra (niente frecce sopra le foto, 16/12/2026) */
+.galleria__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); padding-inline: 66px; margin-bottom: 40px; }
+.galleria__testa .galleria__intestazione { padding-inline: 0; margin-bottom: 0; }
 .galleria__traccia {
   display: flex; gap: var(--s5);
   list-style: none; padding: 0 0 0 66px; margin: 0;
@@ -684,15 +687,6 @@ html.menu-aperto { overflow: hidden; }
 .galleria__traccia::after { content: ""; flex: 0 0 1px; margin-left: calc(var(--fine-galleria) - var(--s5) - 1px); }
 .galleria__traccia li { flex: 0 0 420px; scroll-snap-align: start; }
 .galleria__traccia img { width: 420px; height: 560px; object-fit: cover; }
-.galleria__freccia {
-  position: absolute; top: 50%; z-index: 1; transform: translateY(-50%);
-  width: 52px; height: 52px; border-radius: var(--r-pill); border: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--colore-azione); cursor: pointer;
-}
-.galleria__freccia:hover { background: var(--o-600); }
-.galleria__freccia--indietro { left: 40px; }
-.galleria__freccia--avanti { right: 40px; }
 
 .invito { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s7) var(--margine-pagina) 112px; }
 
@@ -716,7 +710,7 @@ html.menu-aperto { overflow: hidden; }
   .galleria__traccia { --fine-galleria: var(--margine-pagina); }
   .galleria__traccia li { flex-basis: 300px; }
   .galleria__traccia img { width: 300px; height: 400px; }
-  .galleria__freccia { display: none; }
+  .galleria__testa { padding-inline: var(--margine-pagina); margin-bottom: var(--s5); }
   .invito { padding: var(--s6) var(--margine-pagina) var(--s8); }
 }
 .piede__contatti a { overflow-wrap: anywhere; }
@@ -963,10 +957,11 @@ html.menu-aperto { overflow: hidden; }
 .barra-tavolo__breve, .barra-tavolo__icona { display: none; }
 .barra-tavolo__icona { place-items: center; width: 44px; height: 44px; border: 1px solid var(--colore-oro-luce); border-radius: 50%; }
 @media (max-width: 600px) {
-  .barra-tavolo .barra-prenota__testo, .barra-tavolo__lungo { display: none; }
+  /* Mobile: «Prenota il tuo tavolo» e i due tasti, telefono e WhatsApp; niente rimando ai contatti */
+  .barra-tavolo .t-small, .barra-tavolo__lungo, .barra-tavolo__prenota { display: none; }
   .barra-tavolo__breve { display: inline; }
   .barra-tavolo__icona { display: grid; }
-  .barra-tavolo { justify-content: center; }
+  .barra-tavolo { justify-content: space-between; }
 }
 
 /* Popup (dialog): prenotazione, anteprime, eventi dal foglio */

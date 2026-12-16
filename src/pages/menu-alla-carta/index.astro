@@ -96,16 +96,20 @@ const galleria = [
     </div>
 
     <section class="galleria sezione--cerimonie" aria-labelledby="titolo-galleria">
-      <div class="galleria__intestazione galleria__intestazione--sinistra">
-        <p class="occhiello">In sala</p>
-        <h2 id="titolo-galleria">I nostri piatti</h2>
+      <div class="galleria__testa">
+        <div class="galleria__intestazione galleria__intestazione--sinistra">
+          <p class="occhiello">In sala</p>
+          <h2 id="titolo-galleria">I nostri piatti</h2>
+        </div>
+        <div class="frecce">
+          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+        </div>
       </div>
       <div class="galleria__corpo">
-        <button class="galleria__freccia galleria__freccia--indietro" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra-chiara.svg" width="24" height="24" alt="" /></button>
         <ul class="galleria__traccia" data-galleria-traccia>
           {galleria.map(([f, alt]) => <li><img src={`${M}${f}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
         </ul>
-        <button class="galleria__freccia galleria__freccia--avanti" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-chiara.svg" width="24" height="24" alt="" /></button>
       </div>
     </section>
 

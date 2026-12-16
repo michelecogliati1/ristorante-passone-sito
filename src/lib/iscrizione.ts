@@ -131,24 +131,16 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
-// ─── Email «conferma la tua iscrizione» ───
+// ─── Email «conferma la tua iscrizione» e «iscrizione confermata» ───
 // Colori del Ristorante scritti in chiaro (nelle email non esistono variabili CSS);
 // Georgia e Helvetica al posto di Marcellus e Karla; logo in PNG.
 const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-export function emailConferma(i: Iscrizione, link: string, sito: string): { oggetto: string; html: string; testo: string } {
-  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
-  const elenco = scelte
-    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
-    .join('');
-  // Chiara anche con il tema scuro: «color-scheme: light only» (Apple Mail e chi lo rispetta),
-  // regole [data-ogsc]/[data-ogsb] per Outlook.com, colori ripetuti in bgcolor. Niente trucchi
-  // con mix-blend-mode o fondi a gradiente: in Gmail rendono il testo bianco sul bianco. Le app di
-  // Gmail possono ancora scurire tutta l'email, ma testo e fondo restano leggibili insieme.
+/** La pagina intera delle email: testata amaranto con logo e titolo, il corpo (righe <tr> già in HTML), il piede. */
+function paginaEmail(sito: string, titolo: string, righe: string): string {
   const fondo = (c: string) => `background-color:${c}`;
-  const testo_ = (t: string) => t;
-  const html = `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  return `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>
 :root{color-scheme:light only;supported-color-schemes:light only}
@@ -163,9 +155,28 @@ body,.sfondo{background-color:#F8F5EF!important}
 <tr><td class="amaranto" bgcolor="#66303A" style="${fondo('#66303A')};padding:32px 28px">
   <img src="${esc(sito)}/img/brand/logo-email.png" width="200" height="78" alt="Ristorante Passone" style="display:block;border:0">
   <div class="champagne" style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">Le anteprime del Passone</div>
-  <div class="oro-luce" style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">Conferma la tua iscrizione</div>
+  <div class="oro-luce" style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">${esc(titolo)}</div>
 </td></tr>
-<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+${righe}
+<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #ECE5D5;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">
+  Ristorante Passone · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}
+</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
+export function emailConferma(i: Iscrizione, link: string, sito: string): { oggetto: string; html: string; testo: string } {
+  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
+  const elenco = scelte
+    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
+    .join('');
+  // Chiara anche con il tema scuro: «color-scheme: light only» (Apple Mail e chi lo rispetta),
+  // regole [data-ogsc]/[data-ogsb] per Outlook.com, colori ripetuti in bgcolor. Niente trucchi
+  // con mix-blend-mode o fondi a gradiente: in Gmail rendono il testo bianco sul bianco. Le app di
+  // Gmail possono ancora scurire tutta l'email, ma testo e fondo restano leggibili insieme.
+  const fondo = (c: string) => `background-color:${c}`;
+  const testo_ = (t: string) => t;
+  const html = paginaEmail(sito, 'Conferma la tua iscrizione', `<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
   ${testo_(`Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.`)}
 </td></tr>
 <tr><td style="padding:16px 28px 8px">
@@ -177,11 +188,7 @@ body,.sfondo{background-color:#F8F5EF!important}
 <tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
   ${testo_('Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.')}
 </td></tr>
-<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #ECE5D5;font:12px/1.5 Helvetica,Arial,sans-serif;color:#5b524b">
-  ${testo_(`Ristorante Passone · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}`)}
-</td></tr>
-</table>
-</td></tr></table></body></html>`;
+`);
   const testo = [
     `Ciao ${i.nome}, grazie dell’iscrizione alle anteprime del Ristorante Passone.`,
     '',
@@ -194,4 +201,40 @@ body,.sfondo{background-color:#F8F5EF!important}
     `Ristorante Passone · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`,
   ].join('\n');
   return { oggetto: 'Conferma la tua iscrizione alle anteprime del Passone', html, testo };
+}
+
+/** Dopo il clic nel link: l'iscrizione è fatta. La manda /api/conferma-iscrizione/. */
+export function emailBenvenuto(i: Iscrizione, sito: string): { oggetto: string; html: string; testo: string } {
+  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
+  const elenco = scelte
+    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
+    .join('');
+  const html = paginaEmail(sito, 'Iscrizione confermata', `<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  Ciao ${esc(i.nome)}, da oggi sei nella lista delle anteprime del Passone. Ti scriviamo noi, per email e su WhatsApp, appena c’è qualcosa di nuovo:
+</td></tr>
+<tr><td class="inchiostro" style="padding:8px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  <ul style="margin:0;padding-left:20px">${elenco}</ul>
+</td></tr>
+<tr><td style="padding:20px 28px 8px">
+  <a href="${esc(sito)}/cene-a-tema/" class="bottone" style="display:inline-block;padding:15px 30px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none">Guarda le cene a tema</a>
+</td></tr>
+<tr><td class="inchiostro" style="padding:16px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  Per prenotare chiamaci al <a href="${esc(CONTATTI.telefonoHref)}" style="color:#2E241E;font-weight:600">${esc(CONTATTI.telefono)}</a> o scrivici su <a href="${esc(CONTATTI.whatsappHref)}" style="color:#2E241E;font-weight:600">WhatsApp</a>.
+</td></tr>
+<tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
+  Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.
+</td></tr>
+`);
+  const testo = [
+    `Ciao ${i.nome}, da oggi sei nella lista delle anteprime del Ristorante Passone.`,
+    '',
+    'Riceverai per email e su WhatsApp: ' + scelte.map((p) => p.etichetta).join(', ') + '.',
+    `Le cene a tema: ${sito}/cene-a-tema/`,
+    `Per prenotare: ${CONTATTI.telefono} o WhatsApp ${CONTATTI.whatsappHref}`,
+    '',
+    'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.',
+    '',
+    `Ristorante Passone · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`,
+  ].join('\n');
+  return { oggetto: 'Iscrizione confermata: le anteprime del Passone', html, testo };
 }
