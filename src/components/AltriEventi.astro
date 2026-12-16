@@ -1,0 +1,20 @@
+---
+// «Altri eventi al Passone» in fondo alle pagine degli eventi (Figma, sezione «altri eventi»):
+// tre card come nei frame, su mobile carosello coi pallini.
+import CardServizio from './CardServizio.astro';
+import { altriEventi } from '../data/eventi';
+
+interface Props { slug: string }
+const voci = altriEventi(Astro.props.slug);
+---
+<section class="altre-categorie" aria-labelledby="altri-eventi-titolo">
+  <div class="altre-categorie__testa">
+    <p class="occhiello">Festeggia con noi</p>
+    <h2 id="altri-eventi-titolo">Altri eventi al Passone</h2>
+  </div>
+  <div class="griglia-card">
+    {voci.map((v) => (
+      <CardServizio href={v.href} occhiello="Eventi" titolo={v.titolo} testo={v.testo} foto={v.foto} alt={v.alt} link="Scopri" etichetta={v.avviso} />
+    ))}
+  </div>
+</section>

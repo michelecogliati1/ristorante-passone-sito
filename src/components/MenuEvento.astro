@@ -1,0 +1,86 @@
+---
+// Esempi di menù di un evento (Figma 249:35673 comunioni e cresime, 198:16120 aziende).
+// I menù arrivano dal foglio «Menù eventi» (src/lib/menu-eventi.ts), una scheda per evento.
+// Con le stagioni: pillole «Autunno-inverno / Primavera-estate» che mostrano un gruppo alla volta
+// (senza JavaScript si vedono tutti). Card bianche con la testata lino, il medaglione con
+// l'iniziale e le portate al centro. Su mobile le card diventano un carosello coi pallini.
+import type { MenuEvento } from '../lib/menu-eventi';
+
+interface Props { titolo: string; menu: MenuEvento[]; occhiello?: string }
+const { titolo, menu, occhiello = 'Esempi di menù' } = Astro.props;
+
+const stagioni = [...new Set(menu.map((m) => m.stagione))];
+const conStagioni = stagioni.length > 1 || stagioni[0] !== '';
+const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase() || 'tutto-l-anno'}`, menu: menu.filter((m) => m.stagione === s) }));
+---
+{menu.length > 0 && (
+  <section class="matrimoni-sezione eventi-menu" aria-labelledby="menu-titolo" data-menu-evento>
+    <div class="eventi-menu__testa">
+      <div class="matrimoni-sezione__testa">
+        <p class="occhiello">{occhiello}</p>
+        <h2 id="menu-titolo">{titolo}</h2>
+      </div>
+      {conStagioni && gruppi.length > 1 && (
+        <div class="pillole" role="tablist" aria-label="Stagione del menù">
+          {gruppi.map((g, i) => (
+            <button class="pillola" type="button" role="tab" id={`tab-${g.id}`} aria-controls={g.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-stagione={g.id}>{g.stagione}</button>
+          ))}
+        </div>
+      )}
+    </div>
+    {gruppi.map((g, i) => (
+      <ul data-traccia class:list={['eventi-menu__griglia', { 'eventi-menu__griglia--due': g.menu.length === 2 }]} id={g.id} role={gruppi.length > 1 ? 'tabpanel' : undefined} aria-labelledby={gruppi.length > 1 ? `tab-${g.id}` : undefined} data-gruppo={i}>
+        {g.menu.map((m) => (
+          <li class="menu-evento">
+            <div class="menu-evento__testa">
+              <p class="occhiello">{g.stagione ? `Menù ${g.stagione.toLowerCase()}` : 'Menù'}</p>
+              {m.lettera && (
+                <span class="menu-evento__medaglione" aria-hidden="true"><span>{m.lettera}</span></span>
+              )}
+              <h3 class="menu-evento__nome">{m.nome}</h3>
+            </div>
+            <dl class="menu-evento__portate">
+              {m.portate.map((p) => (
+                <div class="menu-evento__portata">
+                  <dt class="occhiello">{p.titolo}</dt>
+                  {p.piatti.map((x) => <dd>{x}</dd>)}
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    ))}
+    <p class="eventi-menu__nota t-small">Sono esempi: il menù si sceglie e si adatta insieme, con attenzione ad allergie, bambini e scelte vegetariane.</p>
+  </section>
+)}
+
+<script is:inline>
+  (function () {
+    var box = document.currentScript.previousElementSibling;
+    if (!box || !box.matches('[data-menu-evento]')) return;
+    var schede = box.querySelectorAll('[data-stagione]');
+    if (!schede.length) return;
+    function mostra(id, fuoco) {
+      schede.forEach(function (b) {
+        var su = b.dataset.stagione === id;
+        b.setAttribute('aria-selected', su ? 'true' : 'false');
+        b.tabIndex = su ? 0 : -1;
+        if (su && fuoco) b.focus();
+        document.getElementById(b.dataset.stagione).hidden = !su;
+      });
+    }
+    schede.forEach(function (b, i) {
+      b.addEventListener('click', function () { mostra(b.dataset.stagione); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var j = (i + (e.key === 'ArrowRight' ? 1 : schede.length - 1)) % schede.length;
+        mostra(schede[j].dataset.stagione, true);
+      });
+    });
+    // Di partenza la stagione in corso: da ottobre a marzo autunno-inverno
+    var m = new Date().getMonth();
+    var corrente = m >= 9 || m <= 2 ? 0 : 1;
+    mostra(schede[Math.min(corrente, schede.length - 1)].dataset.stagione);
+  })();
+</script>

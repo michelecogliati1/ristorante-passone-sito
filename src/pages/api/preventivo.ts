@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { emailValida, json, testo, variabile } from '../../lib/iscrizione';
 import {
-  TIPI, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiPersone, leggiTipo,
+  TIPI, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPersone, leggiTipo,
   telefonoValido, testoLungo, type Richiesta,
 } from '../../lib/preventivo';
 
@@ -33,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
     telefono: testo(d.telefono, 30),
     data: leggiData(d.data),
     persone: leggiPersone(d.persone),
+    momento: leggiMomento(d.momento),
     messaggio: testoLungo(d.messaggio, 2000),
     pagina: testo(d.pagina, 120).replace(/[^\w/#.-]/g, '').slice(0, 120) || '/',
   };

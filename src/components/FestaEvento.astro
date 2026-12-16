@@ -1,0 +1,32 @@
+---
+// «La festa» di comunioni, cresime e battesimi (Figma 249:35673, sezione «la festa»): foto a filo a
+// sinistra, testo e punti con le icone a destra. Testo riscritto il 16/12/2026: la sala non è
+// riservata a una sola famiglia (queste feste cadono negli stessi fine settimana), ma la parte di
+// sala dedicata alla vostra la allestiamo su misura, con il tavolo delle bomboniere.
+import { fotoEvento } from '../data/eventi';
+
+interface Props { festa: string; bambini?: string }
+const { festa, bambini = 'Giardino per i bambini' } = Astro.props;
+const punti = [
+  { icona: 'persone', testo: 'La vostra parte di sala, allestita per voi' },
+  { icona: 'calendario', testo: 'Il tavolo delle bomboniere e dei confetti' },
+  { icona: 'coperto', testo: 'La torta della nostra pasticceria' },
+  { icona: 'luogo', testo: bambini },
+];
+---
+<section class="eventi-festa" aria-labelledby="festa-titolo">
+  <div class="eventi-festa__cornice">
+    <img class="eventi-festa__foto" src={fotoEvento('festa-sala', 'card')} width="842" height="470" alt="Tavolata apparecchiata per una festa in sala, sotto il grande dipinto" loading="lazy" decoding="async" />
+  </div>
+  <div class="eventi-festa__testo">
+    <p class="occhiello">La festa</p>
+    <h2 id="festa-titolo">Il vostro angolo di festa</h2>
+    <p>Nelle domeniche {festa} la sala accoglie più famiglie: la parte dedicata alla vostra la prepariamo su misura, con i tavoli vicini, i fiori e il tavolo delle bomboniere.</p>
+    <ul class="eventi-festa__punti">
+      {punti.map((p) => (
+        <li><img src={`/img/icone/${p.icona}.svg`} width="22" height="22" alt="" /> {p.testo}</li>
+      ))}
+    </ul>
+    <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="festa">Richiedi un preventivo</a>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+---
+// Pagina di un evento (Figma v2, sezione 04: Comunioni 249:35673, Cresime 198:13839, Battesimi
+// 198:14766, Anniversari 198:15451, Lauree 249:37670, Compleanni 249:36871, Meeting 198:16120).
+// Hero sul lino con la foto a destra, intro, il contenuto proprio della pagina (slot), gli esempi
+// di menù dal foglio dove ci sono, «Altri eventi» e la fascia «Richiedi un preventivo» con la
+// barra fissa che ci porta (RichiestaEvento). Ogni CTA è «Richiedi un preventivo».
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import AltriEventi from './AltriEventi.astro';
+import MenuEvento from './MenuEvento.astro';
+import RichiestaEvento from './RichiestaEvento.astro';
+import { CONTATTI } from '../data/contatti';
+import { INFO, fotoEvento } from '../data/eventi';
+import type { MenuEvento as Menu } from '../lib/menu-eventi';
+
+interface Props {
+  slug: string;
+  titolo: string;            // H1
+  breve: string;             // nome nelle briciole
+  lead: string;
+  intro: string;
+  descrizione: string;       // meta description
+  hero: { file: string; alt: string; avviso?: string };
+  menu?: { titolo: string; voci: Menu[] };
+  /** titolo della barra fissa */
+  barra: string;
+}
+const { slug, titolo, breve, lead, intro, descrizione, hero, menu, barra } = Astro.props;
+const info = INFO[slug];
+const HERO = fotoEvento(hero.file, 'hero');
+---
+<Layout title={`${breve} · Eventi · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/eventi/">Eventi</a></li><li aria-current="page">{breve}</li></ol></nav>
+        <p class="occhiello">Eventi e cerimonie</p>
+        <h1>{titolo}</h1>
+        <p class="t-lead">{lead}</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">Richiedi un preventivo</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+      <picture class="cene-hero__cornice">
+        <source media="(max-width: 900px)" srcset={fotoEvento(hero.file, 'hero-mobile')} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={hero.alt} fetchpriority="high" />
+        {hero.avviso && <span class="etichetta-placeholder">{hero.avviso}</span>}
+      </picture>
+    </section>
+
+    <section class="matrimoni-intro">
+      <p class="t-lead">{intro}</p>
+    </section>
+
+    <slot />
+
+    {menu && <MenuEvento titolo={menu.titolo} menu={menu.voci} />}
+
+    <slot name="dopo" />
+
+    <AltriEventi slug={slug} />
+
+    <RichiestaEvento tipo={info.tipo} etichetta={info.etichetta} barra={barra} />
+
+  </main>
+  <Piede />
+</Layout>

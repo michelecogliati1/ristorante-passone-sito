@@ -16,7 +16,30 @@
 import { CONTATTI } from '../data/contatti';
 import { chiamaBrevo, variabile } from './iscrizione';
 
-/** Elenco chiuso dei tipi. Si allarga quando arrivano le pagine degli eventi (sezione 04 del Figma). */
+interface DatiTipo {
+  etichetta: string; oggetto: string; occhiello: string; titolo: string; intro: string; grazie: string;
+  occhielloStaff: string; richiestaStaff: string; daFare: string;
+  /** etichetta della data nel riepilogo */
+  data: string;
+}
+
+/** Preventivo di un evento: stesso schema per tutti, cambiano solo nome e pagina di ringraziamento. */
+function evento(etichetta: string, nome: string, slug: string): DatiTipo {
+  return {
+    etichetta,
+    oggetto: `Preventivo ${etichetta}`,
+    occhiello: 'Eventi al Passone',
+    titolo: 'Abbiamo ricevuto la tua richiesta',
+    intro: `grazie: la richiesta di preventivo per ${nome} è arrivata. Entro due giorni lavorativi ti mandiamo una proposta con il menù e la sala più adatti.`,
+    grazie: `/grazie/preventivo-${slug}/`,
+    occhielloStaff: `Richiesta di preventivo · ${etichetta}`,
+    richiestaStaff: `Richiesta di preventivo per ${nome}.`,
+    daFare: 'manda la proposta (menù e sala) entro due giorni lavorativi, oppure chiama il cliente.',
+    data: 'Data indicativa',
+  };
+}
+
+/** Elenco chiuso dei tipi: matrimonio (appuntamento) e i tipi di evento della sezione 04 del Figma. */
 export const TIPI = {
   matrimonio: {
     etichetta: 'Matrimonio',
@@ -29,8 +52,17 @@ export const TIPI = {
     occhielloStaff: 'Richiesta di appuntamento · Matrimonio',
     richiestaStaff: 'Richiesta di appuntamento per un matrimonio: la coppia vuole venire a visitare sale e giardini.',
     daFare: 'contatta la coppia entro un giorno lavorativo per fissare data e ora della visita.',
+    data: 'Data del matrimonio',
   },
-} as const;
+  comunione: evento('Comunione', 'la Prima Comunione', 'comunione'),
+  cresima: evento('Cresima', 'la Cresima', 'cresima'),
+  battesimo: evento('Battesimo', 'il Battesimo', 'battesimo'),
+  anniversario: evento('Anniversario', 'l’anniversario', 'anniversario'),
+  laurea: evento('Laurea', 'la festa di laurea', 'laurea'),
+  compleanno: evento('Compleanno', 'il compleanno', 'compleanno'),
+  aziendale: evento('Meeting o cena aziendale', 'il meeting o la cena aziendale', 'aziendale'),
+  evento: evento('Altro evento', 'il tuo evento', 'evento'),
+} satisfies Record<string, DatiTipo>;
 export type Tipo = keyof typeof TIPI;
 export function leggiTipo(v: unknown): Tipo | null {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(TIPI, v) ? (v as Tipo) : null;
@@ -44,6 +76,7 @@ export interface Richiesta {
   telefono: string;
   data: string;      // gg/mm/aaaa oppure ''
   persone: number;   // 0 = non indicato
+  momento: string;   // «Pranzo», «Cena» o '' (solo eventi)
   messaggio: string;
   pagina: string;    // percorso da cui arriva, per lo staff
 }
@@ -66,6 +99,10 @@ export function leggiData(v: unknown): string {
 export function leggiPersone(v: unknown): number {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n >= 1 && n <= 1000 ? n : 0;
+}
+/** Pranzo o cena: elenco chiuso, qualsiasi altro valore diventa ''. */
+export function leggiMomento(v: unknown): string {
+  return v === 'pranzo' ? 'Pranzo' : v === 'cena' ? 'Cena' : '';
 }
 export function telefonoValido(v: string): boolean {
   return /^[+\d][\d\s./-]{5,24}$/.test(v) && v.replace(/\D/g, '').length >= 6;
@@ -107,7 +144,9 @@ function righe(r: Richiesta): [string, string][] {
     ['Nome', `${r.nome} ${r.cognome}`],
     ['Email', r.email],
     ['Telefono', r.telefono],
-    ['Data del matrimonio', r.data || 'ancora da definire'],
+    ...(r.tipo === 'matrimonio' ? [] : [['Evento', TIPI[r.tipo].etichetta] as [string, string]]),
+    [TIPI[r.tipo].data, r.data || 'ancora da definire'],
+    ...(r.momento ? [['Pranzo o cena', r.momento] as [string, string]] : []),
     ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],
   ];
 }

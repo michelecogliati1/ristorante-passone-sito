@@ -1,0 +1,53 @@
+---
+// Richiesta di preventivo per un evento arrivata (piano §4): una pagina per tipo,
+// /grazie/preventivo-comunione/, -cresima/, … -evento/ (Altro evento, dall'hub).
+// Il matrimonio ha la sua pagina (appuntamento), qui esclusa.
+// L'evento richiesta_preventivo parte una volta sola, se c'è il segno del modulo; nel dataLayer
+// solo tipo, persone e mese, mai dati personali.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import { CONTATTI } from '../../../data/contatti';
+import { TIPI } from '../../../lib/preventivo';
+import { TIPI_EVENTO } from '../../../data/eventi';
+
+export function getStaticPaths() {
+  return Object.keys(TIPI).filter((t) => t !== 'matrimonio').map((tipo) => ({ params: { tipo } }));
+}
+const { tipo } = Astro.params as { tipo: keyof typeof TIPI };
+const dati = TIPI[tipo];
+// torna alla pagina dell'evento, o all'hub per «Altro evento»
+const pagina = TIPI_EVENTO.find((t) => t.tipo === tipo);
+const ritorno = pagina ? { href: pagina.href, testo: `Torna a ${pagina.titolo.toLowerCase()}` } : { href: '/eventi/', testo: 'Torna agli eventi' };
+---
+<Layout title={`Richiesta ricevuta · ${dati.etichetta} · Ristorante Passone`} description={`Abbiamo ricevuto la tua richiesta di preventivo (${dati.etichetta.toLowerCase()}) al Ristorante Passone.`} noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="grazie">
+      <p class="occhiello">Eventi al Passone</p>
+      <h1>Abbiamo ricevuto la tua richiesta</h1>
+      <p class="t-lead">Grazie! Entro due giorni lavorativi ti mandiamo una proposta con il menù e la sala più adatti. <span data-conferma>Ti abbiamo mandato anche un’email di riepilogo.</span></p>
+      <ul class="grazie__note">
+        <li>Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
+        <li>Per qualsiasi cosa chiamaci al {CONTATTI.telefono} o scrivici su WhatsApp.</li>
+      </ul>
+      <div class="gruppo-bottoni">
+        <a class="btn" href={ritorno.href}>{ritorno.testo}</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">Scrivici su WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline define:vars={{ tipo }}>
+  (function () {
+    var segno = sessionStorage.getItem('richiesta-preventivo');
+    if (!segno) return;
+    sessionStorage.removeItem('richiesta-preventivo');
+    var d = {};
+    try { d = JSON.parse(segno); } catch (e) {}
+    if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
+    (window.dataLayer = window.dataLayer || []).push({ event: 'richiesta_preventivo', tipo_evento: d.tipo || tipo, persone: d.persone || 0, mese_evento: d.mese || '' });
+  })();
+</script>

@@ -1,0 +1,21 @@
+---
+// Lauree — Figma v2, «Lauree — Desktop» 249:37670. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
+import PaginaEvento from '../../../components/PaginaEvento.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<PaginaEvento
+  slug="lauree"
+  breve="Lauree"
+  titolo="Feste di laurea al Ristorante Passone"
+  lead="Brinda al traguardo con amici e famiglia"
+  intro="Dopo la proclamazione, un aperitivo e un pranzo o una cena per festeggiare con chi vi ha accompagnato."
+  descrizione="La festa di laurea al Ristorante Passone di Montevecchia: aperitivo e brindisi, pranzo o cena di stagione e la torta di laurea della nostra pasticceria. Richiedi un preventivo."
+  hero={{ file: 'lauree', alt: 'Bollicine nel secchiello e fiori sul tavolo del buffet in giardino', avviso: 'Placeholder da cambiare' }}
+  barra="La tua festa di laurea"
+>
+  <BoxNumerati id="proposte-titolo" titolo="Come la festeggiamo" voci={[
+    { titolo: 'Aperitivo e brindisi', testo: 'Bollicine e stuzzichini per accogliere amici e parenti.' },
+    { titolo: 'Pranzo o cena', testo: 'Un menù di stagione, adattato a vegetariani e allergie.' },
+    { titolo: 'La torta di laurea', testo: 'Dalla nostra pasticceria, con la corona d’alloro se volete.' },
+  ]} />
+</PaginaEvento>

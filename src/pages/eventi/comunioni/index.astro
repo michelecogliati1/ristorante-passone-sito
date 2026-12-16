@@ -1,0 +1,24 @@
+---
+// Comunioni — Figma v2, «Comunioni — Desktop» 249:35673. Pagina server con cache della CDN (5 minuti) per gli esempi di menù,
+// che arrivano dal foglio «Menù eventi», scheda «comunioni» (src/lib/menu-eventi.ts).
+export const prerender = false;
+import PaginaEvento from '../../../components/PaginaEvento.astro';
+import FestaEvento from '../../../components/FestaEvento.astro';
+import { leggiMenuEvento, cacheMenu } from '../../../lib/menu-eventi';
+
+const { ok, menu } = await leggiMenuEvento('comunioni');
+Astro.response.headers.set('Cache-Control', cacheMenu(ok));
+---
+<PaginaEvento
+  slug="comunioni"
+  breve="Comunioni"
+  titolo="La Prima Comunione al Ristorante Passone"
+  lead="La Prima Comunione, una festa per tutta la famiglia"
+  intro="Un giorno di famiglia, attorno alla tavola. Scegliete uno dei nostri menù di stagione: lo adattiamo ai gusti di tutti, bambini e allergie compresi."
+  descrizione="La Prima Comunione al Ristorante Passone di Montevecchia: menù di stagione su misura, tavolo delle bomboniere, torta della nostra pasticceria e giardino per i bambini. Richiedi un preventivo."
+  hero={{ file: 'comunioni', alt: 'Confetti bianchi nelle scatole di vetro, fra i petali di rosa' }}
+  menu={{ titolo: 'Il menù per la tua comunione', voci: menu }}
+  barra="La tua Prima Comunione"
+>
+  <FestaEvento festa="delle comunioni" />
+</PaginaEvento>

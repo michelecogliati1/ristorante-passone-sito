@@ -1,0 +1,21 @@
+---
+// Compleanni — Figma v2, «Compleanni — Desktop» 249:36871. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
+import PaginaEvento from '../../../components/PaginaEvento.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<PaginaEvento
+  slug="compleanni"
+  breve="Compleanni"
+  titolo="Compleanni al Ristorante Passone"
+  lead="Soffia le candeline con stile, in sala o in giardino"
+  intro="Dal primo compleanno ai novanta: pasta fresca, risotti, secondi di terra e di mare e la torta con le candeline."
+  descrizione="Il compleanno al Ristorante Passone di Montevecchia: un menù per tutte le età, il giardino per i bambini e la torta con le candeline della nostra pasticceria. Richiedi un preventivo."
+  hero={{ file: 'compleanni', alt: 'Torta decorata con fiori di ortensia', avviso: 'Placeholder da cambiare' }}
+  barra="Il tuo compleanno"
+>
+  <BoxNumerati id="proposte-titolo" titolo="Come lo festeggiamo" voci={[
+    { titolo: 'Per tutte le età', testo: 'Il menù si adatta agli invitati, dai più piccoli ai nonni.' },
+    { titolo: 'Giardino per i bambini', testo: 'Spazio all’aperto per giocare mentre i grandi restano a tavola.' },
+    { titolo: 'La torta con le candeline', testo: 'Dalla nostra pasticceria, nel gusto che preferite.' },
+  ]} />
+</PaginaEvento>

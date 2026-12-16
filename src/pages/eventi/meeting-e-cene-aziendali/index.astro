@@ -1,0 +1,35 @@
+---
+// Meeting e cene aziendali — Figma v2, «Meeting e cene aziendali — Desktop» 198:16120. Pagina server con cache della CDN (5 minuti) per gli esempi di menù,
+// che arrivano dal foglio «Menù eventi», scheda «meeting-e-cene-aziendali» (src/lib/menu-eventi.ts).
+export const prerender = false;
+import PaginaEvento from '../../../components/PaginaEvento.astro';
+import SaleEvento from '../../../components/SaleEvento.astro';
+import { leggiMenuEvento, cacheMenu } from '../../../lib/menu-eventi';
+
+const { ok, menu } = await leggiMenuEvento('meeting-e-cene-aziendali');
+Astro.response.headers.set('Cache-Control', cacheMenu(ok));
+---
+<PaginaEvento
+  slug="meeting-e-cene-aziendali"
+  breve="Meeting e cene aziendali"
+  titolo="Meeting e cene aziendali al Passone"
+  lead="Organizza il tuo evento aziendale su misura"
+  intro="Una sala attrezzata nel verde e un menù per il tuo team: si lavora bene e si mangia meglio."
+  descrizione="Meeting, convegni e cene aziendali al Ristorante Passone di Montevecchia: sala conferenze attrezzata, coffee break e menù per il tuo team nel Parco del Curone. Richiedi un preventivo."
+  hero={{ file: 'meeting-e-cene-aziendali', alt: 'La sala conferenze con il tavolo a ferro di cavallo sotto la volta in mattoni' }}
+  menu={{ titolo: 'Alcuni esempi di menù per la tua cena aziendale', voci: menu }}
+  barra="Il tuo evento aziendale"
+>
+  <section class="eventi-servizi" slot="dopo" aria-labelledby="servizi-titolo">
+    <div class="matrimoni-sezione__testa">
+      <p class="occhiello">Per le aziende</p>
+      <h2 id="servizi-titolo">Servizi inclusi</h2>
+    </div>
+    <ul class="eventi-servizi__elenco">
+      {['Videoproiettore e telo', 'Wi-Fi', 'Cartellette e penne', 'Bevande e coffee break'].map((s) => (
+        <li><img src="/img/icone/freccia-destra-oro.svg" width="18" height="18" alt="" /> {s}</li>
+      ))}
+    </ul>
+  </section>
+  <SaleEvento slot="dopo" titolo="Le nostre sale per il tuo evento" occhiello="Spazi" />
+</PaginaEvento>

@@ -1,0 +1,28 @@
+---
+// Battesimi — Figma v2, «Battesimi — Desktop» 198:14766. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
+import PaginaEvento from '../../../components/PaginaEvento.astro';
+import BoxNumerati from '../../../components/BoxNumerati.astro';
+---
+<PaginaEvento
+  slug="battesimi"
+  breve="Battesimi"
+  titolo="Battesimo al Ristorante Passone"
+  lead="Celebra la vita nel cuore della natura"
+  intro="Il primo giorno di festa del vostro bambino, nel verde del Parco del Curone."
+  descrizione="Il Battesimo al Ristorante Passone di Montevecchia: menù di stagione, rinfresco in giardino, confettata e tavolo delle bomboniere nel Parco del Curone. Richiedi un preventivo."
+  hero={{ file: 'battesimi', alt: 'Confetti rosa e verdi nel vaso di vetro, sul tavolo della confettata' }}
+  barra="Il Battesimo del tuo bambino"
+>
+  <BoxNumerati id="proposte-titolo" titolo="Scopri le nostre proposte" voci={[
+    { titolo: 'Menù primavera estate', testo: 'Piatti leggeri con i prodotti della stagione calda.' },
+    { titolo: 'Menù autunno inverno', testo: 'I sapori robusti della tradizione, per i mesi freddi.' },
+    { titolo: 'Menù rinfresco', testo: 'Un buffet in giardino, tra lievitati e fritture.' },
+    { titolo: 'Allestimento confettata', testo: 'Confetti classici e originali, allestiti sul vostro stile.' },
+    { titolo: 'Allestimento tavolo bomboniere', testo: 'Piante aromatiche o prodotti del territorio, da portare a casa.' },
+  ]} />
+  {/* NOTA DI LAVORO, da togliere prima di andare online (richiesta del 16/12/2026) */}
+  <aside class="nota-revisione nota-revisione--pagina" aria-label="Nota di lavoro">
+    <p class="nota-revisione__etichetta">Nota interna · da valutare</p>
+    <p>Da valutare: aggiungere anche qui degli esempi di menù, come per comunioni e cresime. Se sì, basta una scheda «battesimi» nel foglio «Menù eventi» e i menù compaiono qui, con il titolo «Il menù per il tuo battesimo».</p>
+  </aside>
+</PaginaEvento>

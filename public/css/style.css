@@ -16,7 +16,8 @@
      9–16. Kit, testata, card, fascia CTA, piede, homepage, pagine di servizio, moduli
      17. Cene a tema, popup, banner degli avvisi
      18. Menù alla carta
-     19. Matrimoni
+     19. Matrimoni (19b sottopagine)
+     20. Eventi e cerimonie
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -789,6 +790,16 @@ html.menu-aperto { overflow: hidden; }
 }
 .campo input:focus-visible { outline: 2px solid var(--colore-focus); outline-offset: 1px; }
 .campo input[aria-invalid="true"] { border-color: var(--colore-errore); }
+/* Tendine (tipo di evento, pranzo o cena): come i campi, con la freccia del Kit */
+.campo select {
+  height: var(--campo-h); padding: 0 calc(var(--s4) + 28px) 0 var(--s4);
+  font: inherit; color: var(--colore-inchiostro); cursor: pointer;
+  background: var(--colore-carta) url("/img/icone/freccia-giu.svg") no-repeat right var(--s4) center / 18px;
+  border: 1px solid var(--colore-bordo-campo); border-radius: var(--r-s);
+  -webkit-appearance: none; appearance: none;
+}
+.campo select:focus-visible { outline: 2px solid var(--colore-focus); outline-offset: 1px; }
+.campo select[aria-invalid="true"] { border-color: var(--colore-errore); }
 .campo__errore { display: none; font-size: var(--t-small); color: var(--colore-errore); }
 .campo__errore--visibile { display: block; }
 
@@ -1427,4 +1438,107 @@ html.popup-aperto { overflow: hidden; }
 @media (max-width: 600px) {
   .box-numerato { padding: var(--s5); }
   .nota-servizio .btn { width: 100%; }
+}
+
+/* ═══ 20. Eventi e cerimonie (Figma 214:28250 hub, 249:35673 comunioni, 198:16120 aziende…) ═══ */
+/* Hub: «Vi sposate?» in un box lino come la nota dei servizi */
+.eventi-rimando { margin-block: var(--s5) var(--s2); }
+.eventi-rimando > div { display: flex; flex-direction: column; gap: var(--s2); }
+.eventi-rimando .btn { flex: none; }
+.passi--tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.eventi-passi { padding-top: var(--s7); }
+
+/* Le sale per il tuo evento: fascia lino a tutta larghezza, carosello con le frecce */
+.eventi-sale {
+  display: flex; flex-direction: column; gap: 40px;
+  padding: var(--s9) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
+  background: var(--colore-lino);
+}
+.eventi-sale__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); }
+.eventi-sale__traccia {
+  list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s5);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.eventi-sale__traccia::-webkit-scrollbar { display: none; }
+.eventi-sale__traccia li { flex: 0 0 calc((100% - 3 * var(--s5)) / 4); scroll-snap-align: start; display: flex; }
+.eventi-sale__traccia .card-servizio { width: 100%; }
+.eventi-sale + .pallini, .eventi-sale .pallini { margin-top: 0; }
+
+/* «Il vostro angolo di festa»: foto a filo a sinistra, testo a destra */
+.eventi-festa { display: grid; grid-template-columns: 41.667% 1fr; align-items: center; margin-top: var(--s7); }
+.eventi-festa__cornice { position: relative; }
+.eventi-festa__foto { display: block; width: 100%; height: 460px; object-fit: cover; }
+.eventi-festa__testo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); padding: 72px 152px 72px 88px; }
+.eventi-festa__testo p:not(.occhiello) { margin: 0; line-height: 1.6; }
+.eventi-festa__punti { list-style: none; margin: var(--s2) 0 var(--s3); padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.eventi-festa__punti li { display: flex; align-items: center; gap: var(--s3); }
+
+/* Esempi di menù: pillole delle stagioni e card con il medaglione */
+.eventi-menu { padding-block: var(--s9) var(--s7); }
+.eventi-menu__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); flex-wrap: wrap; }
+.pillole { display: inline-flex; gap: var(--s1); padding: var(--s1); border-radius: var(--r-pill); background: var(--colore-lino); }
+.pillola {
+  min-height: var(--tocco-min); padding: 0 var(--s5); border: 0; border-radius: var(--r-pill); cursor: pointer;
+  background: none; font: inherit; font-size: var(--t-small); font-weight: 600; color: var(--colore-link);
+}
+.pillola[aria-selected="true"] { background: var(--colore-azione); color: var(--colore-bianco); }
+.pillola:focus-visible { outline: 2px solid var(--colore-focus); outline-offset: 2px; }
+.eventi-menu__griglia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); align-items: stretch; }
+.eventi-menu__griglia--due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eventi-menu__griglia[hidden] { display: none; }
+.menu-evento { display: flex; flex-direction: column; overflow: hidden; background: var(--colore-bianco); border: var(--bordo-card); border-radius: var(--r-card); }
+.menu-evento__testa { display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s6) var(--s5) var(--s5); background: var(--colore-lino); text-align: center; }
+.menu-evento__medaglione { display: flex; align-items: center; gap: var(--s3); }
+.menu-evento__medaglione::before, .menu-evento__medaglione::after { content: ""; width: 36px; height: 1px; background: var(--o-300); }
+.menu-evento__medaglione span {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--colore-carta); border: 1px solid var(--o-300);
+  font-family: var(--font-display); font-size: 1.875rem; line-height: 1; color: var(--colore-link);
+}
+.menu-evento__nome { font-size: var(--t-h3); line-height: 1.2; }
+.menu-evento__portate { margin: 0; padding: var(--s5) var(--s5) var(--s6); display: flex; flex-direction: column; gap: var(--s4); text-align: center; }
+.menu-evento__portata { display: flex; flex-direction: column; gap: 4px; }
+.menu-evento__portata dt { color: var(--colore-link); }
+.menu-evento__portata dd { margin: 0; font-size: var(--t-small); line-height: 1.55; }
+.eventi-menu__nota { margin: 0; }
+
+/* Servizi inclusi per le aziende: fascia lino con le voci in fila */
+.eventi-servizi {
+  display: flex; flex-direction: column; gap: var(--s5);
+  padding: var(--s8) max(var(--margine-pagina), calc((100% - var(--pagina-max)) / 2 + var(--margine-pagina)));
+  background: var(--colore-lino);
+}
+.eventi-servizi__elenco { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s7); }
+.eventi-servizi__elenco li { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.eventi-servizi + .eventi-sale { background: var(--colore-fondo); }
+
+@media (max-width: 1200px) and (min-width: 901px) {
+  .eventi-sale__traccia li { flex-basis: calc((100% - 2 * var(--s5)) / 3); }
+  .eventi-festa__testo { padding-inline: var(--s7); }
+}
+@media (max-width: 900px) {
+  .passi--tre { grid-template-columns: 1fr; }
+  .eventi-sale { padding-block: var(--s8); gap: var(--s5); }
+  .eventi-sale .frecce { display: none; }
+  .eventi-sale__traccia { margin-inline: calc(-1 * var(--margine-pagina)); padding-inline: var(--margine-pagina); scroll-padding-inline: var(--margine-pagina); gap: var(--s4); }
+  .eventi-sale__traccia li { flex: 0 0 296px; }
+  .eventi-festa { grid-template-columns: 1fr; }
+  .eventi-festa__foto { height: auto; aspect-ratio: 39 / 28; }
+  .eventi-festa__testo { padding: var(--s7) var(--margine-pagina); }
+  .eventi-menu { padding-block: var(--s8) var(--s6); }
+  .eventi-menu__griglia, .eventi-menu__griglia--due {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 296px; gap: var(--s4);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--margine-pagina)); padding: 0 var(--margine-pagina) var(--s3);
+    scroll-padding-inline: var(--margine-pagina);
+  }
+  .menu-evento { scroll-snap-align: start; }
+  .eventi-servizi { padding-block: var(--s7); }
+  .eventi-servizi__elenco { flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .pillole { width: 100%; }
+  .pillola { flex: 1; padding-inline: var(--s3); }
+  .eventi-rimando .btn { width: 100%; }
 }
