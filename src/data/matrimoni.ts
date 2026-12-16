@@ -23,7 +23,7 @@ export const SERVIZI: Record<string, { file: string; alt: string; testo?: string
   'tavolo-degli-sposi': { file: 'tavolo-degli-sposi-affresco', alt: 'Il tavolo degli sposi con le sedie rosse sotto l’affresco', testo: 'Il tavolo d’onore, con fiori e dettagli coordinati.' },
   'centri-tavola-e-fiori': { file: 'centri-tavola-e-fiori', alt: 'Centrotavola di rose rosse', testo: 'Composizioni floreali abbinate al bouquet e ai colori.' },
   'tabellone-segnaposti': { file: 'tabellone-segnaposti', alt: 'Tabellone dei segnaposti con i nomi dei tavoli', testo: 'Tableau e segnaposto coordinati con la grafica delle nozze.', avviso: PLACEHOLDER },
-  'confettata': { file: 'confettata-calle', alt: 'La confettata con i vasi di confetti e le calle', testo: 'Il buffet di confetti, allestito e servito per gli ospiti.', avviso: PLACEHOLDER },
+  'confettata': { file: 'confettata-calle', alt: 'La confettata con i vasi di confetti e le calle', testo: 'Il buffet di confetti, allestito e servito per gli ospiti.' },
   'bomboniere': { file: 'bomboniere', alt: 'Bomboniere confezionate con fiori e tulle', testo: 'Idee e allestimento del tavolo delle bomboniere.' },
   'wedding-planner': { file: 'wedding-planner', alt: 'Le amiche della sposa con i palloncini nel parco', testo: 'Professionisti di fiducia per seguire ogni dettaglio.', avviso: PLACEHOLDER },
   'musica-e-ballo': { file: 'musica-e-ballo', alt: 'Gli sposi ballano in sala', testo: 'Musicisti e dj di fiducia, e lo spazio giusto per il ballo.', avviso: PLACEHOLDER },

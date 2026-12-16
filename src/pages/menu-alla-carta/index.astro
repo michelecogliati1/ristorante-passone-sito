@@ -12,7 +12,7 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
-import FasciaCta from '../../components/FasciaCta.astro';
+import BarraPrenotaTavolo from '../../components/BarraPrenotaTavolo.astro';
 import { PRENOTA_HREF } from '../../data/navigazione';
 import { ALLERGENI } from '../../data/menu-alla-carta';
 import { leggiMenu } from '../../lib/menu';
@@ -44,7 +44,7 @@ const galleria = [
   <Testata />
   <main id="contenuto">
 
-    <section class="cene-hero sezione--cerimonie">
+    <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
         <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Menù alla carta</li></ol></nav>
         <p class="occhiello">Menù alla carta · Piatti di stagione</p>
@@ -109,11 +109,9 @@ const galleria = [
       </div>
     </section>
 
-    <section class="invito">
-      <FasciaCta titolo="Prenota il tuo tavolo" />
-    </section>
 
   </main>
+  <BarraPrenotaTavolo posizione="barra-menu-alla-carta" />
   <Piede />
 
   <script is:inline>

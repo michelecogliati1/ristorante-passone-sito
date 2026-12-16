@@ -40,15 +40,16 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
     </div>
 
     <form class="popup__modulo" data-modulo-prenota novalidate>
+      <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
       <div class="popup__griglia">
-        <div class="campo"><label for="p-nome">Nome</label><input id="p-nome" name="nome" autocomplete="given-name" maxlength="60" required /><p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p></div>
-        <div class="campo"><label for="p-cognome">Cognome</label><input id="p-cognome" name="cognome" autocomplete="family-name" maxlength="60" required /><p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p></div>
-        <div class="campo"><label for="p-telefono">Telefono</label><input id="p-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><p class="campo__errore" data-errore="telefono">Scrivi un numero valido: serve se la serata cambia.</p></div>
-        <div class="campo"><label for="p-email">Email</label><input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required /><p class="campo__errore" data-errore="email">Controlla l’indirizzo: ti mandiamo lì la conferma.</p></div>
+        <div class="campo"><label for="p-nome">Nome <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-nome" name="nome" autocomplete="given-name" maxlength="60" required /><p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p></div>
+        <div class="campo"><label for="p-cognome">Cognome <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-cognome" name="cognome" autocomplete="family-name" maxlength="60" required /><p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p></div>
+        <div class="campo"><label for="p-telefono">Telefono <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><p class="campo__errore" data-errore="telefono">Scrivi un numero valido: serve se la serata cambia.</p></div>
+        <div class="campo"><label for="p-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required /><p class="campo__errore" data-errore="email">Controlla l’indirizzo: ti mandiamo lì la conferma.</p></div>
       </div>
 
       <div class="campo">
-        <span class="campo__etichetta" id="p-persone-etichetta">Persone</span>
+        <span class="campo__etichetta" id="p-persone-etichetta">Persone <span class="obbligatorio" aria-hidden="true">*</span></span>
         <div class="contatore" role="group" aria-labelledby="p-persone-etichetta">
           <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Una persona in meno</span></button>
           <output data-persone aria-live="polite">2</output>
@@ -58,7 +59,7 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
       </div>
 
       <fieldset class="popup__domande">
-        <legend>Prima di prenotare</legend>
+        <legend>Prima di prenotare <span class="obbligatorio" aria-hidden="true">*</span></legend>
         {DOMANDE.map((d) => (
           <div class="popup__domanda" data-domanda={d.id} data-breve={d.breve}>
             <span id={`p-q-${d.id}`}>{d.testo}</span>
@@ -86,7 +87,7 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione.</span>
+          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione. <span class="obbligatorio" aria-hidden="true">*</span></span>
         </label>
         <p class="campo__errore" data-errore="privacy">Per prenotare serve il consenso.</p>
         <div class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label></div>

@@ -5,7 +5,7 @@ import Layout from '../layouts/Layout.astro';
 import Testata from '../components/Testata.astro';
 import Piede from '../components/Piede.astro';
 import CardServizio from '../components/CardServizio.astro';
-import FasciaCta from '../components/FasciaCta.astro';
+import BarraPrenotaTavolo from '../components/BarraPrenotaTavolo.astro';
 import { CONTATTI } from '../data/contatti';
 import { PRENOTA_HREF } from '../data/navigazione';
 
@@ -41,7 +41,7 @@ const galleria = [
   <Testata />
   <main id="contenuto">
 
-    <section class="hero-home">
+    <section class="hero-home" data-hero>
       <img class="hero-home__foto" src={`${H}sala-ingresso${N}-hero.webp`} width="900" height="600" alt="L’ingresso del Ristorante Passone con la scala e il bancone" fetchpriority="high" />
       <div class="hero-home__testo">
         <p class="occhiello">Montevecchia · Dal 1953</p>
@@ -122,10 +122,8 @@ const galleria = [
       </div>
     </section>
 
-    <section class="invito">
-      <FasciaCta />
-    </section>
   </main>
+  <BarraPrenotaTavolo posizione="barra-home" />
   <Piede />
 
   <script is:inline>

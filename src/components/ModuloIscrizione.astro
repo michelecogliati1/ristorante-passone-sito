@@ -13,31 +13,32 @@ const { fonte = 'sito', id = 'modulo-iscrizione' } = Astro.props;
 const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
 ---
 <form class="modulo-iscrizione" id={id} data-iscrizione data-fonte={fonte} novalidate>
+  <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
   <div class="modulo-iscrizione__griglia">
     <div class="campo">
-      <label for={`${id}-nome`}>Nome</label>
+      <label for={`${id}-nome`}>Nome <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-nome`} name="nome" type="text" autocomplete="given-name" maxlength="60" required />
       <p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p>
     </div>
     <div class="campo">
-      <label for={`${id}-cognome`}>Cognome</label>
+      <label for={`${id}-cognome`}>Cognome <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-cognome`} name="cognome" type="text" autocomplete="family-name" maxlength="60" required />
       <p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p>
     </div>
     <div class="campo">
-      <label for={`${id}-email`}>Email</label>
+      <label for={`${id}-email`}>Email <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required />
       <p class="campo__errore" data-errore="email">Controlla l’indirizzo email.</p>
     </div>
     <div class="campo">
-      <label for={`${id}-whatsapp`}>Cellulare WhatsApp</label>
+      <label for={`${id}-whatsapp`}>Cellulare WhatsApp <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-whatsapp`} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="351 123 4567" required />
       <p class="campo__errore" data-errore="whatsapp">Scrivi un cellulare, anche con il prefisso +39.</p>
     </div>
   </div>
 
   <fieldset class="modulo-iscrizione__preferenze">
-    <legend>Cosa vuoi ricevere</legend>
+    <legend>Cosa vuoi ricevere <span class="obbligatorio" aria-hidden="true">*</span></legend>
     {PREFERENZE.map((p) => (
       <label class="scelta">
         <input type="checkbox" name="preferenze" value={p.attributo} checked={p.attributo === preselezionata} />
@@ -49,7 +50,7 @@ const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
 
   <label class="scelta scelta--privacy">
     <input type="checkbox" name="privacy" required />
-    <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio.</span>
+    <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio. <span class="obbligatorio" aria-hidden="true">*</span></span>
   </label>
   <p class="campo__errore" data-errore="privacy">Serve il consenso per poterti scrivere.</p>
 

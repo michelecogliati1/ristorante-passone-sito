@@ -375,6 +375,7 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
   display: inline-flex; align-items: center; gap: var(--s2);
   font-size: var(--t-small); font-weight: 600; line-height: 1.6;
   color: var(--colore-inchiostro); text-decoration: none;
+  position: relative; border: var(--bordo-card);
 }
 .testata__contatti a:hover { color: var(--colore-link); }
 .testata__logo img { width: 174px; height: auto; transition: width var(--t-std) var(--ease); }
@@ -715,7 +716,9 @@ html.menu-aperto { overflow: hidden; }
   .galleria__traccia { --fine-galleria: var(--margine-pagina); }
   .galleria__traccia li { flex-basis: 300px; }
   .galleria__traccia img { width: 300px; height: 400px; }
-  .galleria__freccia { display: none; }
+  .galleria__freccia { width: 44px; height: 44px; }
+  .galleria__freccia--indietro { left: var(--s3); }
+  .galleria__freccia--avanti { right: var(--s3); }
   .invito { padding: var(--s6) var(--margine-pagina) var(--s8); }
 }
 .piede__contatti a { overflow-wrap: anywhere; }
@@ -894,9 +897,9 @@ html.menu-aperto { overflow: hidden; }
 .galleria__intestazione--sinistra { text-align: left; max-width: var(--pagina-max); margin-inline: auto; }
 .galleria__intestazione--sinistra .t-lead { max-width: 640px; margin-top: var(--s3); }
 
-/* Archivio: riquadro amaranto con le card delle serate passate */
+/* Archivio: card delle serate passate sul fondo chiaro (niente riquadro amaranto dal 16/12/2026) */
 .cene-archivio { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s9) var(--margine-pagina); }
-.cene-archivio__riquadro { border-radius: var(--r-m); padding: var(--s7) 56px 56px; }
+.cene-archivio__riquadro { padding: 0; }
 .cene-archivio__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s5); margin-bottom: var(--s6); }
 .cene-archivio__testa h2 { margin-top: var(--s2); }
 .cene-archivio__traccia, .cene-cantine__traccia {
@@ -927,6 +930,15 @@ html.menu-aperto { overflow: hidden; }
 .freccia-tonda--scura { border-color: var(--o-300); }
 .freccia-tonda:hover { background: color-mix(in srgb, var(--o-300) 20%, transparent); }
 
+/* Pallini sotto i caroselli (public/js/caroselli.js): dove si è nello scorrimento */
+.pallini { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; margin-top: var(--s5); padding-inline: var(--margine-pagina); }
+.pallini[hidden] { display: none; }
+.pallini__voce { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pallini__voce::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--colore-pietra); transition: width .2s, background .2s; }
+.pallini__voce--attiva::before { width: 20px; border-radius: 4px; background: var(--colore-azione); }
+.sezione--scura .pallini__voce::before { background: color-mix(in srgb, var(--colore-champagne) 45%, transparent); }
+.sezione--scura .pallini__voce--attiva::before { background: var(--colore-oro-luce); }
+
 /* Cantine: carosello di loghi */
 .cene-cantine { padding: var(--s9) var(--margine-pagina); }
 .cene-cantine__testa { max-width: var(--pagina-max); margin: 0 auto var(--s7); }
@@ -947,6 +959,17 @@ html.menu-aperto { overflow: hidden; }
 .barra-prenota[hidden] { display: none; }
 .barra-prenota .btn { flex: none; white-space: nowrap; }
 .barra-prenota__titolo { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.2; color: var(--colore-oro-luce); }
+
+/* Barra «Prenota un tavolo» (homepage, Menù alla carta): su mobile Prenota più telefono e WhatsApp */
+.barra-tavolo__azioni { display: flex; align-items: center; gap: var(--s3); }
+.barra-tavolo__breve, .barra-tavolo__icona { display: none; }
+.barra-tavolo__icona { place-items: center; width: 44px; height: 44px; border: 1px solid var(--colore-oro-luce); border-radius: 50%; }
+@media (max-width: 600px) {
+  .barra-tavolo .barra-prenota__testo, .barra-tavolo__lungo { display: none; }
+  .barra-tavolo__breve { display: inline; }
+  .barra-tavolo__icona { display: grid; }
+  .barra-tavolo { justify-content: center; }
+}
 
 /* Popup (dialog): prenotazione, anteprime, eventi dal foglio */
 .popup {
@@ -1032,13 +1055,11 @@ html.popup-aperto { overflow: hidden; }
   .menu-serata { padding: var(--s3) var(--s5) var(--s5); }
   .menu-serata__portata { grid-template-columns: 1fr; gap: var(--s2); }
   .cene-archivio { padding: 0; }
-  .cene-archivio__riquadro { border-radius: 0; padding: var(--s8) 0 var(--s8) var(--margine-pagina); }
+  .cene-archivio__riquadro { padding: var(--s8) 0 var(--s8) var(--margine-pagina); }
   .cene-archivio__testa { padding-right: var(--margine-pagina); }
-  .cene-archivio__testa .frecce { display: none; }
   .cene-archivio__traccia { padding-right: var(--margine-pagina); }
   .cene-archivio__traccia li { flex-basis: 78%; }
   .cene-cantine { padding-block: var(--s8); }
-  .cene-cantine .freccia-tonda { display: none; }
   .cene-cantine__traccia { gap: var(--s5); }
   .cene-cantine__traccia li { flex-basis: 150px; }
   .cene-cantine .logo-cantina { width: 150px; height: 60px; }
@@ -1162,6 +1183,10 @@ html.popup-aperto { overflow: hidden; }
 }
 .modulo-richiesta .campo input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .modulo-richiesta .campo input:disabled { opacity: .45; cursor: not-allowed; }
+/* Campi obbligatori: asterisco nell'etichetta e legenda in testa al modulo (cene a tema) */
+.obbligatorio { color: var(--colore-errore); font-weight: 700; }
+.legenda-obbligatori { margin: 0 0 var(--s3); font-size: var(--t-small); }
+.legenda-obbligatori span { color: var(--colore-errore); font-weight: 700; }
 /* «Ancora da definire» sotto data e ospiti: la casella resta una casella, non un campo */
 .campo .scelta input { height: 20px; padding: 0; border: 0; background: none; }
 .scelta--piccola { min-height: var(--tocco-min); align-items: center; font-size: var(--t-small); font-weight: 400; }

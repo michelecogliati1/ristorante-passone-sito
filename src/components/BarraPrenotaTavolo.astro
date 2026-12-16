@@ -1,0 +1,37 @@
+---
+// Barra fissa in basso per prenotare un tavolo (homepage e Menù alla carta, richiesta del 16/12/2026):
+// prende il posto della fascia «Ti aspettiamo al Passone» in fondo alla pagina.
+// Desktop: titolo, «Prenota un tavolo» e «Scrivici su WhatsApp». Mobile: «Prenota» più le icone di
+// telefono e WhatsApp, per chiamare o scrivere senza passare dai contatti.
+// Sparisce quando si vedono l'hero della pagina ([data-hero]) o il piede.
+// Da rivedere quando si potrà prenotare il tavolo online (piano, «Prenotazione tavoli online»).
+import { CONTATTI } from '../data/contatti';
+import { PRENOTA_HREF } from '../data/navigazione';
+interface Props { posizione: string }
+const { posizione } = Astro.props;
+---
+<div class="barra-prenota barra-tavolo sezione--scura" data-barra-tavolo hidden>
+  <div class="barra-prenota__testo">
+    <p class="barra-prenota__titolo">Ti aspettiamo al Passone</p>
+    <p class="t-small">Chiamaci o scrivici su WhatsApp.</p>
+  </div>
+  <div class="barra-tavolo__azioni">
+    <a class="btn btn--compatto" href={PRENOTA_HREF} data-traccia="prenota" data-posizione={posizione}><span class="barra-tavolo__lungo">Prenota un tavolo</span><span class="barra-tavolo__breve">Prenota</span></a>
+    <a class="btn btn--compatto btn--secondario-scuro barra-tavolo__lungo" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione={posizione}>Scrivici su WhatsApp</a>
+    <a class="barra-tavolo__icona" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione={posizione} data-telefono-link><img src="/img/icone/telefono-chiaro.svg" width="22" height="22" alt="" /><span class="solo-lettori">Chiamaci al {CONTATTI.telefono}</span></a>
+    <a class="barra-tavolo__icona" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione={posizione} data-whatsapp-link><img src="/img/icone/whatsapp-chiaro.svg" width="22" height="22" alt="" /><span class="solo-lettori">Scrivici su WhatsApp</span></a>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var b = document.querySelector('[data-barra-tavolo]');
+    var guarda = document.querySelectorAll('[data-hero], .piede');
+    if (!b || !('IntersectionObserver' in window)) return;
+    var visibili = new Set();
+    var io = new IntersectionObserver(function (voci) {
+      voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
+      b.hidden = visibili.size > 0;
+    });
+    guarda.forEach(function (n) { io.observe(n); });
+  })();
+</script>

@@ -114,6 +114,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     {conAvvisi && <PopupAnteprime />}
     {conAvvisi && <script is:inline src="/js/avvisi.js" defer></script>}
     {/* Segnalazioni di lavoro (foto provvisorie, note di revisione): da togliere a sito finito */}
+    <script is:inline src="/js/caroselli.js" defer></script>
     <script is:inline src="/js/da-sistemare.js" defer></script>
   </body>
 </html>

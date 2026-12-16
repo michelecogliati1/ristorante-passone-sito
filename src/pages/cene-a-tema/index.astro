@@ -154,16 +154,16 @@ const evento = serata && JSON.stringify({
 
     {passate.length > 0 && (
       <section class="cene-archivio" aria-labelledby="titolo-archivio">
-        <div class="cene-archivio__riquadro sezione--scura" data-scorrevole>
+        <div class="cene-archivio__riquadro" data-scorrevole>
           <div class="cene-archivio__testa">
             <div>
               <p class="occhiello">Archivio</p>
               <h2 id="titolo-archivio">Le serate passate</h2>
             </div>
-            {passate.length > 3 && (
+            {passate.length > 1 && (
               <div class="frecce">
-                <button class="freccia-tonda freccia-tonda--scura" type="button" data-scorri="-1" aria-label="Serate precedenti"><img src="/img/icone/freccia-sinistra-champagne.svg" width="20" height="20" alt="" /></button>
-                <button class="freccia-tonda freccia-tonda--scura" type="button" data-scorri="1" aria-label="Serate successive"><img src="/img/icone/freccia-destra-champagne.svg" width="20" height="20" alt="" /></button>
+                <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Serate precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+                <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Serate successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
               </div>
             )}
           </div>
