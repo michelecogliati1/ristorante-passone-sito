@@ -2,7 +2,7 @@
 // Meeting e cene aziendali 198:16120). Quelli veri stanno nel foglio «Menù eventi · Sito Ristorante
 // Passone», una scheda per evento (apps-script/menu-eventi/): questa copia si usa solo se il foglio
 // non risponde, e lo script del foglio la usa per riempire le schede la prima volta.
-// «Begamotto» nel Figma è scritto così: corretto in «Bergamotto», da confermare con la cucina.
+// «Begamotto» nel Figma era un refuso: «Bergamotto», confermato il 16/12/2026.
 
 export interface MenuEvento {
   nome: string;

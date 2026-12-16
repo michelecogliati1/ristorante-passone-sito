@@ -28,11 +28,11 @@
  * Solo lettura di testi già pubblici: niente codice segreto.
  *
  * MESSA ONLINE (una volta sola)
- * 1. Crea un foglio Google vuoto «Menù eventi · Sito Ristorante Passone» (stesso Drive
- *    del foglio dei menù). Estensioni → Apps Script: incolla questo file al posto di
- *    Codice.gs e salva.
- * 2. Esegui → «impianta» una volta e accetta le autorizzazioni: crea la scheda «Leggimi»
- *    e le tre schede degli eventi con i menù del Figma. Non tocca schede già piene.
+ * 1. Il foglio esiste già (creato il 16/12/2026 nel Drive di residencepassone@gmail.com, con
+ *    «Leggimi» e le tre schede piene). Estensioni → Apps Script: incolla questo file al posto
+ *    di Codice.gs e salva.
+ * 2. Esegui → «impianta» una volta e accetta le autorizzazioni. Non tocca le schede già piene:
+ *    serve ad autorizzare lo script e a ricreare una scheda se un giorno manca.
  * 3. Esegui il deployment → Nuovo deployment → Tipo «App web».
  *    Esegui come: Me. Chi può accedere: Chiunque. → Esegui il deployment.
  * 4. Copia l'URL che finisce con /exec e passalo a chi gestisce il sito: va su Vercel
