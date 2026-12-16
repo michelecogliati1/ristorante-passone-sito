@@ -1,0 +1,95 @@
+---
+// Pagina della sezione Chi siamo e delle sale (Figma v2, sezione 05: Chi siamo 199:16017,
+// Il ristorante 199:16930, La storia 199:17669, Le sale 199:18396, La cucina 199:19335,
+// La cantina 199:20070, Il parco e i giardini 199:20805, I dintorni 199:21561, Sala Zodiaco 199:22288).
+// Hero sul lino con la foto a destra, introduzione con «in breve», il contenuto proprio della pagina
+// (slot), la galleria, «Scopri il Passone» con gli altri capitoli.
+// Al posto della fascia «Ti aspettiamo al Passone» in fondo c'è la barra fissa per prenotare un
+// tavolo, come in homepage (richiesta del 16/12/2026).
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import CardServizio from './CardServizio.astro';
+import Galleria from './Galleria.astro';
+import BarraPrenotaTavolo from './BarraPrenotaTavolo.astro';
+import { PRENOTA_HREF } from '../data/navigazione';
+import { CAPITOLI, fotoChiSiamo, type Foto } from '../data/chi-siamo';
+
+interface Props {
+  /** briciole tra Home e la pagina, es. [['Chi siamo', '/chi-siamo/']] */
+  briciole: [string, string][];
+  breve: string;               // nome nelle briciole e nel titolo della scheda
+  titolo: string;              // H1
+  sottotitolo: string;
+  descrizione: string;         // meta description
+  hero: Foto;
+  introTitolo: string;
+  introTesto?: string;
+  numeri?: [string, string][];
+  galleria: Foto[];
+  /** capitolo da togliere da «Scopri il Passone» (quello della pagina) */
+  capitolo?: string;
+  /** false sull'hub, che ha già i sette capitoli */
+  scopri?: boolean;
+}
+const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleria, capitolo, scopri = true } = Astro.props;
+const HERO = fotoChiSiamo(hero.file);
+const altri = CAPITOLI.filter((c) => c.slug !== capitolo).slice(0, 6);
+const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+---
+<Layout title={`${breve} · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol>
+          <li><a href="/">Home</a></li>
+          {briciole.map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+          <li aria-current="page">{breve}</li>
+        </ol></nav>
+        <p class="occhiello">Chi siamo</p>
+        <h1>{titolo}</h1>
+        <p class="t-lead">{sottotitolo}</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={PRENOTA_HREF} data-traccia="cta_prenota" data-posizione="hero">Prenota un tavolo</a>
+          <a class="btn btn--secondario" href="/menu-alla-carta/">Scopri il menù</a>
+        </div>
+      </div>
+      <picture class="cene-hero__cornice">
+        <source media="(max-width: 900px)" srcset={fotoChiSiamo(`${hero.file}-mobile`)} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={hero.alt} fetchpriority="high" />
+        {hero.avviso && <span class="etichetta-placeholder">{hero.avviso}</span>}
+      </picture>
+    </section>
+
+    <section class="chi-intro" aria-labelledby="intro-titolo">
+      <h2 id="intro-titolo">{introTitolo}</h2>
+      {introTesto && <p class="t-lead">{introTesto}</p>}
+      {numeri && (
+        <ul class="in-breve">
+          {numeri.map(([n, t]) => <li><span class="in-breve__numero">{n}</span><span class="in-breve__testo">{t}</span></li>)}
+        </ul>
+      )}
+    </section>
+
+    <slot />
+
+    <Galleria foto={galleria} />
+
+    {scopri && (
+      <section class="matrimoni-sezione chi-scopri" aria-labelledby="scopri-titolo">
+        <div class="matrimoni-sezione__testa">
+          <p class="occhiello">Chi siamo</p>
+          <h2 id="scopri-titolo">Scopri il Passone</h2>
+        </div>
+        <div class="griglia-card">
+          {altri.map((c) => <CardServizio href={c.href} occhiello="Chi siamo" titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
+        </div>
+      </section>
+    )}
+
+  </main>
+  <BarraPrenotaTavolo posizione={posizione} />
+  <Piede />
+</Layout>

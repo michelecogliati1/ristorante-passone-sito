@@ -1,0 +1,106 @@
+---
+// /privacy-policy/, /cookie-policy/, /termini-condizioni/ — una vista per tre pagine, come
+// src/viste/PaginaLegale.astro della Corte. Cambiano solo il documento e due testi.
+//
+// Il documento iubenda si integra «nel testo» (iub-body-embed, iub-no-markup): il verificatore di
+// iubenda cerca il suo anchor e il suo loader, e il testo prende i token del sito. Due correzioni
+// al documento iniettato: <main> diventa <div> e i titoli scendono di un livello (un solo h1).
+// Se dopo sei secondi il documento non arriva, si mette l'iframe: un'informativa obbligatoria non
+// può dipendere solo da uno script di terzi. In locale il documento non arriva (controllo di
+// dominio di iubenda) e si vede l'iframe: è previsto.
+//
+// Senza documento (progetto iubenda non ancora creato, src/data/iubenda.ts) la pagina si
+// costruisce con il rimando all'email e resta in noindex.
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import { CONTATTI } from '../data/contatti';
+import { urlIubenda, type DocumentoLegale } from '../data/iubenda';
+
+interface Props { tipo: DocumentoLegale }
+const { tipo } = Astro.props;
+
+const TESTI = {
+  privacy: {
+    titolo: 'Privacy policy', etichetta: 'Privacy Policy',
+    lead: 'Come trattiamo i dati personali di chi visita il sito, prenota un tavolo o ci scrive per un evento.',
+    descrizione: 'Informativa privacy del Ristorante Passone di Montevecchia: quali dati raccogliamo, perché e come esercitare i tuoi diritti.',
+  },
+  cookie: {
+    titolo: 'Cookie policy', etichetta: 'Cookie Policy',
+    lead: 'Quali cookie usa il sito, a cosa servono e come cambiare le tue scelte in qualsiasi momento.',
+    descrizione: 'Cookie policy del Ristorante Passone di Montevecchia: cookie tecnici e, solo con il tuo consenso, di misurazione.',
+  },
+  termini: {
+    titolo: 'Termini e condizioni', etichetta: 'Termini e Condizioni',
+    lead: 'Le condizioni d’uso del sito e dei suoi moduli: prenotazioni, richieste di preventivo, iscrizione alle anteprime.',
+    descrizione: 'Termini e condizioni d’uso del sito del Ristorante Passone di Montevecchia.',
+  },
+}[tipo];
+const documento = urlIubenda(tipo);
+---
+<Layout title={`${TESTI.titolo} · Ristorante Passone`} description={TESTI.descrizione} noindex={!documento}>
+  <Testata />
+  <main id="contenuto">
+    <section class="legale" aria-labelledby="titolo-pagina">
+      <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">{TESTI.titolo}</li></ol></nav>
+      <p class="occhiello">Informazioni legali</p>
+      <h1 id="titolo-pagina">{TESTI.titolo}</h1>
+      <p class="t-lead">{TESTI.lead}</p>
+
+      {documento ? (
+        <>
+          <div class="riquadro-legale" id="iubenda-legale" data-documento={documento} data-titolo={TESTI.titolo}>
+            <a href={documento} class="iubenda-white iubenda-embed iub-no-markup iub-body-embed" title={TESTI.etichetta}>{TESTI.etichetta}</a>
+          </div>
+          <script is:inline type="text/javascript">
+(function (w,d) {var loader = function () {var s = d.createElement("script"), tag = d.getElementsByTagName("script")[0]; s.src="https://cdn.iubenda.com/iubenda.js"; tag.parentNode.insertBefore(s,tag);}; if(w.addEventListener){w.addEventListener("load", loader, false);}else if(w.attachEvent){w.attachEvent("onload", loader);}else{w.onload = loader;}})(window, document);
+          </script>
+          <script is:inline type="text/javascript">
+(function () {
+  var cont = document.getElementById("iubenda-legale");
+  if (!cont) return;
+  var sistemato = false;
+  function rinomina(el, tag) {
+    var nuovo = document.createElement(tag);
+    for (var i = 0; i < el.attributes.length; i++) nuovo.setAttribute(el.attributes[i].name, el.attributes[i].value);
+    nuovo.innerHTML = el.innerHTML;
+    el.parentNode.replaceChild(nuovo, el);
+  }
+  function sistema() {
+    var doc = cont.querySelector("#iub-legalDoc") || (cont.querySelector("h1,h2,h3,h4,h5") ? cont : null);
+    if (!doc) return false;
+    var i, n, main = doc.querySelectorAll("main");
+    for (i = 0; i < main.length; i++) rinomina(main[i], "div");
+    var livelli = ["h5", "h4", "h3", "h2", "h1"];
+    for (i = 0; i < livelli.length; i++) {
+      var trovati = doc.querySelectorAll(livelli[i]);
+      for (n = 0; n < trovati.length; n++) rinomina(trovati[n], "h" + (parseInt(livelli[i].charAt(1), 10) + 1));
+    }
+    return true;
+  }
+  function ripiego() {
+    if (sistemato || cont.querySelector("h1,h2,h3,h4,h5") || cont.querySelector("iframe")) return;
+    var f = document.createElement("iframe");
+    f.src = cont.getAttribute("data-documento");
+    f.title = cont.getAttribute("data-titolo") || "";
+    f.setAttribute("loading", "lazy");
+    cont.appendChild(f);
+    cont.className += " riquadro-legale--ripiego";
+  }
+  if (sistema()) { sistemato = true; return; }
+  var osservatore = new MutationObserver(function () { if (sistema()) { sistemato = true; osservatore.disconnect(); } });
+  osservatore.observe(cont, { childList: true, subtree: true });
+  setTimeout(function () { osservatore.disconnect(); ripiego(); }, 6000);
+})();
+          </script>
+        </>
+      ) : (
+        <p>Il documento è in preparazione. Nel frattempo, per qualsiasi domanda sui tuoi dati scrivici a <a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a>.</p>
+      )}
+
+      <p class="t-small">Titolare: {CONTATTI.legale.replace(/^© \d{4} /, '')}, {CONTATTI.via}, {CONTATTI.citta}. Per domande sui tuoi dati: <a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a>.</p>
+    </section>
+  </main>
+  <Piede />
+</Layout>

@@ -1,0 +1,230 @@
+---
+// Contatti — Figma v2, «Contatti — Desktop» 201:24721 e «— Mobile» 201:25089.
+// Hero: al posto della striscia panoramica troppo ingrandita, l'ingresso col cancello (16/12/2026).
+// Modulo: stessa logica dei preventivi (POST /api/preventivo/, notifica allo staff, conferma al
+// cliente con l'email chiara, poi /grazie/contatto/ o la pagina del preventivo). Il motivo si sceglie
+// dalla tendina (Kit «Modulo richiesta», tipo Contatti); data e ospiti sono facoltativi.
+// Mappa: si carica solo al clic, perché Google Maps scrive cookie e il banner non c'è ancora.
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import { CONTATTI } from '../../data/contatti';
+import { fotoChiSiamo } from '../../data/chi-siamo';
+
+const HERO = fotoChiSiamo('contatti-hero');
+const MOTIVI: [string, string][] = [
+  ['tavolo', 'Prenotare un tavolo'],
+  ['matrimonio', 'Matrimonio'],
+  ['evento', 'Festa o cerimonia'],
+  ['aziendale', 'Meeting o cena aziendale'],
+  ['informazioni', 'Informazioni'],
+  ['collaborazioni', 'Fornitori e collaborazioni'],
+  ['altro', 'Altro'],
+];
+const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Pertevano+10,+Montevecchia&output=embed';
+---
+<Layout title="Contatti e prenotazioni · Ristorante Passone · Montevecchia" description="Ristorante Passone, Via del Pertevano 10, Montevecchia (LC): telefono 039 9930075, WhatsApp, email e orari. A mezz’ora da Milano, nel Parco del Curone." preloadImage={HERO}>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Contatti</li></ol></nav>
+        <p class="occhiello">Contatti e prenotazioni</p>
+        <h1>Come raggiungerci e prenotare</h1>
+        <p class="t-lead">Siamo a Montevecchia, a mezz’ora da Milano. Chiamaci, scrivici su WhatsApp o compila il modulo.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="hero" data-telefono-link>Chiama {CONTATTI.telefono}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+      <picture class="cene-hero__cornice">
+        <source media="(max-width: 900px)" srcset={fotoChiSiamo('contatti-hero-mobile')} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="L’ingresso del Ristorante Passone con il cancello in ferro battuto" fetchpriority="high" />
+      </picture>
+    </section>
+
+    <section class="contatti" aria-label="Recapiti e modulo">
+      <div class="contatti__info">
+        <ul class="contatti__voci">
+          <li>
+            <span class="contatti__icona"><img src="/img/icone/luogo.svg" width="22" height="22" alt="" /></span>
+            <div><p class="occhiello">Indirizzo</p><p>{CONTATTI.via}<br />{CONTATTI.citta}</p></div>
+          </li>
+          <li>
+            <span class="contatti__icona"><img src="/img/icone/telefono.svg" width="22" height="22" alt="" /></span>
+            <div><p class="occhiello">Telefono</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="contatti" data-telefono-link>{CONTATTI.telefono}</a></p></div>
+          </li>
+          <li>
+            <span class="contatti__icona"><img src="/img/icone/whatsapp.svg" width="22" height="22" alt="" /></span>
+            <div><p class="occhiello">WhatsApp</p><p><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="contatti">{CONTATTI.whatsapp}</a></p></div>
+          </li>
+          <li>
+            <span class="contatti__icona"><img src="/img/icone/email.svg" width="22" height="22" alt="" /></span>
+            <div><p class="occhiello">Email</p><p><a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a></p></div>
+          </li>
+          <li>
+            <span class="contatti__icona"><img src="/img/icone/orari.svg" width="22" height="22" alt="" /></span>
+            <div><p class="occhiello">Orario della cucina</p><p>{CONTATTI.orari.map((o, i) => <>{i > 0 && <br />}{o}</>)}</p></div>
+          </li>
+        </ul>
+        <div class="contatti__mappa" data-mappa={MAPPA}>
+          <img src="/img/icone/luogo.svg" width="32" height="32" alt="" />
+          <p class="t-small">La mappa è di Google Maps, che usa i suoi cookie: si apre solo se vuoi.</p>
+          <button class="btn btn--secondario btn--compatto" type="button" data-apri-mappa>Mostra la mappa</button>
+        </div>
+        <a class="btn btn--secondario" href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="indicazioni" data-posizione="contatti">Apri in Google Maps</a>
+      </div>
+
+      <form class="modulo-richiesta contatti__modulo" data-modulo-contatti novalidate>
+        <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+        <div class="campo">
+          <label for="c-tipo">Motivo del contatto</label>
+          <select id="c-tipo" name="tipo" required aria-describedby="c-tipo-aiuto">
+            <option value="">Scegli…</option>
+            {MOTIVI.map(([v, t]) => <option value={v}>{t}</option>)}
+          </select>
+          <p class="campo__aiuto" id="c-tipo-aiuto">Tavolo, matrimonio, evento o informazioni.</p>
+          <p class="campo__errore" id="c-tipo-errore">Scegli il motivo del contatto.</p>
+        </div>
+        <p class="contatti__suggerimento" data-suggerimento="tavolo" hidden>Per stasera o domani è più sicuro chiamarci al <a href={CONTATTI.telefonoHref} data-telefono-link>{CONTATTI.telefono}</a>.</p>
+        <p class="contatti__suggerimento" data-suggerimento="matrimonio" hidden>Ti richiamiamo per fissare la visita a sale e giardini. Tutto sul matrimonio è nella <a href="/matrimoni/">pagina dei matrimoni</a>.</p>
+        <div class="modulo-richiesta__riga">
+          <div class="campo">
+            <label for="c-data">Data indicativa <span class="campo__opz">(facoltativo)</span></label>
+            <input id="c-data" name="data" type="date" />
+          </div>
+          <div class="campo">
+            <label for="c-persone">Ospiti <span class="campo__opz">(facoltativo)</span></label>
+            <input id="c-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+            <p class="campo__errore" id="c-persone-errore">Scrivi un numero da 1 a 1000, oppure lascia vuoto.</p>
+          </div>
+        </div>
+        <div class="modulo-richiesta__riga">
+          <div class="campo">
+            <label for="c-nome">Nome</label>
+            <input id="c-nome" name="nome" autocomplete="given-name" required />
+            <p class="campo__errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+          </div>
+          <div class="campo">
+            <label for="c-cognome">Cognome</label>
+            <input id="c-cognome" name="cognome" autocomplete="family-name" required />
+            <p class="campo__errore" id="c-cognome-errore">Scrivi il tuo cognome.</p>
+          </div>
+        </div>
+        <div class="modulo-richiesta__riga">
+          <div class="campo">
+            <label for="c-email">Email</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-aiuto" />
+            <p class="campo__aiuto" id="c-email-aiuto">Ti rispondiamo qui.</p>
+            <p class="campo__errore" id="c-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
+          </div>
+          <div class="campo">
+            <label for="c-telefono">Telefono</label>
+            <input id="c-telefono" name="telefono" type="tel" autocomplete="tel" required />
+            <p class="campo__errore" id="c-telefono-errore">Scrivi un numero di telefono.</p>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="c-messaggio">Messaggio <span class="campo__opz">(facoltativo)</span></label>
+          <textarea id="c-messaggio" name="messaggio" rows="4" placeholder="Allergie, orari, richieste particolari…"></textarea>
+        </div>
+        <label class="scelta scelta--privacy">
+          <input type="checkbox" name="privacy" required />
+          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per ricevere una risposta.</span>
+        </label>
+        <p class="campo__errore" id="c-privacy-errore">Serve il consenso per poterti rispondere.</p>
+        <button class="btn" type="submit">Invia la richiesta</button>
+        <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
+      </form>
+    </section>
+
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline>
+  (function () {
+    // Mappa al clic
+    var m = document.querySelector('[data-mappa]');
+    m.querySelector('[data-apri-mappa]').addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = m.dataset.mappa; f.title = 'Mappa: Ristorante Passone, Via del Pertevano 10, Montevecchia';
+      f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+      m.replaceChildren(f); m.classList.add('contatti__mappa--aperta');
+    });
+
+    var form = document.querySelector('[data-modulo-contatti]');
+    var esito = form.querySelector('[data-esito]');
+    var bottone = form.querySelector('[type="submit"]');
+    var f = form.elements;
+    // Suggerimento sotto la tendina per tavolo e matrimonio
+    f.tipo.addEventListener('change', function () {
+      form.querySelectorAll('[data-suggerimento]').forEach(function (p) { p.hidden = p.dataset.suggerimento !== f.tipo.value; });
+      segna('tipo');
+    });
+    f.persone.addEventListener('input', function () { f.persone.value = f.persone.value.replace(/\D/g, '').slice(0, 4); });
+    var controlli = {
+      tipo: function (v) { return v !== ''; },
+      persone: function (v) { return v === '' || (+v >= 1 && +v <= 1000); },
+      nome: function (v) { return v.trim().length > 0; },
+      cognome: function (v) { return v.trim().length > 0; },
+      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
+      telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
+    };
+    function segna(nome) {
+      var campo = f[nome];
+      var ok = controlli[nome](campo.value);
+      campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      var err = document.getElementById('c-' + nome + '-errore');
+      err.classList.toggle('campo__errore--visibile', !ok);
+      var desc = (campo.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== err.id; });
+      if (!ok) desc.push(err.id);
+      if (desc.length) campo.setAttribute('aria-describedby', desc.join(' ')); else campo.removeAttribute('aria-describedby');
+      return ok;
+    }
+    Object.keys(controlli).forEach(function (n) { f[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
+    var MESSAGGI = {
+      campi: 'Controlla i campi evidenziati e riprova.',
+      invio: 'Il messaggio non è partito per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
+      'non-configurato': 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp: ti rispondiamo subito.',
+    };
+    function mostra(t) { esito.textContent = t; esito.hidden = !t; }
+    function sblocca(t) { bottone.disabled = false; bottone.removeAttribute('aria-busy'); bottone.textContent = t; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      mostra('');
+      var primo = null;
+      ['tipo', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (!segna(n) && !primo) primo = f[n]; });
+      var privacy = f.privacy.checked;
+      document.getElementById('c-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
+      if (!privacy && !primo) primo = f.privacy;
+      if (primo) { primo.focus(); return; }
+      // Data e ospiti facoltativi: se mancano valgono «ancora da definire»
+      var dati = {
+        tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
+        nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
+        data: f.data.value, 'data-da-definire': !f.data.value,
+        persone: f.persone.value ? +f.persone.value : 0, 'persone-da-definire': !f.persone.value,
+        messaggio: f.messaggio.value, privacy: true, pagina: location.pathname,
+      };
+      var testoBottone = bottone.textContent;
+      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = 'Invio in corso…';
+      fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
+        .then(function (r) {
+          if (r.ok) {
+            // Per la pagina di ringraziamento: solo motivo, persone e mese, mai dati personali
+            sessionStorage.setItem('richiesta-preventivo', JSON.stringify({ tipo: dati.tipo, persone: dati.persone, mese: dati.data.slice(0, 7), conferma: r.conferma !== false }));
+            location.href = r.grazie || '/';
+            return;
+          }
+          (r.campi || []).forEach(function (n) { if (controlli[n]) segna(n); });
+          mostra(MESSAGGI[r.errore] || MESSAGGI.invio);
+          sblocca(testoBottone);
+        })
+        .catch(function () { mostra(MESSAGGI.invio); sblocca(testoBottone); });
+    });
+  })();
+</script>

@@ -1,0 +1,41 @@
+---
+// Chi siamo (hub) — Figma v2, «Chi siamo — Desktop» 199:16017 e «— Mobile» 199:16490.
+// «Il Passone in sette capitoli» porta alle sette pagine. La seconda griglia del Figma («Scopri il
+// Passone») ripeteva le stesse card e qui non c'è; la fascia «Ti aspettiamo» è la barra fissa.
+import PaginaChiSiamo from '../../components/PaginaChiSiamo.astro';
+import CardServizio from '../../components/CardServizio.astro';
+import { CAPITOLI, fotoChiSiamo } from '../../data/chi-siamo';
+
+const galleria = [
+  { file: 'galleria-tavolo-sedie-rosse', alt: 'Tavolo apparecchiato con le sedie rosse' },
+  { file: 'galleria-ingresso-scalone', alt: 'L’ingresso con lo scalone e il bancone' },
+  { file: 'galleria-famiglia-brigata', alt: 'La famiglia e la brigata in una foto storica' },
+  { file: 'galleria-santuario-montevecchia', alt: 'Il santuario di Montevecchia tra i vigneti' },
+  { file: 'galleria-parco-scalinata', alt: 'Il prato del parco con la scalinata' },
+  { file: 'galleria-piatto-baccala', alt: 'Baccalà in crosta con verdure' },
+  { file: 'galleria-cantina-tavolo', alt: 'La cantina e il tavolo di degustazione' },
+];
+---
+<PaginaChiSiamo
+  briciole={[]}
+  breve="Chi siamo"
+  titolo="Benvenuti al Ristorante Passone"
+  sottotitolo="Dal 1953, dove ogni dettaglio racconta una storia."
+  descrizione="Il Ristorante Passone di Montevecchia dal 1953: una famiglia, una cucina brianzola, sale storiche, il parco e una cantina di oltre 800 etichette nel Parco del Curone."
+  hero={{ file: 'chi-siamo-hero', alt: 'La collina di Montevecchia in bianco e nero' }}
+  introTitolo="Dal 1953 una famiglia, una cucina, una collina."
+  introTesto="Tradizione brianzola e idee nuove, tra sale storiche, parco e cantina."
+  numeri={[['1953', 'anno di apertura'], ['3', 'generazioni in famiglia'], ['800+', 'etichette in cantina']]}
+  galleria={galleria}
+  scopri={false}
+>
+  <section class="matrimoni-sezione" aria-labelledby="capitoli-titolo">
+    <div class="matrimoni-sezione__testa">
+      <p class="occhiello">Esplora</p>
+      <h2 id="capitoli-titolo">Il Passone in sette capitoli</h2>
+    </div>
+    <div class="griglia-card griglia-card--quattro">
+      {CAPITOLI.map((c) => <CardServizio href={c.href} occhiello="Chi siamo" titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
+    </div>
+  </section>
+</PaginaChiSiamo>

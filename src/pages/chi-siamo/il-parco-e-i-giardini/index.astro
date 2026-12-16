@@ -1,0 +1,44 @@
+---
+// Il parco e i giardini — Figma v2, «Il parco e i giardini — Desktop» 199:20805 e «— Mobile» 199:21202.
+// Il riquadro «01» del Figma aveva la frase spezzata tra titolo e testo e un refuso
+// («soppravvive»): qui è ricomposta.
+import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+import { fotoChiSiamo } from '../../../data/chi-siamo';
+
+const galleria = [
+  { file: 'galleria-cancello-giardino', alt: 'Il cancello del giardino tra le siepi' },
+  { file: 'galleria-prato-alberi', alt: 'Il prato del parco tra gli alberi' },
+  { file: 'galleria-rose', alt: 'Le rose del roseto' },
+  { file: 'galleria-giardino-all-italiana', alt: 'Il giardino all’italiana con le siepi basse' },
+  { file: 'galleria-tavoli-nel-bosco', alt: 'Tavoli apparecchiati all’ombra degli alberi' },
+  { file: 'galleria-giochi-d-acqua', alt: 'I giochi d’acqua della sorgente' },
+  { file: 'galleria-prato-del-parco', alt: 'Il prato del parco al sole' },
+  { file: 'galleria-statua', alt: 'Una statua tra il verde del giardino' },
+  { file: 'galleria-parco-scalinata', alt: 'Il prato del parco con la scalinata' },
+  { file: 'galleria-insegna-giochi', alt: 'L’insegna dell’area giochi' },
+  { file: 'galleria-area-giochi', alt: 'L’area giochi per i bambini' },
+  { file: 'galleria-viale-parcheggio', alt: 'Il viale alberato verso il parcheggio' },
+];
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/']]}
+  breve="Il parco e i giardini"
+  titolo="Il Parco e i giardini del Ristorante Passone"
+  sottotitolo="Un’oasi di pace tra natura e storia"
+  descrizione="Il parco e i giardini del Ristorante Passone di Montevecchia: il roseto, i giochi d’acqua della sorgente, l’area giochi per i bambini e il parcheggio nel verde."
+  hero={{ file: 'il-parco-e-i-giardini-hero', alt: 'Il giardino all’italiana del Passone' }}
+  introTitolo="Un parco da passeggiare, anche dopo il tramonto."
+  introTesto="Il roseto, i giochi d’acqua della sorgente, uno spazio giochi per i bambini e il parcheggio nel verde con accesso diretto al ristorante."
+  numeri={[['Roseto', 'e giochi d’acqua'], ['Area giochi', 'per i bambini'], ['Parcheggio', 'nel verde']]}
+  galleria={galleria}
+  capitolo="il-parco-e-i-giardini"
+>
+  <section class="alternanza chi-approfondimento" aria-labelledby="spirito-titolo">
+    <img class="alternanza__foto" src={fotoChiSiamo('parco-spirito-contadino')} width="698" height="600" alt="Il prato e le aiuole fiorite del parco" loading="lazy" decoding="async" />
+    <div class="alternanza__testo">
+      <p class="occhiello">01</p>
+      <h2 class="t-h3" id="spirito-titolo">Lo spirito contadino delle colline brianzole</h2>
+      <p class="t-lead">Qui sopravvivono l’ospitalità tradizionale e un rapporto intenso con una natura che spesso offre spettacoli emozionanti.</p>
+    </div>
+  </section>
+</PaginaChiSiamo>

@@ -1,0 +1,44 @@
+---
+// Galleria «Uno sguardo al Passone» (Figma v2, carosello alto con frecce, sezione Chi siamo):
+// foto verticali, scorre di una foto per clic; su mobile si scorre col dito, niente frecce.
+// Stesso disegno della galleria in homepage. Più gallerie nella stessa pagina non si danno noia.
+import { fotoChiSiamo, type Foto } from '../data/chi-siamo';
+interface Props { foto: Foto[]; occhiello?: string; titolo?: string; id?: string }
+const { foto, occhiello = 'Galleria', titolo = 'Uno sguardo al Passone', id = 'titolo-galleria' } = Astro.props;
+---
+<section class="galleria sezione--cerimonie" aria-labelledby={id} data-galleria-blocco>
+  <div class="galleria__testa">
+    <div class="galleria__intestazione galleria__intestazione--sinistra">
+      <p class="occhiello">{occhiello}</p>
+      <h2 id={id}>{titolo}</h2>
+    </div>
+    <div class="frecce">
+      <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+      <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+    </div>
+  </div>
+  <div class="galleria__corpo">
+    <ul class="galleria__traccia" data-galleria-traccia>
+      {foto.map((f) => (
+        <li class="galleria__voce">
+          <img src={fotoChiSiamo(f.file)} width="420" height="560" alt={f.alt} loading="lazy" decoding="async" />
+          {f.avviso && <span class="etichetta-placeholder">{f.avviso}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<script is:inline>
+  document.querySelectorAll('[data-galleria-blocco]').forEach(function (s) {
+    if (s.dataset.pronta) return;
+    s.dataset.pronta = '1';
+    var t = s.querySelector('[data-galleria-traccia]');
+    s.querySelectorAll('[data-galleria]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var li = t.querySelector('li');
+        var passo = li ? li.getBoundingClientRect().width + 24 : 444;
+        t.scrollBy({ left: passo * Number(b.dataset.galleria), behavior: 'smooth' });
+      });
+    });
+  });
+</script>

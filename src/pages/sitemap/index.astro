@@ -36,8 +36,9 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
     ] },
     { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href, esterno: v.esterno })) },
     { titolo: 'Informazioni', righe: [
-      { titolo: 'Privacy', href: CONTATTI.privacy, esterno: true },
-      { titolo: 'Cookie policy', href: CONTATTI.cookie, esterno: true },
+      { titolo: 'Privacy policy', href: CONTATTI.privacy },
+      { titolo: 'Cookie policy', href: CONTATTI.cookie },
+      { titolo: 'Termini e condizioni', href: CONTATTI.termini },
       { titolo: 'Mappa del sito', href: '/sitemap/' },
     ] },
   ],

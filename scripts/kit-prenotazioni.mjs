@@ -3,7 +3,7 @@
 //
 // Cosa copia:
 //   src/components/Testata.astro, Piede.astro  → <prenotazioni>/src/components/sito/
-//   src/data/navigazione.ts, contatti.ts       → <prenotazioni>/src/data/sito/
+//   src/data/navigazione.ts, contatti.ts, iubenda.ts → <prenotazioni>/src/data/sito/
 //   le sezioni di style.css che servono        → <prenotazioni>/public/css/sito.css
 //   le immagini che usano                      → <prenotazioni>/public/img/sito/
 // Il CSS è chiuso in @scope (.testata, .menu-mobile, .piede): non tocca il resto delle pagine
@@ -31,7 +31,7 @@ for (const nome of ['Testata.astro', 'Piede.astro']) {
   t = t.replace('---\n', `---\n// ${AVVISO}\n`);
   scrivi(`src/components/sito/${nome}`, img(t));
 }
-for (const nome of ['navigazione.ts', 'contatti.ts']) {
+for (const nome of ['navigazione.ts', 'contatti.ts', 'iubenda.ts']) {
   const t = fs.readFileSync(path.join(SITO, 'src/data', nome), 'utf8');
   scrivi(`src/data/sito/${nome}`, `// ${AVVISO}\n${t}`);
 }

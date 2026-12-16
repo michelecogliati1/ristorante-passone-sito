@@ -18,6 +18,8 @@
      18. Menù alla carta
      19. Matrimoni (19b sottopagine)
      20. Eventi e cerimonie
+     21. Chi siamo e le sale
+     22. Contatti e pagine legali
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -1541,4 +1543,97 @@ html.popup-aperto { overflow: hidden; }
   .pillole { width: 100%; }
   .pillola { flex: 1; padding-inline: var(--s3); }
   .eventi-rimando .btn { width: 100%; }
+}
+
+/* ═══ 21. Chi siamo e le sale (Figma 199:16017 hub, 199:16930…199:21561 capitoli, 199:22288 sala) ═══ */
+/* Introduzione: titolo, testo e tre numeri «in breve» divisi da filetti */
+.chi-intro { max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) var(--s7); display: flex; flex-direction: column; gap: var(--s5); }
+.chi-intro h2 { max-width: 900px; }
+.chi-intro .t-lead { max-width: 760px; }
+.in-breve { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.in-breve li { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s6) var(--s6) var(--s2); border-left: var(--bordo-card); }
+.in-breve li:first-child { padding-left: 0; border-left: 0; }
+.in-breve__numero { font-family: var(--font-display); font-size: 2.375rem; line-height: 1.2; color: var(--colore-azione); }
+.in-breve__testo { font-size: var(--t-small); line-height: 1.55; }
+
+/* La storia: linea del tempo in quattro tappe */
+.linea-tempo { max-width: var(--pagina-max); margin-inline: auto; padding: 0 var(--margine-pagina) var(--s9); }
+.linea-tempo ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6); }
+.linea-tempo li { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s5); border-top: 2px solid var(--colore-azione); }
+.linea-tempo__titolo { font-size: var(--t-h3); color: var(--colore-azione); }
+.linea-tempo p { font-size: var(--t-small); line-height: 1.6; }
+
+/* Il parco: foto a sinistra e testo, come le «proposte» del Kit */
+.chi-approfondimento { grid-template-columns: 41.667% 1fr; padding-block: var(--s9); }
+.chi-approfondimento .alternanza__testo { padding: var(--s5) 152px var(--s5) 88px; }
+
+.chi-scopri { padding-block: var(--s9); }
+.galleria__voce { position: relative; }
+
+@media (max-width: 900px) {
+  .chi-intro { padding-top: var(--s7); padding-bottom: var(--s5); }
+  .in-breve { grid-template-columns: 1fr; }
+  .in-breve li, .in-breve li:first-child { padding: var(--s4) 0; border-left: 0; border-top: var(--bordo-card); }
+  .in-breve__numero { font-size: 2rem; }
+  .linea-tempo { padding-bottom: var(--s8); }
+  .linea-tempo ol { grid-template-columns: 1fr; gap: var(--s5); }
+  .chi-approfondimento { grid-template-columns: 1fr; padding-block: 0 var(--s8); }
+  .chi-approfondimento .alternanza__foto { height: auto; aspect-ratio: 4 / 3; }
+  .chi-approfondimento .alternanza__testo { padding: var(--s6) var(--margine-pagina) 0; }
+  .chi-scopri { padding-block: var(--s8); }
+}
+@media (max-width: 1200px) and (min-width: 901px) {
+  .linea-tempo ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chi-approfondimento .alternanza__testo { padding-right: var(--s7); }
+}
+
+/* ═══ 22. Contatti e pagine legali (Figma 201:24866 contatti) ═══ */
+.contatti {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: 80px; align-items: start;
+  max-width: var(--pagina-max); margin-inline: auto; padding: var(--s9) var(--margine-pagina);
+}
+.contatti__info { display: flex; flex-direction: column; gap: var(--s6); align-items: flex-start; }
+.contatti__voci { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s5); }
+.contatti__voci li { display: flex; gap: var(--s4); align-items: flex-start; }
+.contatti__voci .occhiello { margin-bottom: var(--s1); }
+.contatti__voci p { margin: 0; line-height: 1.6; }
+.contatti__icona {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: var(--r-pill); background: var(--colore-lino);
+}
+.contatti__mappa {
+  align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s3); height: 320px; padding: var(--s5); border-radius: var(--r-m);
+  background: var(--colore-lino); text-align: center; overflow: hidden;
+}
+.contatti__mappa p { max-width: 340px; margin: 0; }
+.contatti__mappa--aperta { padding: 0; }
+.contatti__mappa iframe { width: 100%; height: 100%; border: 0; }
+.contatti__suggerimento {
+  margin: 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--colore-azione);
+  background: var(--colore-lino); font-size: var(--t-small); line-height: 1.55;
+}
+.contatti__suggerimento[hidden] { display: none; }
+
+/* Pagine legali: testo dell'informativa iubenda nella colonna di lettura */
+.legale { max-width: 860px; margin-inline: auto; padding: var(--s8) var(--margine-pagina) var(--s9); }
+.legale > * + * { margin-top: var(--s4); }
+.legale h2 { margin-top: var(--s7); }
+.legale h3 { margin-top: var(--s6); font-size: var(--t-h4); }
+.legale > ul, .legale > ol { padding-left: var(--s5); }
+.legale > ul li + li, .legale > ol li + li { margin-top: var(--s2); }
+.riquadro-legale { margin-top: var(--s6); }
+.riquadro-legale h2, .riquadro-legale h3, .riquadro-legale h4 { margin-top: var(--s6); }
+.riquadro-legale h3 { font-size: var(--t-h4); }
+.riquadro-legale p, .riquadro-legale li { line-height: 1.65; }
+.riquadro-legale p + p, .riquadro-legale ul { margin-top: var(--s3); }
+.riquadro-legale--ripiego iframe { width: 100%; height: 80vh; border: var(--bordo-card); border-radius: var(--r-card); }
+
+@media (max-width: 1200px) and (min-width: 901px) {
+  .contatti { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: var(--s7); }
+}
+@media (max-width: 900px) {
+  .contatti { grid-template-columns: minmax(0, 1fr); gap: var(--s7); padding-block: var(--s8); }
+  .contatti__mappa { height: 260px; }
+  .legale { padding-top: var(--s7); padding-bottom: var(--s8); }
 }

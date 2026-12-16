@@ -1,0 +1,32 @@
+---
+// Il ristorante — Figma v2, «Il ristorante — Desktop» 199:16930 e «— Mobile» 199:17318.
+import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+
+const galleria = [
+  { file: 'galleria-esterno-ristorante', alt: 'Il Ristorante Passone visto dal parcheggio' },
+  { file: 'galleria-ingresso-cancello', alt: 'Il cancello in ferro battuto e la porta d’ingresso' },
+  { file: 'galleria-viale-acciottolato', alt: 'Il viale in acciottolato con il disegno in pietra' },
+  { file: 'galleria-ingresso-scalone', alt: 'L’ingresso con lo scalone e il bancone' },
+  { file: 'galleria-sala-camino', alt: 'La sala col camino e le vetrate sul giardino' },
+  { file: 'galleria-sala-tavoli-rotondi', alt: 'Tavolo rotondo apparecchiato con le sedie rosse' },
+  { file: 'galleria-sala-veranda', alt: 'La sala veranda con i tavoli apparecchiati' },
+  { file: 'galleria-piatto-stemma', alt: 'Il piatto con lo stemma del Passone' },
+  { file: 'galleria-sala-travi', alt: 'Sala con le travi a vista e le tavolate' },
+  { file: 'galleria-sala-volta', alt: 'La sala con la volta in mattoni' },
+  { file: 'galleria-terrazza-ombrelloni', alt: 'Il terrazzino con i tavoli sotto gli ombrelloni' },
+  { file: 'galleria-portico-tavoli', alt: 'Il portico con i tavoli apparecchiati' },
+];
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/']]}
+  breve="Il ristorante"
+  titolo="Il ristorante"
+  sottotitolo="Tradizione e modernità nel cuore della Brianza"
+  descrizione="Il Ristorante Passone a Montevecchia: una vecchia osteria accanto alle mura di un convento, cucina brianzola, parco per le cerimonie, sala conferenze e serate a tema."
+  hero={{ file: 'il-ristorante-hero', alt: 'L’edificio del Ristorante Passone tra gli alberi' }}
+  introTitolo="Una vecchia osteria cresciuta accanto alle mura di un convento."
+  introTesto="Cucina brianzola, servizio attento e l’ospitalità schietta di sempre, sul versante più soleggiato di Montevecchia."
+  numeri={[['Parco', 'curato per le cerimonie'], ['Sala', 'conferenze e meeting'], ['Serate', 'a tema sui piatti della tradizione']]}
+  galleria={galleria}
+  capitolo="il-ristorante"
+/>

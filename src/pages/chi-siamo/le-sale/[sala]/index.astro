@@ -1,0 +1,24 @@
+---
+// Le otto sale — stessa struttura della «Sala Zodiaco — Desktop» 199:22288 (Figma v2), con la
+// barra fissa per prenotare un tavolo. Foto dalla cartella FOTO\Le Sale (16/12/2026).
+import PaginaChiSiamo from '../../../../components/PaginaChiSiamo.astro';
+import { SALE, heroSala, galleriaSala, type Sala } from '../../../../data/chi-siamo';
+
+export function getStaticPaths() {
+  return SALE.map((sala) => ({ params: { sala: sala.slug }, props: { sala } }));
+}
+const { sala } = Astro.props as { sala: Sala };
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/'], ['Le sale', '/chi-siamo/le-sale/']]}
+  breve={sala.nome}
+  titolo={sala.titolo}
+  sottotitolo={sala.sottotitolo}
+  descrizione={`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`}
+  hero={heroSala(sala)}
+  introTitolo={sala.introTitolo}
+  introTesto={sala.introTesto}
+  numeri={sala.numeri}
+  galleria={galleriaSala(sala)}
+  capitolo="le-sale"
+/>

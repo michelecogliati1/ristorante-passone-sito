@@ -1,0 +1,43 @@
+---
+// Messaggio dalla pagina Contatti arrivato (motivi tavolo, informazioni, collaborazioni, altro).
+// Matrimonio, festa e cena aziendale scelti nei contatti vanno alle pagine dei preventivi.
+// L'evento messaggio_contatto parte una volta sola, se c'è il segno del modulo; nel dataLayer
+// solo motivo, persone e mese, mai dati personali.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import { CONTATTI } from '../../../data/contatti';
+---
+<Layout title="Messaggio ricevuto · Ristorante Passone" description="Abbiamo ricevuto il tuo messaggio al Ristorante Passone." noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="grazie">
+      <p class="occhiello">Ristorante Passone</p>
+      <h1>Abbiamo ricevuto il tuo messaggio</h1>
+      <p class="t-lead">Grazie! Ti rispondiamo entro un giorno lavorativo. <span data-conferma>Ti abbiamo mandato anche un’email di riepilogo.</span></p>
+      <ul class="grazie__note">
+        <li data-tavolo hidden>Il tavolo non è ancora confermato: te lo confermiamo noi. Per stasera o domani chiamaci al {CONTATTI.telefono}.</li>
+        <li>Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
+        <li>Per qualsiasi cosa chiamaci al {CONTATTI.telefono} o scrivici su WhatsApp.</li>
+      </ul>
+      <div class="gruppo-bottoni">
+        <a class="btn" href="/">Torna alla home</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">Scrivici su WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline>
+  (function () {
+    var segno = sessionStorage.getItem('richiesta-preventivo');
+    if (!segno) return;
+    sessionStorage.removeItem('richiesta-preventivo');
+    var d = {};
+    try { d = JSON.parse(segno); } catch (e) {}
+    if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
+    if (d.tipo === 'tavolo') document.querySelector('[data-tavolo]').hidden = false;
+    (window.dataLayer = window.dataLayer || []).push({ event: 'messaggio_contatto', motivo: d.tipo || '', persone: d.persone || 0, mese: d.mese || '' });
+  })();
+</script>

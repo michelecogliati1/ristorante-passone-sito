@@ -1,0 +1,28 @@
+---
+// La cucina — Figma v2, «La cucina — Desktop» 199:19335 e «— Mobile» 199:19719.
+import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+
+const galleria = [
+  { file: 'galleria-piatto-gamberi', alt: 'Gambero su crema viola con la menta' },
+  { file: 'galleria-dolce-cioccolato', alt: 'Torta al cioccolato con arancia e gelato' },
+  { file: 'galleria-piatto-baccala', alt: 'Baccalà in crosta con verdure' },
+  { file: 'galleria-spaghetti-allo-scoglio', alt: 'Spaghetti allo scoglio' },
+  { file: 'galleria-gnocchi-zucca', alt: 'Gnocchi di zucca' },
+  { file: 'galleria-insalata-radicchio', alt: 'Insalata di radicchio nel piatto con lo stemma' },
+  { file: 'galleria-agnello-polenta', alt: 'Costolette con polenta' },
+  { file: 'galleria-dolce-frutti-di-bosco', alt: 'Dolce con crema e frutti di bosco' },
+];
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/']]}
+  breve="La cucina"
+  titolo="La cucina del Ristorante Passone"
+  sottotitolo="Tra tradizione e innovazione culinarie"
+  descrizione="La cucina del Ristorante Passone di Montevecchia: ricette della tradizione brianzola, ingredienti scelti con cura e un tocco delle migliori cucine italiane e internazionali."
+  hero={{ file: 'la-cucina-hero', alt: 'Costolette con polenta, sul piatto con lo stemma del Passone' }}
+  introTitolo="Radici brianzole, curiosità per il nuovo."
+  introTesto="Ricette della tradizione locale, ingredienti scelti con cura e un tocco delle migliori cucine italiane e internazionali."
+  numeri={[['Tradizione', 'brianzola'], ['Ingredienti', 'scelti uno per uno'], ['Piatti', 'presentati con cura']]}
+  galleria={galleria}
+  capitolo="la-cucina"
+/>

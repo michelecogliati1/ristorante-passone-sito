@@ -1,0 +1,28 @@
+---
+// La cantina — Figma v2, «La cantina — Desktop» 199:20070 e «— Mobile» 199:20454.
+import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+
+const galleria = [
+  { file: 'galleria-cantina-tavolo', alt: 'La cantina e il tavolo di degustazione' },
+  { file: 'galleria-sassicaia', alt: 'Una cassa di Sassicaia e bottiglie di rosso' },
+  { file: 'galleria-cantina-scaffali', alt: 'Gli scaffali della cantina' },
+  { file: 'galleria-cantina-volta', alt: 'La cantina sotto la volta' },
+  { file: 'galleria-grappe', alt: 'Bottiglie di grappa della grapperia' },
+  { file: 'galleria-vini-bianchi', alt: 'Bottiglie di vino bianco' },
+  { file: 'galleria-passonino-funghi', alt: 'Il Passonino con funghi porcini' },
+  { file: 'galleria-passonino-bottiglie', alt: 'Le bottiglie di Passonino bianco e rosso' },
+];
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/']]}
+  breve="La cantina"
+  titolo="La cantina e la grappoteca del Passone"
+  sottotitolo="Un viaggio nel gusto tra vini e distillati"
+  descrizione="La cantina del Ristorante Passone: oltre 800 etichette, una grapperia con più di 200 distillati e il Passonino, il vino dell’azienda agricola di famiglia."
+  hero={{ file: 'la-cantina-hero', alt: 'Gli scaffali della cantina pieni di bottiglie' }}
+  introTitolo="Oltre 800 etichette e una grapperia con più di 200 distillati."
+  introTesto="Tra le bottiglie c’è il Passonino, bianco e rosso, il vino dell’azienda agricola di famiglia, venduto solo qui. Su richiesta, mini degustazioni in grapperia."
+  numeri={[['800+', 'etichette'], ['200+', 'grappe e distillati'], ['Passonino', 'il vino di casa']]}
+  galleria={galleria}
+  capitolo="la-cantina"
+/>

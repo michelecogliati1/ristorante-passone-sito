@@ -12,7 +12,8 @@ import { TIPI } from '../../../lib/preventivo';
 import { TIPI_EVENTO } from '../../../data/eventi';
 
 export function getStaticPaths() {
-  return Object.keys(TIPI).filter((t) => t !== 'matrimonio').map((tipo) => ({ params: { tipo } }));
+  // solo i preventivi: i messaggi della pagina Contatti hanno /grazie/contatto/
+  return (Object.keys(TIPI) as (keyof typeof TIPI)[]).filter((t) => t !== 'matrimonio' && TIPI[t].grazie === `/grazie/preventivo-${t}/`).map((tipo) => ({ params: { tipo } }));
 }
 const { tipo } = Astro.params as { tipo: keyof typeof TIPI };
 const dati = TIPI[tipo];

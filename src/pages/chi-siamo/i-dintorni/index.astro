@@ -1,0 +1,24 @@
+---
+// I dintorni — Figma v2, «I dintorni — Desktop» 199:21561 e «— Mobile» 199:21941.
+import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+
+const galleria = [
+  { file: 'galleria-santuario-montevecchia', alt: 'Il santuario di Montevecchia tra i vigneti' },
+  { file: 'galleria-colline-autunno', alt: 'Le colline della Brianza in autunno' },
+  { file: 'galleria-vigneti-sentiero', alt: 'Un sentiero tra i vigneti di Montevecchia' },
+  { file: 'galleria-collina-cipressi', alt: 'Il sentiero verso la collina con i cipressi' },
+];
+---
+<PaginaChiSiamo
+  briciole={[['Chi siamo', '/chi-siamo/']]}
+  breve="I dintorni"
+  titolo="I dintorni del Ristorante Passone nel Parco del Curone"
+  sottotitolo="Scopri la magia della vera Brianza, un tesoro da vivere"
+  descrizione="I dintorni del Ristorante Passone: la collina di Montevecchia, il Parco Regionale di Montevecchia e della Valle del Curone, sentieri per trekking e passeggiate e vigneti."
+  hero={{ file: 'i-dintorni-hero', alt: 'Un sentiero tra i vigneti sulla collina di Montevecchia' }}
+  introTitolo="La vera Brianza, tra la collina di Montevecchia e il Monte di Brianza."
+  introTesto="Tutto attorno il Parco Regionale di Montevecchia e della Valle del Curone: sentieri per trekking e passeggiate in famiglia."
+  numeri={[['1983', 'nasce il Parco'], ['Sentieri', 'per trekking e famiglie'], ['Vigneti', 'coltivati da secoli']]}
+  galleria={galleria}
+  capitolo="i-dintorni"
+/>

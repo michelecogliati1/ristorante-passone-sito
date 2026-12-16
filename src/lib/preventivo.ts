@@ -21,6 +21,8 @@ interface DatiTipo {
   occhielloStaff: string; richiestaStaff: string; daFare: string;
   /** etichetta della data nel riepilogo */
   data: string;
+  /** voce del riepilogo col nome del tipo: «Evento» (default) o «Motivo» per i contatti */
+  voce?: string;
 }
 
 /** Preventivo di un evento: stesso schema per tutti, cambiano solo nome e pagina di ringraziamento. */
@@ -36,6 +38,22 @@ function evento(etichetta: string, nome: string, slug: string): DatiTipo {
     richiestaStaff: `Richiesta di preventivo per ${nome}.`,
     daFare: 'manda la proposta (menù e sala) entro due giorni lavorativi, oppure chiama il cliente.',
     data: 'Data indicativa',
+  };
+}
+
+/** Messaggio dalla pagina Contatti: un motivo generico, risposta dallo staff. Pagina di ringraziamento unica. */
+function contatto(etichetta: string, richiestaStaff: string, daFare: string, intro: string): DatiTipo {
+  return {
+    etichetta,
+    oggetto: `Contatto dal sito · ${etichetta}`,
+    occhiello: 'Ristorante Passone',
+    titolo: 'Abbiamo ricevuto il tuo messaggio',
+    intro,
+    grazie: '/grazie/contatto/',
+    occhielloStaff: `Messaggio dal sito · ${etichetta}`,
+    richiestaStaff, daFare,
+    data: 'Data indicativa',
+    voce: 'Motivo',
   };
 }
 
@@ -62,6 +80,20 @@ export const TIPI = {
   compleanno: evento('Compleanno', 'il compleanno', 'compleanno'),
   aziendale: evento('Meeting o cena aziendale', 'il meeting o la cena aziendale', 'aziendale'),
   evento: evento('Altro evento', 'il tuo evento', 'evento'),
+  // Motivi della pagina Contatti (proposta del 16/12/2026). Matrimonio, evento e cena aziendale
+  // usano i tipi qui sopra, così arrivano allo staff come le richieste delle pagine dedicate.
+  tavolo: contatto('Prenotare un tavolo', 'Richiesta di un tavolo dal modulo dei contatti.',
+    'conferma il tavolo o proponi un altro orario, meglio con una telefonata. Finché non rispondi la prenotazione non è confermata.',
+    'grazie: la richiesta per il tavolo è arrivata. Ti confermiamo noi la prenotazione, per telefono o per email: finché non ti rispondiamo il tavolo non è ancora confermato. Per stasera o domani è meglio chiamarci.'),
+  informazioni: contatto('Informazioni', 'Richiesta di informazioni dal modulo dei contatti.',
+    'rispondi entro un giorno lavorativo.',
+    'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
+  collaborazioni: contatto('Fornitori e collaborazioni', 'Proposta di fornitura o collaborazione dal modulo dei contatti.',
+    'girala a chi segue gli acquisti o le collaborazioni.',
+    'grazie: il tuo messaggio è arrivato. Lo giriamo a chi se ne occupa, che ti risponderà se la proposta fa al caso nostro.'),
+  altro: contatto('Altro', 'Messaggio dal modulo dei contatti.',
+    'rispondi entro un giorno lavorativo.',
+    'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
 } satisfies Record<string, DatiTipo>;
 export type Tipo = keyof typeof TIPI;
 export function leggiTipo(v: unknown): Tipo | null {
@@ -144,7 +176,7 @@ function righe(r: Richiesta): [string, string][] {
     ['Nome', `${r.nome} ${r.cognome}`],
     ['Email', r.email],
     ['Telefono', r.telefono],
-    ...(r.tipo === 'matrimonio' ? [] : [['Evento', TIPI[r.tipo].etichetta] as [string, string]]),
+    ...(r.tipo === 'matrimonio' ? [] : [[(TIPI[r.tipo] as DatiTipo).voce ?? 'Evento', TIPI[r.tipo].etichetta] as [string, string]]),
     [TIPI[r.tipo].data, r.data || 'ancora da definire'],
     ...(r.momento ? [['Pranzo o cena', r.momento] as [string, string]] : []),
     ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],

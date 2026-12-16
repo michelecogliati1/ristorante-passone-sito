@@ -3,6 +3,7 @@
 // Fondo amaranto profondo, logo oro, quattro colonne; su mobile i link diventano pillole.
 // In alto la fascia delle anteprime (newsletter): il bottone apre il modulo in un popup
 // (src/components/PopupAnteprime.astro, nel Layout); senza popup, porta a /cene-a-tema/#anteprime.
+import { iubendaAttiva } from '../data/iubenda';
 import { CONTATTI } from '../data/contatti';
 import { PIEDE, PRENOTA_HREF } from '../data/navigazione';
 // Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
@@ -50,9 +51,12 @@ const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
       <p>{CONTATTI.legale}</p>
       <p>{CONTATTI.via}, {CONTATTI.citta}</p>
       <p class="piede__link-legali">
-        <a href={CONTATTI.privacy} target="_blank" rel="noopener">Privacy</a>
-        <a href={CONTATTI.cookie} target="_blank" rel="noopener">Cookie policy</a>
+        <a href={u(CONTATTI.privacy)}>Privacy policy</a>
+        <a href={u(CONTATTI.cookie)}>Cookie policy</a>
+        <a href={u(CONTATTI.termini)}>Termini e condizioni</a>
         <a href={u("/sitemap/")}>Mappa del sito</a>
+        {/* Pannello delle preferenze iubenda: la classe la riconosce la Cookie Solution (come la Corte) */}
+        {!preferenzeCookie && iubendaAttiva() && <a href="#" class="iubenda-cs-preferences-link">Preferenze privacy</a>}
         {preferenzeCookie && <button type="button" class="piede__preferenze" data-apri-consenso>Preferenze cookie</button>}
       </p>
     </div>
