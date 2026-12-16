@@ -957,10 +957,11 @@ html.menu-aperto { overflow: hidden; }
 /* Barra «Prenota un tavolo» (homepage, Menù alla carta): su mobile Prenota più telefono e WhatsApp */
 .barra-tavolo__azioni { display: flex; align-items: center; gap: var(--s3); }
 .barra-tavolo__breve, .barra-tavolo__icona { display: none; }
-.barra-tavolo__icona { place-items: center; width: 44px; height: 44px; border: 1px solid var(--colore-oro-luce); border-radius: 50%; }
+.barra-tavolo__icona { place-items: center; width: 44px; height: 44px; border-radius: 50%; background-image: var(--gradiente-azione-chiaro); }
+.barra-tavolo .btn__icona { margin-right: var(--s2); }
 @media (max-width: 600px) {
   /* Mobile: «Prenota il tuo tavolo» e i due tasti, telefono e WhatsApp; niente rimando ai contatti */
-  .barra-tavolo .t-small, .barra-tavolo__lungo, .barra-tavolo__prenota { display: none; }
+  .barra-tavolo .t-small, .barra-tavolo__lungo { display: none; }
   .barra-tavolo__breve { display: inline; }
   .barra-tavolo__icona { display: grid; }
   .barra-tavolo { justify-content: space-between; }
