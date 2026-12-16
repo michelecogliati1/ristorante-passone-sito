@@ -716,9 +716,7 @@ html.menu-aperto { overflow: hidden; }
   .galleria__traccia { --fine-galleria: var(--margine-pagina); }
   .galleria__traccia li { flex-basis: 300px; }
   .galleria__traccia img { width: 300px; height: 400px; }
-  .galleria__freccia { width: 44px; height: 44px; }
-  .galleria__freccia--indietro { left: var(--s3); }
-  .galleria__freccia--avanti { right: var(--s3); }
+  .galleria__freccia { display: none; }
   .invito { padding: var(--s6) var(--margine-pagina) var(--s8); }
 }
 .piede__contatti a { overflow-wrap: anywhere; }
