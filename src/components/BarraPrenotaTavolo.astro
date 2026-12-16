@@ -23,7 +23,9 @@ const { posizione } = Astro.props;
   </div>
 </div>
 <script is:inline>
-  (function () {
+  // Il piede viene dopo la barra nella pagina: si osserva solo a documento pronto, altrimenti
+  // .piede non esiste ancora e la barra resta sopra il footer.
+  document.addEventListener('DOMContentLoaded', function () {
     var b = document.querySelector('[data-barra-tavolo]');
     var guarda = document.querySelectorAll('[data-hero], .piede');
     if (!b || !('IntersectionObserver' in window)) return;
@@ -31,7 +33,7 @@ const { posizione } = Astro.props;
     var io = new IntersectionObserver(function (voci) {
       voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
       b.hidden = visibili.size > 0;
-    });
+    }, { rootMargin: '0px 0px 120px 0px' }); // sparisce poco prima che il piede entri, così non lo copre
     guarda.forEach(function (n) { io.observe(n); });
-  })();
+  });
 </script>

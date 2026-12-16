@@ -107,16 +107,17 @@ import { CONTATTI } from '../data/contatti';
 
 <script is:inline>
   (function () {
+    // A documento pronto: il piede viene dopo questo script e prima non si troverebbe
     var cta = document.querySelector('[data-cta-fissa]');
-    var guarda = document.querySelectorAll('[data-hero], [data-richiesta], .piede');
-    if (cta && 'IntersectionObserver' in window) {
+    if (cta && 'IntersectionObserver' in window) document.addEventListener('DOMContentLoaded', function () {
+      var guarda = document.querySelectorAll('[data-hero], [data-richiesta], .piede');
       var visibili = new Set();
       var io = new IntersectionObserver(function (voci) {
         voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
         cta.hidden = visibili.size > 0;
       });
       guarda.forEach(function (n) { io.observe(n); });
-    }
+    });
 
     // Ospiti: si scrive il numero (tastiera numerica) o si usano − e +, a passi di 10.
     // «Ancora da definire» spegne il campo accanto, per la data e per gli ospiti.
