@@ -711,6 +711,8 @@ html.menu-aperto { overflow: hidden; }
   .galleria__traccia li { flex-basis: 300px; }
   .galleria__traccia img { width: 300px; height: 400px; }
   .galleria__testa { padding-inline: var(--margine-pagina); margin-bottom: var(--s5); }
+  /* Su mobile nessuna freccia nei caroselli: si scorre col dito, i pallini dicono dove si è */
+  .galleria__testa .frecce, .cene-archivio__testa .frecce, .cene-cantine .freccia-tonda { display: none; }
   .invito { padding: var(--s6) var(--margine-pagina) var(--s8); }
 }
 .piede__contatti a { overflow-wrap: anywhere; }
