@@ -137,7 +137,7 @@ const evento = serata && JSON.stringify({
       </section>
     )}
 
-    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino" data-scorrevole>
+    <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino" data-scorrevole data-inizio-barra>
       <div class="galleria__testa">
         <div class="galleria__intestazione galleria__intestazione--sinistra">
           <p class="occhiello">D’estate</p>
@@ -252,16 +252,23 @@ const evento = serata && JSON.stringify({
       var riga = document.querySelector('[data-posti-riga]');
       if (riga) new MutationObserver(function () { riga.hidden = !riga.querySelector('[data-posti]').textContent; })
         .observe(riga.querySelector('[data-posti]'), { childList: true, characterData: true, subtree: true });
-      // Barra in basso: compare quando la scheda della serata non si vede
+      // Barra in basso (16/12/2026): compare solo da «Incontri sotto le stelle» in giù e sparisce
+      // poco prima del modulo delle anteprime e del piede. Si decide dalla posizione a ogni scroll,
+      // con un margine, così non compare e scompare fra una sezione e l'altra.
       var barra = document.querySelector('[data-barra-prenota]');
-      var guarda = document.querySelectorAll('.cene-hero, .scheda-serata .btn, .anteprime, .piede');
-      if (barra && 'IntersectionObserver' in window) {
-        var visibili = new Set();
-        var io = new IntersectionObserver(function (voci) {
-          voci.forEach(function (v) { if (v.isIntersecting) visibili.add(v.target); else visibili.delete(v.target); });
-          barra.hidden = visibili.size > 0;
-        });
-        guarda.forEach(function (n) { io.observe(n); });
+      if (barra) {
+        var aggiorna = function () {
+          var inizio = document.querySelector('[data-inizio-barra]');
+          var fine = document.querySelector('.anteprime') || document.querySelector('.piede');
+          var h = window.innerHeight;
+          var dentro = inizio && inizio.getBoundingClientRect().top < h * 0.75;
+          var oltre = fine && fine.getBoundingClientRect().top < h + 80;
+          barra.hidden = !(dentro && !oltre);
+        };
+        window.addEventListener('scroll', aggiorna, { passive: true });
+        window.addEventListener('resize', aggiorna);
+        document.addEventListener('DOMContentLoaded', aggiorna);
+        aggiorna();
       }
     })();
   </script>
