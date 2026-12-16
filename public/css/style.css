@@ -375,7 +375,6 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
   display: inline-flex; align-items: center; gap: var(--s2);
   font-size: var(--t-small); font-weight: 600; line-height: 1.6;
   color: var(--colore-inchiostro); text-decoration: none;
-  position: relative; border: var(--bordo-card);
 }
 .testata__contatti a:hover { color: var(--colore-link); }
 .testata__logo img { width: 174px; height: auto; transition: width var(--t-std) var(--ease); }
@@ -908,6 +907,7 @@ html.menu-aperto { overflow: hidden; }
   display: flex; flex-direction: column; height: 100%;
   background: var(--colore-bianco); border-radius: var(--r-card); overflow: hidden;
   color: var(--colore-inchiostro); text-decoration: none;
+  position: relative; border: var(--bordo-card);
 }
 .sezione--scura .card-serata { position: relative; color: var(--colore-inchiostro); }
 .card-serata img { width: 100%; height: 220px; object-fit: cover; }
