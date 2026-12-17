@@ -157,12 +157,9 @@ export const PIEDE: Gruppo[] = [
 // aggiorna la pagina, l'indirizzo resta. Non sono nei menù: ci si arriva da banner e popup.
 export const FESTE: Voce[] = [
   { etichetta: 'San Valentino', href: '/san-valentino/' },
-  { etichetta: 'Festa della donna', href: '/festa-della-donna/' },
   { etichetta: 'Pasqua', href: '/pasqua/' },
-  { etichetta: 'Festa della mamma', href: '/festa-della-mamma/' },
   { etichetta: 'Ferragosto', href: '/ferragosto/' },
   { etichetta: 'Natale', href: '/natale/' },
-  { etichetta: 'Santo Stefano', href: '/santo-stefano/' },
   { etichetta: 'Capodanno · Ultimo dell’anno', href: '/capodanno/' },
 ];
 
@@ -251,12 +248,9 @@ const ETICHETTE_EN: Record<string, string> = {
   '/eventi/meeting-e-cene-aziendali/': 'Meetings and corporate dinners',
   '/passonino/': 'Agriturismo Passonino',
   '/san-valentino/': 'Valentine’s Day',
-  '/festa-della-donna/': 'International Women’s Day',
   '/pasqua/': 'Easter',
-  '/festa-della-mamma/': 'Mother’s Day',
   '/ferragosto/': 'Ferragosto',
   '/natale/': 'Christmas',
-  '/santo-stefano/': 'St Stephen’s Day',
   '/capodanno/': 'New Year’s Eve',
   // gruppi senza pagina
   Cerimonie: 'Ceremonies', Ricorrenze: 'Celebrations', Aziende: 'Corporate',

@@ -42,6 +42,7 @@ const IN_ARRIVO = (nome: string): Pick<Festa, 'lead'> => ({
   lead: `Il menù di ${nome} lo pubblichiamo qualche settimana prima. Intanto puoi chiederci un tavolo: ti richiamiamo noi.`,
 });
 
+// 17/12/2026: tolte Festa della donna, Festa della mamma e Santo Stefano (niente menù fisso dedicato).
 export const FESTE_DATI: Festa[] = [
   {
     slug: 'natale', nome: 'Natale', titolo: 'Il pranzo di Natale', occhiello: 'Natale 2026 · Pranzo',
@@ -78,11 +79,8 @@ export const FESTE_DATI: Festa[] = [
     scelta: { etichetta: 'Sala', opzioni: ['Senza musica', 'Con musica dal vivo'] },
   },
   { slug: 'san-valentino', nome: 'San Valentino', titolo: 'San Valentino al Passone', occhiello: 'San Valentino · 14 febbraio', ...IN_ARRIVO('San Valentino') },
-  { slug: 'festa-della-donna', nome: 'Festa della donna', titolo: 'La festa della donna al Passone', occhiello: 'Festa della donna · 8 marzo', ...IN_ARRIVO('Festa della donna') },
   { slug: 'pasqua', nome: 'Pasqua', titolo: 'Il pranzo di Pasqua', occhiello: 'Pasqua · Pranzo', ...IN_ARRIVO('Pasqua') },
-  { slug: 'festa-della-mamma', nome: 'Festa della mamma', titolo: 'La festa della mamma al Passone', occhiello: 'Festa della mamma · Pranzo', ...IN_ARRIVO('Festa della mamma') },
   { slug: 'ferragosto', nome: 'Ferragosto', titolo: 'Ferragosto al Passone', occhiello: 'Ferragosto · 15 agosto', ...IN_ARRIVO('Ferragosto') },
-  { slug: 'santo-stefano', nome: 'Santo Stefano', titolo: 'Il pranzo di Santo Stefano', occhiello: 'Santo Stefano · 26 dicembre', ...IN_ARRIVO('Santo Stefano') },
 ];
 
 export const festaDi = (slug: string) => FESTE_DATI.find((f) => f.slug === slug);
@@ -125,11 +123,8 @@ const FESTE_EN: Record<string, Partial<Festa>> = {
     scelta: { etichetta: 'Room', opzioni: ['Without music', 'With live music'] },
   },
   'san-valentino': { nome: 'Valentine’s Day', titolo: 'Valentine’s Day at the Passone', occhiello: 'Valentine’s Day · 14 February', lead: IN_ARRIVO_EN('Valentine’s Day') },
-  'festa-della-donna': { nome: 'Women’s Day', titolo: 'Women’s Day at the Passone', occhiello: 'Women’s Day · 8 March', lead: IN_ARRIVO_EN('Women’s Day') },
   pasqua: { nome: 'Easter', titolo: 'Easter lunch', occhiello: 'Easter · Lunch', lead: IN_ARRIVO_EN('Easter') },
-  'festa-della-mamma': { nome: 'Mother’s Day', titolo: 'Mother’s Day at the Passone', occhiello: 'Mother’s Day · Lunch', lead: IN_ARRIVO_EN('Mother’s Day') },
   ferragosto: { nome: 'Ferragosto', titolo: 'Ferragosto at the Passone', occhiello: 'Ferragosto · 15 August', lead: IN_ARRIVO_EN('Ferragosto') },
-  'santo-stefano': { nome: 'St Stephen’s Day', titolo: 'St Stephen’s Day lunch', occhiello: 'St Stephen’s Day · 26 December', lead: IN_ARRIVO_EN('St Stephen’s Day') },
 };
 /** La festa nella lingua della pagina */
 export const festaIn = (festa: Festa, lingua: 'it' | 'en'): Festa => lingua === 'en' ? { ...festa, ...FESTE_EN[festa.slug] } : festa;

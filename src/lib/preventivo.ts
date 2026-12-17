@@ -103,11 +103,8 @@ export const TIPI = {
   natale: festa('il pranzo di Natale'),
   capodanno: festa('il cenone dell’Ultimo dell’anno'),
   'san-valentino': festa('San Valentino'),
-  'festa-della-donna': festa('la festa della donna'),
   pasqua: festa('il pranzo di Pasqua'),
-  'festa-della-mamma': festa('la festa della mamma'),
   ferragosto: festa('Ferragosto'),
-  'santo-stefano': festa('Santo Stefano'),
 } satisfies Record<string, DatiTipo>;
 export type Tipo = keyof typeof TIPI;
 
@@ -142,11 +139,8 @@ const TIPI_EN: Record<Tipo, TestiEn> = {
   natale: festaEn('Christmas lunch'),
   capodanno: festaEn('the New Year’s Eve dinner'),
   'san-valentino': festaEn('Valentine’s Day'),
-  'festa-della-donna': festaEn('Women’s Day'),
   pasqua: festaEn('Easter lunch'),
-  'festa-della-mamma': festaEn('Mother’s Day'),
   ferragosto: festaEn('Ferragosto'),
-  'santo-stefano': festaEn('St Stephen’s Day'),
 };
 /** Pagina di ringraziamento nella lingua del modulo */
 export const paginaGrazie = (tipo: Tipo, lingua: 'it' | 'en') => lingua === 'en' ? percorsoEn(TIPI[tipo].grazie) : TIPI[tipo].grazie;
