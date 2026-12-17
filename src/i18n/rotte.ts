@@ -89,6 +89,7 @@ export const SEGMENTI: Record<string, string> = {
   'iscrizione-cene-a-tema': 'previews-signup',
   'iscrizione-confermata': 'previews-confirmed',
   'prenotazione-cena-a-tema': 'themed-dinner-booking',
+  'cesti-natalizi': 'christmas-hampers',
 };
 const INVERSI: Record<string, string> = Object.fromEntries(Object.entries(SEGMENTI).map(([a, b]) => [b, a]));
 

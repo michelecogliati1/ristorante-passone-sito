@@ -2,16 +2,193 @@
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "ristorante-passone-sito.vercel.app" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "ristorante-passone-sito.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     },
     {
       "source": "/css/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.htm",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/storia.htm",
+      "destination": "/chi-siamo/la-storia/",
+      "permanent": true
+    },
+    {
+      "source": "/cucina.htm",
+      "destination": "/chi-siamo/la-cucina/",
+      "permanent": true
+    },
+    {
+      "source": "/ristorante.htm",
+      "destination": "/chi-siamo/il-ristorante/",
+      "permanent": true
+    },
+    {
+      "source": "/cantina.htm",
+      "destination": "/chi-siamo/la-cantina/",
+      "permanent": true
+    },
+    {
+      "source": "/parco.htm",
+      "destination": "/chi-siamo/il-parco-e-i-giardini/",
+      "permanent": true
+    },
+    {
+      "source": "/dintorni.htm",
+      "destination": "/chi-siamo/i-dintorni/",
+      "permanent": true
+    },
+    {
+      "source": "/sale.htm",
+      "destination": "/chi-siamo/le-sale/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-zodiaco.htm",
+      "destination": "/chi-siamo/le-sale/sala-zodiaco/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-fumatori.htm",
+      "destination": "/chi-siamo/le-sale/sala-fumatori/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-ovale.htm",
+      "destination": "/chi-siamo/le-sale/sala-ovale/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-quattro-stagioni.htm",
+      "destination": "/chi-siamo/le-sale/sala-quattro-stagioni/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-torce.htm",
+      "destination": "/chi-siamo/le-sale/sala-torce/",
+      "permanent": true
+    },
+    {
+      "source": "/sala-conferenze.htm",
+      "destination": "/chi-siamo/le-sale/sala-conferenze/",
+      "permanent": true
+    },
+    {
+      "source": "/terrazzini.htm",
+      "destination": "/chi-siamo/le-sale/i-terrazzini/",
+      "permanent": true
+    },
+    {
+      "source": "/portico.htm",
+      "destination": "/chi-siamo/le-sale/il-portico/",
+      "permanent": true
+    },
+    {
+      "source": "/photogallery.htm",
+      "destination": "/chi-siamo/le-sale/",
+      "permanent": true
+    },
+    {
+      "source": "/menu.htm",
+      "destination": "/menu-alla-carta/",
+      "permanent": true
+    },
+    {
+      "source": "/cene-a-tema.htm",
+      "destination": "/cene-a-tema/",
+      "permanent": true
+    },
+    {
+      "source": "/menu-natale.htm",
+      "destination": "/natale/",
+      "permanent": true
+    },
+    {
+      "source": "/menu-capodanno.htm",
+      "destination": "/capodanno/",
+      "permanent": true
+    },
+    {
+      "source": "/matrimoni.htm",
+      "destination": "/matrimoni/",
+      "permanent": true
+    },
+    {
+      "source": "/banchetti-eventi.htm",
+      "destination": "/eventi/",
+      "permanent": true
+    },
+    {
+      "source": "/comunioni-cresime.htm",
+      "destination": "/eventi/comunioni/",
+      "permanent": true
+    },
+    {
+      "source": "/aziendali.htm",
+      "destination": "/eventi/meeting-e-cene-aziendali/",
+      "permanent": true
+    },
+    {
+      "source": "/buffet.htm",
+      "destination": "/eventi/",
+      "permanent": true
+    },
+    {
+      "source": "/contatti.htm",
+      "destination": "/contatti/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.htm",
+      "destination": "/privacy-policy/",
+      "permanent": true
+    },
+    {
+      "source": "/cookies-policy.htm",
+      "destination": "/cookie-policy/",
+      "permanent": true
+    },
+    {
+      "source": "/pizzeria-tre.htm",
+      "destination": "https://www.ristorantepizzeriatre.it/",
+      "permanent": true
+    },
+    {
+      "source": "/residence-passone.htm",
+      "destination": "https://www.residencepassone.it/",
+      "permanent": true
     }
   ]
 }

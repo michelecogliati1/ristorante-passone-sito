@@ -1,0 +1,369 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Testata from "../../components/Testata.astro";
+import Piede from "../../components/Piede.astro";
+import { CONTATTI } from "../../data/contatti";
+import { ANTEPRIMA, CATEGORIE, PRODOTTI, RITIRO, CONFEZIONI, componibile } from "../../data/regali";
+
+// Regali di Natale: cesti componibili, buoni regalo, delizie e prodotti
+// dell'Agriturismo Passonino.
+//
+// Non è un e-commerce: il cliente sceglie, invia una RICHIESTA e riceve
+// un'email di ricevuta. Lo staff conferma disponibilità, prezzo finale e
+// ritiro rispondendo all'email o al telefono. Il pagamento avviene al ritiro.
+// Il cesto su misura lo compone il cliente nel riquadro #componi: i prodotti
+// scelti lì viaggiano separati da quelli presi sciolti (regali.js, api/regali.ts).
+// Catalogo, date e fasce di ritiro: src/data/regali.ts.
+// Comportamento: public/js/regali.js. Stili: sezione «Regali di Natale» in fondo a style.css.
+// Portata dal sito prenotazioni il 17/12/2026: stesso catalogo, stessa API e stesso Apps Script
+// (variabili REGALI_SCRIPT_URL e REGALI_SCRIPT_SEGRETO anche su questo progetto Vercel).
+
+const euro = (n: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+const testoWa = "Ciao, vorrei informazioni sui regali di Natale del Passone.";
+const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
+
+// Il catalogo serve anche allo script (prezzi per il totale indicativo)
+const catalogo = JSON.stringify(PRODOTTI.map((p) => ({ id: p.id, nome: p.nome, produttore: p.produttore || "", prezzo: p.prezzo, buono: !!p.buono, suMisura: !!p.suMisura, componibile: componibile(p), immagine: p.immagine }))).replace(/</g, "\\u003c");
+// Le categorie che entrano nel cesto su misura, con i loro prodotti
+const perIlCesto = CATEGORIE.map((c) => ({ ...c, prodotti: PRODOTTI.filter((p) => p.categoria === c.id && componibile(p)) })).filter((c) => c.prodotti.length);
+const ritiro = JSON.stringify(RITIRO).replace(/</g, "\\u003c");
+
+const FAQ = [
+  ["Posso farmi spedire i regali?", "No, cesti e prodotti si ritirano in ristorante: così li prepariamo freschi e confezionati con cura. I buoni regalo invece li puoi ricevere via email."],
+  ["Il pagamento si fa online?", "No. Con il modulo ci mandi una richiesta, senza pagare. Ti rispondiamo per confermare disponibilità, prezzo finale e ritiro. Paghi al ritiro, in contanti, con carta o bancomat, con bonifico o Satispay."],
+  ["Posso comporre il cesto come voglio?", "Sì: in «Componi il tuo cesto» scegli i prodotti e le quantità, noi lo confezioniamo. Se preferisci un cesto già pronto c'è il Cesto Rustico. Ne puoi chiedere anche più di uno uguale; per cesti diversi tra loro scrivilo nelle note."],
+  ["Con quanto anticipo devo ordinare?", `Almeno ${RITIRO.anticipoGiorni === 2 ? "48 ore" : RITIRO.anticipoGiorni + " giorni"} prima del ritiro, ed entro il ${RITIRO.ordiniEntro}. Dopo quella data scrivici lo stesso: faremo il possibile con i prodotti disponibili.`],
+  ["Quando posso ritirare?", "Tutti i giorni tranne il mercoledì, dalle 10:00 alle 15:00 e dalle 17:30 alle 21:00. La domenica gli orari possono cambiare: te li confermiamo noi."],
+  ["I buoni regalo hanno una scadenza?", "Sì: i buoni emessi nel 2026 valgono fino al 31 dicembre 2027. Valgono tutti i giorni, escluse festività, ricorrenze e pranzi o cene a menù fisso. La data è scritta anche sul buono."],
+];
+---
+<Layout
+  title="Regali di Natale · Cesti, buoni e prodotti · Ristorante Passone"
+  description="Cesti natalizi componibili, buoni regalo e i prodotti dell'Agriturismo Passonino. Scegli, invia la richiesta e ritira in ristorante a Montevecchia."
+>
+  <Testata cta={{ testo: "Richiedi", href: "#richiesta" }} />
+  <main class="rg" id="contenuto">
+    {ANTEPRIMA && (
+      <div class="rg-anteprima" role="note">
+        <div class="wrap"><b>Anteprima.</b> Il catalogo del Natale 2026 è in aggiornamento: alcune foto sono in arrivo.</div>
+      </div>
+    )}
+
+    {/* Apertura come le altre pagine (cene a tema): testo a sinistra, foto a filo del bordo destro.
+        Fondo natalizio sfumato, come i buoni regalo 2027 (style.css, .rg-hero) */}
+    <section class="cene-hero rg-hero scura" aria-labelledby="rg-titolo">
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Regali di Natale</li></ol></nav>
+        <p class="occhiello">Natale 2026 · Idee regalo</p>
+        <h1 id="rg-titolo">Regali di Natale dal Passone</h1>
+        <p class="t-lead">Cesti da comporre come vuoi, buoni regalo e i prodotti della nostra terra. Scegli, mandaci la richiesta e passa a ritirare in ristorante.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn btn--chiaro" href="#componi">Componi il tuo cesto</a>
+          <a class="btn btn--secondario-scuro" href={waHref} data-traccia="contatto_whatsapp" data-posizione="cesti" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        </div>
+      </div>
+      <img class="cene-hero__foto" src="/img/regali/regali-hero.webp" alt="Prodotti del Passone per i regali di Natale: olio Franco, riso Acquerello, creme, composte e giardiniera fatte in casa" width="1200" height="1200" fetchpriority="high" />
+    </section>
+
+    <section class="rg-passi" aria-label="Come funziona">
+      <div class="wrap">
+        <ol>
+          <li><span class="n">1</span><div><b>Scegli</b><p>Un buono, i prodotti che preferisci, un cesto pronto o il tuo cesto su misura.</p></div></li>
+          <li><span class="n">2</span><div><b>Invia la richiesta</b><p>Senza pagare. Ricevi subito un'email con il riepilogo.</p></div></li>
+          <li><span class="n">3</span><div><b>Ritira in ristorante</b><p>Ti confermiamo prezzo e orario, paghi al ritiro.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- L'indice resta in alto solo mentre si scorrono le categorie -->
+    <div class="rg-catalogo">
+    <nav class="rg-indice" aria-label="Categorie">
+      <div class="wrap">
+        {CATEGORIE.map((c) => <a href={`#${c.id}`}>{c.titolo}</a>)}
+      </div>
+    </nav>
+
+    {CATEGORIE.map((c) => (
+      <section class="rg-categoria" id={c.id} aria-labelledby={`t-${c.id}`}>
+        <div class="wrap">
+          <header class="rg-testa">
+            <p class="occhio">{c.breve}</p>
+            <h2 id={`t-${c.id}`}>{c.titolo}</h2>
+            <p class="lead">{c.testo}</p>
+          </header>
+          <ul class={`rg-griglia${c.id === "cesti" ? " due" : ""}`}>
+            {PRODOTTI.filter((p) => p.categoria === c.id).map((p) => (
+              <li class={`rg-scheda${p.info ? " girabile" : ""}`} data-prodotto={p.id}>
+                {/* Le schede con le regole d'uso hanno due facce: la «i» le gira, la × le rigira (regali.js) */}
+                <div class="giro">
+                <div class="faccia fronte">
+                {p.info && (
+                  <button type="button" class="rg-info-apri" data-gira={p.id} aria-expanded="false" aria-controls={`retro-${p.id}`}
+                    aria-label={`${p.info.titolo}: ${p.nome}`}><span aria-hidden="true">i</span></button>
+                )}
+                <img src={p.immagine} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+                <div class="corpo">
+                  <h3>{p.nome}</h3>
+                  {p.produttore && <p class="produttore">{p.produttore}</p>}
+                  <p class="desc">{p.descrizione}</p>
+                  {p.contenuto && (
+                    <ul class="contenuto">{p.contenuto.map((r) => <li>{r}</li>)}</ul>
+                  )}
+                  {p.suMisura ? (
+                  <div class="piede-scheda">
+                    <p class="prezzo" id="rg-cesto-prezzo">Secondo i prodotti</p>
+                    <a class="btn btn--compatto btn--secondario" href="#componi" id="rg-cesto-vai">Componi il cesto</a>
+                  </div>
+                  ) : (
+                  <div class="piede-scheda">
+                    <p class="prezzo">{euro(p.prezzo ?? 0)}</p>
+                    <div class="azione" data-azione={p.id}>
+                      <button type="button" class="btn btn--compatto btn--secondario aggiungi" data-aggiungi={p.id}
+                        aria-label={`Aggiungi alla richiesta: ${p.nome}`}>Aggiungi</button>
+                      <div class="qta" hidden role="group" aria-label={`Quantità di ${p.nome}`}>
+                        <button type="button" data-meno={p.id} aria-label={`Uno in meno: ${p.nome}`}>−</button>
+                        <output data-qta={p.id} aria-live="polite">1</output>
+                        <button type="button" data-piu={p.id} aria-label={`Uno in più: ${p.nome}`}>+</button>
+                      </div>
+                    </div>
+                  </div>
+                  )}
+                </div>
+                </div>
+                {p.info && (
+                  <div class="faccia retro" id={`retro-${p.id}`} role="region" aria-labelledby={`t-retro-${p.id}`} inert>
+                    <button type="button" class="rg-info-chiudi" data-rigira={p.id} aria-label="Chiudi le informazioni">×</button>
+                    <h3 id={`t-retro-${p.id}`} tabindex="-1">{p.info.titolo}</h3>
+                    <ul>
+                      {p.info.righe.map((r) => <li><b>{r.chiave}:</b> {r.testo}</li>)}
+                    </ul>
+                    {p.info.nota && <p class="nota">{p.info.nota}</p>}
+                  </div>
+                )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {c.id === "cesti" && (
+            <div class="rg-componi" id="componi" role="group" aria-labelledby="t-componi">
+              <header>
+                <p class="occhio">Cesto su misura</p>
+                <h3 id="t-componi">Componi il tuo cesto</h3>
+                <p>Scegli qui cosa mettere nel cesto: lo confezioniamo noi. I prodotti che aggiungi dalle schede più in alto, invece, restano sciolti.</p>
+              </header>
+              {perIlCesto.map((g) => (
+                <div class="gruppo">
+                  <h4>{g.titolo}</h4>
+                  <ul>
+                    {g.prodotti.map((p) => (
+                      <li data-cesto-riga={p.id}>
+                        <span class="nome">{p.nome}{p.produttore && <small> · {p.produttore}</small>}</span>
+                        <span class="prezzo">{euro(p.prezzo ?? 0)}</span>
+                        <div class="qta" role="group" aria-label={`Nel cesto: ${p.nome}`}>
+                          <button type="button" data-cesto-meno={p.id} aria-label={`Uno in meno nel cesto: ${p.nome}`} disabled>−</button>
+                          <output data-cesto-qta={p.id} aria-live="polite">0</output>
+                          <button type="button" data-cesto-piu={p.id} aria-label={`Uno in più nel cesto: ${p.nome}`}>+</button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div class="esito">
+                <p id="rg-componi-stato" aria-live="polite">Il cesto è vuoto: aggiungi il primo prodotto.</p>
+                <div class="copie" id="rg-componi-copie" hidden>
+                  <span id="et-copie">Quanti cesti così?</span>
+                  <div class="qta" role="group" aria-labelledby="et-copie">
+                    <button type="button" data-copie-meno aria-label="Un cesto su misura in meno">−</button>
+                    <output data-copie aria-live="polite">1</output>
+                    <button type="button" data-copie-piu aria-label="Un cesto su misura in più">+</button>
+                  </div>
+                  <button type="button" id="rg-componi-svuota" data-svuota-cesto>Svuota il cesto</button>
+                </div>
+              </div>
+              <p class="aiuto">Cerchi un prodotto che qui non vedi, o vuoi cesti diversi tra loro? Scrivilo nelle note della richiesta.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+    </div>
+
+    <section class="rg-richiesta" id="richiesta" aria-labelledby="t-richiesta">
+      <div class="wrap">
+        <div class="lato">
+          <p class="occhio">La tua richiesta</p>
+          <h2 id="t-richiesta">Invia la richiesta</h2>
+          <p>Non paghi adesso. Ricevi subito un'email con il riepilogo, poi ti scriviamo o ti chiamiamo per confermare disponibilità, prezzo finale e orario di ritiro.</p>
+          <div class="avviso info"><i aria-hidden="true">i</i><p>Preferisci parlarne? Chiamaci allo <a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="cesti">{CONTATTI.telefono}</a> o scrivici su <a href={waHref} data-traccia="contatto_whatsapp" data-posizione="cesti" target="_blank" rel="noopener">WhatsApp</a>. Chiuso il mercoledì.</p></div>
+        </div>
+
+        <form class="modulo" id="modulo-regali" novalidate>
+          <div class="rg-riepilogo" role="group" aria-labelledby="t-scelti" aria-describedby="rg-vuota">
+            <p class="rg-sezione" id="t-scelti">I regali scelti</p>
+            <p class="aiuto" id="rg-vuota">Non hai ancora scelto nulla. Aggiungi un cesto, un buono o un prodotto, oppure <a href="#componi">componi il tuo cesto</a>.</p>
+
+            {/* Ogni tipologia ha il suo elenco e, subito sotto, le domande che la riguardano */}
+            <div class="rg-gruppo" id="rg-g-cesti" hidden>
+              <h3>Cesti</h3>
+              <ul class="rg-lista" id="rg-lista-cesti"></ul>
+              {/* Un biglietto per ogni cesto, nell'ordine dell'elenco: lo costruisce regali.js */}
+              <div class="rg-unita">
+                <p class="rg-unita-titolo">Biglietto con dedica <span class="opz">(facoltativo)</span></p>
+                <p class="aiuto">Lo scriviamo a mano e lo mettiamo nel cesto.</p>
+                <label class="spunta" id="riga-dedicaUguale" hidden><input type="checkbox" id="dedicaUguale" /><span>Stessa dedica per tutti i cesti</span></label>
+                <div class="rg-unita-elenco" id="rg-dediche"></div>
+              </div>
+            </div>
+
+            <div class="rg-gruppo" id="rg-g-buoni" hidden>
+              <h3>Buoni regalo</h3>
+              <ul class="rg-lista" id="rg-lista-buoni"></ul>
+              <div class="campi">
+                <fieldset class="scelta" id="campo-buoniRicezione">
+                  <legend>Come vuoi ricevere i buoni? <span class="obb" aria-hidden="true">*</span></legend>
+                  <label class="opzione"><input type="radio" name="buoniRicezione" value="email" />Via email, in PDF da stampare o inoltrare (pagamento anticipato con bonifico)</label>
+                  <label class="opzione"><input type="radio" name="buoniRicezione" value="ritiro" />Stampati, li ritiro in ristorante</label>
+                  <span class="msg-errore">Scegli come ricevere i buoni.</span>
+                </fieldset>
+                <div class="rg-unita">
+                  <p class="rg-unita-titolo">A chi li intestiamo? <span class="opz">(facoltativo)</span></p>
+                  <p class="aiuto">Il nome di chi riceve il regalo, se vuoi che compaia sul buono.</p>
+                  <label class="spunta" id="riga-stessoDest" hidden><input type="checkbox" id="stessoDest" /><span>Stesso destinatario per tutti i buoni</span></label>
+                  <div class="rg-unita-elenco" id="rg-intestatari"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rg-gruppo" id="rg-g-sciolti" hidden>
+              <h3>Prodotti sciolti</h3>
+              <ul class="rg-lista" id="rg-lista-sciolti"></ul>
+              <div class="campi">
+                <fieldset class="scelta" id="campo-confezione">
+                  <legend>Come li prepariamo? <span class="obb" aria-hidden="true">*</span></legend>
+                  {CONFEZIONI.map((c, i) => (
+                    <label class="opzione"><input type="radio" name="confezione" value={c.id} checked={i === 0} />{c.testo}</label>
+                  ))}
+                  <span class="aiuto">Li vuoi in un cesto? <a href="#componi">Componilo qui</a>.</span>
+                  <span class="msg-errore">Scegli come preparare i prodotti.</span>
+                </fieldset>
+                {/* «In confezione regalo»: quante (da una in su), e cosa va in ognuna. Lo costruisce regali.js */}
+                <div class="rg-confezioni" id="rg-confezioni" hidden>
+                  <div class="quante">
+                    <span id="et-nconf">Quante confezioni?</span>
+                    <div class="qta" role="group" aria-labelledby="et-nconf">
+                      <button type="button" data-nconf-meno data-k="nconf-meno" aria-label="Una confezione in meno">−</button>
+                      <output id="rg-nconf" aria-live="polite">1</output>
+                      <button type="button" data-nconf-piu data-k="nconf-piu" aria-label="Una confezione in più">+</button>
+                    </div>
+                  </div>
+                  <p class="aiuto">Con + metti un prodotto nella confezione. Quello che non metti in nessuna resta sciolto.</p>
+                  {/* Lo stato dello smistamento: cosa resta da sistemare, oppure tutto fatto */}
+                  <p class="rg-conf-resto" id="rg-conf-resto" aria-live="polite"></p>
+                  <div id="rg-conf-elenco"></div>
+                  <span class="msg-errore" id="err-confezioni">Metti almeno un prodotto in ogni confezione, oppure riduci il numero di confezioni.</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="rg-totale" id="rg-totale" hidden></p>
+          </div>
+
+          <div id="rg-campi-ritiro" class="campi" hidden>
+            <p class="rg-sezione">Ritiro in ristorante</p>
+            <div class="due">
+              <div class="campo" id="campo-dataRitiro">
+                <label for="dataRitiro">Giorno <span class="obb" aria-hidden="true">*</span></label>
+                <input id="dataRitiro" name="dataRitiro" type="date" aria-describedby="aiuto-data err-data" />
+                <span class="aiuto" id="aiuto-data">Almeno 2 giorni da oggi, entro il 24 dicembre. Chiuso il mercoledì.</span>
+                <span class="msg-errore" id="err-data">Scegli un giorno valido: almeno 2 giorni da oggi, entro il 24 dicembre, non di mercoledì.</span>
+              </div>
+              <fieldset class="scelta" id="campo-fascia">
+                <legend>Orario <span class="obb" aria-hidden="true">*</span></legend>
+                {RITIRO.fasce.map((f) => <label class="opzione"><input type="radio" name="fascia" value={f.id} />{f.testo}</label>)}
+                <span class="msg-errore">Scegli l'orario di ritiro.</span>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="campi" id="rg-campi-persona">
+            <p class="rg-sezione">I tuoi dati</p>
+            <p class="aiuto legenda">I campi con <span class="obb" aria-hidden="true">*</span> sono obbligatori.</p>
+            <div class="due">
+              <div class="campo" id="campo-nome">
+                <label for="nome">Nome <span class="obb" aria-hidden="true">*</span></label>
+                <input id="nome" name="nome" autocomplete="given-name" required />
+                <span class="msg-errore">Scrivi il tuo nome.</span>
+              </div>
+              <div class="campo" id="campo-cognome">
+                <label for="cognome">Cognome <span class="obb" aria-hidden="true">*</span></label>
+                <input id="cognome" name="cognome" autocomplete="family-name" required />
+                <span class="msg-errore">Scrivi il tuo cognome.</span>
+              </div>
+            </div>
+            <div class="due">
+              <div class="campo" id="campo-telefono">
+                <label for="telefono">Telefono <span class="obb" aria-hidden="true">*</span></label>
+                <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required />
+                <span class="aiuto">Ti chiamiamo solo per confermare.</span>
+                <span class="msg-errore">Scrivi un numero di telefono valido.</span>
+              </div>
+              <div class="campo" id="campo-email">
+                <label for="email">Email <span class="obb" aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required />
+                <span class="aiuto">Ti mandiamo qui il riepilogo e la conferma.</span>
+                <span class="msg-errore">Controlla l'indirizzo email.</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="note">Note <span class="opz">(facoltativo)</span></label>
+              <textarea id="note" name="note" maxlength="800"></textarea>
+              <span class="aiuto">Tutto il resto: prodotti da evitare, richieste particolari, una fattura da intestare.</span>
+            </div>
+            <div class="esca" aria-hidden="true">
+              <label for="sito-web">Non compilare questo campo</label>
+              <input id="sito-web" name="sito-web" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="spunta-campo" id="campo-privacy">
+              <label class="spunta"><input type="checkbox" id="privacy" name="privacy" required />
+                <span><span class="obb" aria-hidden="true">*</span> Ho letto l'<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la richiesta.</span>
+              </label>
+              <span class="msg-errore">Per inviare la richiesta serve il consenso al trattamento dei dati.</span>
+            </div>
+          </div>
+
+          <div id="errore-invio" class="avviso male" hidden role="alert"><i aria-hidden="true">!</i><p id="errore-invio-testo"></p></div>
+          <div class="invio">
+            <button class="btn" type="submit" id="invia" disabled>Invia la richiesta</button>
+            <p class="aiuto" id="invia-aiuto" aria-live="polite">Aggiungi almeno un regalo per inviare la richiesta.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="rg-faq" aria-labelledby="t-faq">
+      <div class="wrap">
+        <p class="occhio">Domande frequenti</p>
+        <h2 id="t-faq">Prima di ordinare</h2>
+        <div class="elenco">
+          {FAQ.map(([d, r]) => (
+            <details><summary>{d}</summary><p>{r}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <aside class="rg-barra" id="rg-barra" hidden aria-live="polite">
+      <div class="wrap">
+        <p><b id="rg-barra-n"></b><span id="rg-barra-tot"></span></p>
+        <a class="btn btn--compatto" href="#richiesta">Rivedi e invia</a>
+      </div>
+    </aside>
+  </main>
+  <Piede />
+
+  <script type="application/json" id="rg-catalogo" set:html={catalogo}></script>
+  <script type="application/json" id="rg-ritiro" set:html={ritiro}></script>
+  <script is:inline src="/js/regali.js" defer></script>
+</Layout>

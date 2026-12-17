@@ -1,0 +1,72 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Testata from "../../components/Testata.astro";
+import Piede from "../../components/Piede.astro";
+import { CONTATTI } from "../../data/contatti";
+
+// Ringraziamento dopo una richiesta di regali riuscita: è la conversione
+// per GA4 (evento «richiesta_regali», vedi REGALI.md). Il riepilogo arriva
+// da sessionStorage, scritto da regali.js: nell'URL non passa nessun dato
+// personale e nel dataLayer finiscono solo codice, numero di articoli e totale.
+---
+<Layout
+  title="Richiesta inviata · Regali di Natale · Ristorante Passone"
+  description="La tua richiesta di regali di Natale al Ristorante Passone è stata inviata."
+  noindex
+>
+  <Testata cta={{ testo: "Torna ai regali", href: "/cesti-natalizi/" }} />
+  <main class="rg" id="contenuto">
+    <section class="rg-grazie" aria-labelledby="titolo-grazie">
+      <div class="wrap">
+        <div class="grazie-testo">
+          <p class="occhio">Richiesta inviata</p>
+          <h1 id="titolo-grazie">Grazie, ci pensiamo noi</h1>
+          <p class="lead">Ti abbiamo mandato un'email con il riepilogo. Ora controlliamo disponibilità e prezzo finale, poi ti scriviamo o ti chiamiamo per confermare il ritiro.</p>
+        </div>
+
+        <ol class="rg-dopo" aria-label="Cosa succede adesso">
+          <li class="fatto"><b>Richiesta ricevuta</b><span>Hai il riepilogo nella tua email.</span></li>
+          <li><b>Ti confermiamo</b><span>Disponibilità, prezzo finale e orario di ritiro.</span></li>
+          <li><b>Ritiri e paghi</b><span>In ristorante: contanti, carta, bonifico o Satispay.</span></li>
+        </ol>
+
+        <dl class="riepilogo" id="g-riepilogo" hidden>
+          <dt>Regali</dt><dd id="g-articoli"></dd>
+          <dt>Totale indicativo</dt><dd id="g-totale"></dd>
+          <dt>Ritiro</dt><dd id="g-quando"></dd>
+          <dt>Email</dt><dd id="g-email"></dd>
+          <dt>Codice</dt><dd id="g-codice"></dd>
+        </dl>
+        <p class="aiuto" id="g-email-nota" hidden>L'email di riepilogo non è partita, ma la richiesta è registrata. Tieni nota del codice: ti contattiamo noi.</p>
+
+        <div class="avviso info"><i aria-hidden="true">i</i><p>Vuoi cambiare qualcosa? Rispondi all'email di riepilogo, chiamaci allo <a href={CONTATTI.telefonoHref} data-telefono-link data-traccia="contatto_telefono" data-posizione="cesti"><span data-telefono>{CONTATTI.telefono}</span></a> o scrivici su <a href={CONTATTI.whatsappHref} data-whatsapp-link data-traccia="contatto_whatsapp" data-posizione="cesti" target="_blank" rel="noopener">WhatsApp</a>.</p></div>
+
+        <div class="fila"><a class="btn btn--secondario" href="/cesti-natalizi/">Torna ai regali</a></div>
+      </div>
+    </section>
+  </main>
+  <Piede />
+
+  <script is:inline>
+    (function () {
+      var r = null;
+      try { r = JSON.parse(sessionStorage.getItem("passone-regali-richiesta") || "null"); } catch (e) {}
+      if (!r) return;
+      var t = function (id, v) { document.getElementById(id).textContent = v; };
+      var euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+      var lista = document.getElementById("g-articoli");
+      r.articoli.forEach(function (a, i) { if (i) lista.appendChild(document.createElement("br")); lista.appendChild(document.createTextNode(a)); });
+      t("g-totale", (r.totale ? euro.format(r.totale) : "—") + (r.suMisura ? " + cesto su misura" : ""));
+      t("g-quando", r.quando || "Buoni via email: nessun ritiro");
+      t("g-email", r.email); t("g-codice", r.codice);
+      document.getElementById("g-riepilogo").hidden = false;
+      document.getElementById("g-email-nota").hidden = !!r.emailOk;
+      if (!r.tracciata) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: "richiesta_regali", codice_richiesta: r.codice, articoli: r.numero, totale_indicativo: r.totale });
+        r.tracciata = true;
+        try { sessionStorage.setItem("passone-regali-richiesta", JSON.stringify(r)); } catch (e) {}
+      }
+    })();
+  </script>
+</Layout>
