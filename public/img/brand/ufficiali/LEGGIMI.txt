@@ -1,0 +1,6 @@
+Loghi ufficiali del Ristorante Passone per il sito v2, esportati dal Figma il 17/12/2026
+(pagina «00 · SISTEMA», sezione «Loghi ufficiali · sito v2 (17/12/2026)»).
+Disegno dal marchio esteso e breve della §08, ricolorato con i colori del manuale:
+oro #8A6C36, Rosso Passone #780307, inchiostro #2E241E, bianco (solo su fondi scuri).
+Testata: logo-esteso-oro. Piede (amaranto): logo-esteso-bianco. Email: ../logo-email.png (dal logo-esteso-oro).
+I PNG grandi e lo zip per Drive stanno in docs/loghi-ufficiali/ (fuori dal repository).
