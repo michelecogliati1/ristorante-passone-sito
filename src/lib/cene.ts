@@ -75,7 +75,9 @@ function conArchivioSito(d: DatiSito): DatiSito {
 /** Una serata nella lingua della pagina: i testi inglesi del foglio, dove ci sono */
 export function inLingua<T extends { nome: string; descrizione: string; menu: Portata[]; en?: TestiEn | null }>(s: T, lingua: Lingua): T {
   if (lingua !== 'en' || !s.en) return s;
-  return { ...s, nome: s.en.nome || s.nome, descrizione: s.en.descrizione || s.descrizione, menu: s.en.menu?.length ? s.en.menu : s.menu };
+  // La foto si sceglie dal nome italiano (fotoDi cerca «funghi», «castagne»…), prima di tradurlo
+  const foto = 'foto' in s ? { foto: fotoDi(s as { nome: string; foto?: string }) } : {};
+  return { ...s, ...foto, nome: s.en.nome || s.nome, descrizione: s.en.descrizione || s.descrizione, menu: s.en.menu?.length ? s.en.menu : s.menu };
 }
 
 /** Tutto quello che serve al sito. Mai un'eccezione: se il foglio non risponde, ok = false. */
