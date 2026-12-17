@@ -514,7 +514,11 @@ html.menu-aperto { overflow: hidden; }
   .testata__logo img, .testata--compatta .testata__logo img { width: 108px; }
   .testata__hamburger { display: inline-flex; }
   .testata__contatti, .testata__lingue, .testata__nav { display: none; }
-  .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 14px; white-space: nowrap; }
+  /* «Prenota un tavolo» (17/12/2026) deve stare nella colonna anche a 360px: testo piccolo, padding stretto */
+  .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 var(--s2); font-size: var(--t-small); white-space: nowrap; }
+}
+@media (max-width: 400px) {
+  .testata__prenota.btn--compatto { font-size: var(--t-occhiello); }
 }
 
 /* Menù mobile: lingua */
@@ -1564,6 +1568,13 @@ html.popup-aperto { overflow: hidden; }
     scroll-padding-inline: var(--margine-pagina);
   }
   .menu-evento { scroll-snap-align: start; }
+  /* Pillole delle stagioni fisse sotto la testata (17/12/2026): il blocco è lungo e ci si perde.
+     La testa «si scioglie» nella sezione, così le pillole restano fisse per tutta la sezione. */
+  .eventi-menu__testa { display: contents; }
+  .eventi-menu .pillole {
+    position: sticky; top: calc(var(--altezza-avviso, 0px) + var(--altezza-testata, 0px) + var(--s2)); z-index: 40;
+    box-shadow: 0 0 0 var(--s2) var(--colore-fondo);
+  }
   .eventi-servizi { padding-block: var(--s7); }
   .eventi-servizi__elenco { flex-direction: column; }
 }
@@ -1697,4 +1708,11 @@ p.testata__lingue { margin: 0; }
 /* Feste dell'anno: menù come nelle cene a tema (una riga per portata), poi i prezzi */
 .festa__menu { max-width: 880px; margin-inline: auto; padding: var(--s9) var(--margine-pagina) var(--s8); display: flex; flex-direction: column; gap: var(--s6); }
 .menu-carta > .menu-serata__legenda { margin-top: 0; }
+.menu-festa { display: flex; flex-direction: column; }
+.menu-festa__portata { padding-block: var(--s6); border-top: 1px solid var(--colore-sabbia); }
+.menu-festa__portata:first-child { border-top: 0; padding-top: 0; }
+.menu-festa__portata h2 { margin-bottom: var(--s4); }
+.menu-festa__piatti { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.menu-festa__portata .festa__inclusi { margin-top: var(--s4); }
+.menu-festa > .menu-serata__legenda { margin-top: 0; }
 @media (max-width: 900px) { .festa__menu { padding-block: var(--s8) var(--s7); } }

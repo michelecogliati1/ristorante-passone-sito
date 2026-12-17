@@ -72,6 +72,7 @@ export const POST: APIRoute = async ({ request }) => {
     utm_source: testo(corpo.utm_source, 60),
     utm_medium: testo(corpo.utm_medium, 60),
     utm_campaign: testo(corpo.utm_campaign, 80),
+    lingua: corpo.lingua === "en" ? "en" : "it",
   };
 
   // Stessa validazione del browser: il browser si può aggirare, questa no

@@ -14,7 +14,7 @@ const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
 const en = lingua === 'en';
 const N = navigazione(lingua);
 const l = nellaLingua(lingua);
-const { base = '', cta = en ? { testo: 'Book', href: N.PRENOTA } : { testo: 'Prenota', href: N.PRENOTA }, preferenzeCookie = false } = Astro.props;
+const { base = '', cta = en ? { testo: 'Book a table', href: N.PRENOTA } : { testo: 'Prenota un tavolo', href: N.PRENOTA }, preferenzeCookie = false } = Astro.props;
 const GRUPPI = N.PIEDE;
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 ---

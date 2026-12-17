@@ -71,8 +71,18 @@ const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase
         b.setAttribute('aria-selected', su ? 'true' : 'false');
         b.tabIndex = su ? 0 : -1;
         if (su && fuoco) b.focus();
-        document.getElementById(b.dataset.stagione).hidden = !su;
+        var g = document.getElementById(b.dataset.stagione);
+        g.hidden = !su;
+        // Cambiando stagione si riparte dalla prima card (17/12/2026)
+        g.scrollLeft = 0;
       });
+    }
+    // Su mobile le pillole restano fisse sotto la testata: serve la sua altezza
+    var testata = document.querySelector('[data-testata]');
+    if (testata && 'ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        document.documentElement.style.setProperty('--altezza-testata', testata.offsetHeight + 'px');
+      }).observe(testata);
     }
     schede.forEach(function (b, i) {
       b.addEventListener('click', function () { mostra(b.dataset.stagione); });

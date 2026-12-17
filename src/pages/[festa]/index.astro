@@ -52,26 +52,26 @@ const descrizione = conMenu
 
     {conMenu && (
       <div class="festa__menu">
-        <div class="menu-serata">
-          <ol class="menu-serata__portate">
-            {festa.menu!.map((p) => (
-              <li class="menu-serata__portata">
-                <p class="menu-serata__tipo occhiello">{p.titolo}</p>
-                <div>
-                  {p.piatti.map((v) => <p class="t-piatto menu-serata__piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-serata__allergeni"> ({v.allergeni.join(', ')})</span>}</p>)}
-                </div>
-              </li>
-            ))}
-            {festa.bambini && (
-              <li class="menu-serata__portata">
-                <p class="menu-serata__tipo occhiello">{t("Menù bambini", "Children’s menu")}</p>
-                <div>
-                  {festa.bambini.piatti.map((v) => <p class="t-piatto menu-serata__piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-serata__allergeni"> ({v.allergeni.join(', ')})</span>}</p>)}
-                  <p class="festa__inclusi">{festa.bambini.prezzo}{festa.bambini.nota && ` · ${festa.bambini.nota}`}</p>
-                </div>
-              </li>
-            )}
-          </ol>
+        {/* Menù come quello alla carta (17/12/2026): titoli delle portate grandi, una linea solo fra
+            una portata e l'altra, nessun riquadro intorno */}
+        <div class="menu-festa">
+          {festa.menu!.map((p) => (
+            <section class="menu-festa__portata">
+              <h2>{p.titolo}</h2>
+              <ul class="menu-festa__piatti">
+                {p.piatti.map((v) => <li class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(', ')})</span>}</li>)}
+              </ul>
+            </section>
+          ))}
+          {festa.bambini && (
+            <section class="menu-festa__portata">
+              <h2>{t("Menù bambini", "Children’s menu")}</h2>
+              <ul class="menu-festa__piatti">
+                {festa.bambini.piatti.map((v) => <li class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(', ')})</span>}</li>)}
+              </ul>
+              <p class="festa__inclusi">{festa.bambini.prezzo}{festa.bambini.nota && ` · ${festa.bambini.nota}`}</p>
+            </section>
+          )}
           <LegendaAllergeni en={en} numeri={[...festa.menu!, { titolo: '', piatti: festa.bambini?.piatti ?? [] }].flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
         </div>
 

@@ -46,6 +46,8 @@ export interface DatiPrenotazione {
   serata: string; nome: string; cognome: string; telefono: string; email: string;
   persone: number; note: string; privacy: boolean;
   utm_source: string; utm_medium: string; utm_campaign: string;
+  /** Lingua della pagina: l'Apps Script (v1.12.0) manda conferma e calendario in inglese */
+  lingua: 'it' | 'en';
 }
 export interface RispostaPrenotazione {
   ok: boolean; errore?: string; codice?: string; massimo?: number; email?: string; serata?: Serata;

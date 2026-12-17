@@ -169,7 +169,9 @@
       persone: stato.persone, note: form.elements.note.value.trim(), privacy: true,
       domande: domande.reduce(function (o, d) { o[d.dataset.domanda] = risposta(d); return o; }, {}),
       'sito-web': form.elements['sito-web'].value,
-      utm_source: provenienza.utm_source, utm_medium: provenienza.utm_medium, utm_campaign: provenienza.utm_campaign
+      utm_source: provenienza.utm_source, utm_medium: provenienza.utm_medium, utm_campaign: provenienza.utm_campaign,
+      // Lingua della pagina: conferma, calendario e invito .ics arrivano in inglese (Apps Script v1.12.0)
+      lingua: EN ? 'en' : 'it'
     };
     fetch('/api/prenota/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
       .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
@@ -221,6 +223,19 @@
       'SUMMARY:' + titolo.replace(/[,;]/g, '\\$&'), 'DESCRIPTION:' + dettagli.replace(/[,;]/g, '\\$&'),
       'LOCATION:' + serata.indirizzo.replace(/[,;]/g, '\\$&'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     q('[data-ics]').setAttribute('href', URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })));
+    var conversione = { event: 'prenotazione_confermata', codice_prenotazione: esito.codice || '', serata: serata.nome, data_serata: serata.data, persone: dati.persone, posizione: 'popup-cene-a-tema' };
+
+    // Pagina di ringraziamento (17/12/2026): il riepilogo passa in sessionStorage, la conversione parte là.
+    // Se il browser non tiene la sessione, si resta qui con il riepilogo nel popup.
+    try {
+      sessionStorage.setItem('passone-prenotazione', JSON.stringify({
+        nome: dati.nome, email: dati.email, codice: esito.codice || '', emailOk: emailOk,
+        riepilogo: q('[data-fatto-riepilogo]').textContent, calendario: q('[data-google-calendar]').getAttribute('href'),
+        ics: ics, conversione: conversione
+      }));
+      location.href = EN ? '/en-gb/thank-you/themed-dinner-booking/' : '/grazie/prenotazione-cena-a-tema/';
+      return;
+    } catch (e) {}
 
     q('[data-passo="modulo"]').hidden = true;
     q('[data-passo="fatto"]').hidden = false;
@@ -230,7 +245,7 @@
 
     // Conversione per GTM/GA4, senza dati personali
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: 'prenotazione_confermata', codice_prenotazione: esito.codice || '', serata: serata.nome, data_serata: serata.data, persone: dati.persone, posizione: 'popup-cene-a-tema' });
+    window.dataLayer.push(conversione);
   }
 
   applica(serata);

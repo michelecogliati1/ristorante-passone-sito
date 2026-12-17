@@ -40,16 +40,17 @@ const { t, l, en, lingua: lg } = lingua(Astro);
   <form class="modulo-richiesta" data-modulo-richiesta novalidate>
     <input type="hidden" name="tipo" value="matrimonio" />
     <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+    <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t("Campi obbligatori", "Required fields")}</p>
     <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {t("Appuntamento per il matrimonio", "Wedding appointment")}</p>
     <div class="modulo-richiesta__riga">
       <div class="campo">
-        <label for="r-data">{t("Data del matrimonio", "Wedding date")}</label>
+        <label for="r-data">{t("Data del matrimonio", "Wedding date")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <input id="r-data" name="data" type="date" />
         <label class="scelta scelta--piccola"><input type="checkbox" name="data-da-definire" data-da-definire="data" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
         <p class="campo__errore" id="r-data-errore">{t("Scegli una data, oppure spunta «Ancora da definire».", "Choose a date, or tick «Not decided yet».")}</p>
       </div>
       <div class="campo">
-        <label for="r-persone" id="r-ospiti-etichetta">{t("Ospiti previsti", "Expected guests")}</label>
+        <label for="r-persone" id="r-ospiti-etichetta">{t("Ospiti previsti", "Expected guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
           <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Dieci ospiti in meno", "Ten fewer guests")}</span></button>
           <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="80" />
@@ -61,25 +62,25 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     </div>
     <div class="modulo-richiesta__riga">
       <div class="campo">
-        <label for="r-nome">{t("Nome", "First name")}</label>
+        <label for="r-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <input id="r-nome" name="nome" autocomplete="given-name" required />
         <p class="campo__errore" id="r-nome-errore">{t("Scrivi il tuo nome.", "Please enter your first name.")}</p>
       </div>
       <div class="campo">
-        <label for="r-cognome">{t("Cognome", "Surname")}</label>
+        <label for="r-cognome">{t("Cognome", "Surname")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <input id="r-cognome" name="cognome" autocomplete="family-name" required />
         <p class="campo__errore" id="r-cognome-errore">{t("Scrivi il tuo cognome.", "Please enter your surname.")}</p>
       </div>
     </div>
     <div class="modulo-richiesta__riga">
       <div class="campo">
-        <label for="r-email">Email</label>
+        <label for="r-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label>
         <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-aiuto" />
         <p class="campo__aiuto" id="r-email-aiuto">{t("Ti rispondiamo qui.", "We will reply here.")}</p>
         <p class="campo__errore" id="r-email-errore">{t("Scrivi un indirizzo email valido, es. nome@esempio.it.", "Please enter a valid email address, e.g. name@example.com.")}</p>
       </div>
       <div class="campo">
-        <label for="r-telefono">{t("Telefono", "Phone")}</label>
+        <label for="r-telefono">{t("Telefono", "Phone")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <input id="r-telefono" name="telefono" type="tel" autocomplete="tel" required />
         <p class="campo__errore" id="r-telefono-errore">{t("Scrivi un numero di telefono.", "Please enter a phone number.")}</p>
       </div>

@@ -1,0 +1,63 @@
+---
+// Prenotazione di una cena a tema registrata (17/12/2026). Il popup «Prenota online» di /cene-a-tema/
+// dopo la conferma porta qui, con il riepilogo in sessionStorage («passone-prenotazione»): nome,
+// serata, persone, codice, link a Google Calendar e invito .ics. Qui parte la conversione
+// prenotazione_confermata, una volta sola e senza dati personali.
+// Aperta senza riepilogo (ricaricata, o dal link diretto) mostra un testo generico.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import { CONTATTI } from '../../../data/contatti';
+import { lingua } from '../../../i18n/rotte';
+const { t, l } = lingua(Astro);
+---
+<Layout title={t("Prenotazione confermata · Ristorante Passone", "Booking confirmed · Ristorante Passone")} description={t("La tua prenotazione per la cena a tema del Ristorante Passone è confermata.", "Your booking for the themed dinner at Ristorante Passone is confirmed.")} noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="grazie">
+      <p class="occhiello">{t("Cena a tema · prenotazione confermata", "Themed dinner · booking confirmed")}</p>
+      <h1 data-fatto-titolo>{t("Ti aspettiamo", "We look forward to seeing you")}</h1>
+      <p class="t-lead" data-fatto-riepilogo>{t("La tua prenotazione è registrata. Ti abbiamo mandato l’email di conferma con il menù della sera.", "Your booking is recorded. We have sent you the confirmation email with the evening’s menu.")}</p>
+      <div data-stato="calendario" hidden>
+        <p data-fatto-email></p>
+        <p class="popup__codice">{t("Codice prenotazione:", "Booking code:")} <strong data-fatto-codice></strong></p>
+        <div class="gruppo-bottoni">
+          <a class="btn" data-google-calendar target="_blank" rel="noopener">{t("Aggiungi a Google Calendar", "Add to Google Calendar")}</a>
+          <a class="btn btn--secondario" data-ics download={t("cena-a-tema-ristorante-passone.ics", "themed-dinner-ristorante-passone.ics")}>{t("Scarica l’invito (.ics)", "Download the invitation (.ics)")}</a>
+        </div>
+      </div>
+      <ul class="grazie__note">
+        <li>{t("Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».", "Can’t find the email? Check your spam folder or the «Promotions» tab too.")}</li>
+        <li>{t("Per modificare o disdire chiamaci al", "To change or cancel, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp. Se non puoi venire, avvisaci: liberiamo il posto per un’altra persona.", "or message us on WhatsApp. If you can’t make it, please let us know so we can offer your place to someone else.")}</li>
+      </ul>
+      <div class="gruppo-bottoni">
+        <a class="btn btn--secondario" href={l("/cene-a-tema/")}>{t("Torna alle cene a tema", "Back to the themed dinners")}</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>
+
+<script is:inline>
+  (function () {
+    var EN = document.documentElement.lang === 'en-GB';
+    var grezzo = sessionStorage.getItem('passone-prenotazione');
+    if (!grezzo) return;
+    sessionStorage.removeItem('passone-prenotazione');
+    var d = {};
+    try { d = JSON.parse(grezzo); } catch (e) { return; }
+    var q = function (s) { return document.querySelector(s); };
+    q('[data-fatto-titolo]').textContent = (EN ? 'We look forward to seeing you, ' : 'Ti aspettiamo, ') + d.nome;
+    q('[data-fatto-riepilogo]').textContent = d.riepilogo;
+    q('[data-fatto-email]').textContent = d.emailOk
+      ? (EN ? 'We have sent the confirmation to ' : 'Ti abbiamo mandato la conferma a ') + d.email + '.'
+      : (EN ? 'The confirmation email could not be sent, but your booking is recorded: please make a note of the code.' : 'L’email di conferma non è partita, ma la prenotazione è registrata: tieni nota del codice.');
+    q('[data-fatto-codice]').textContent = d.codice || '—';
+    q('[data-google-calendar]').setAttribute('href', d.calendario);
+    q('[data-ics]').setAttribute('href', URL.createObjectURL(new Blob([d.ics], { type: 'text/calendar' })));
+    q('[data-stato="calendario"]').hidden = false;
+    // Conversione per GTM/GA4, senza dati personali
+    (window.dataLayer = window.dataLayer || []).push(d.conversione);
+  })();
+</script>
