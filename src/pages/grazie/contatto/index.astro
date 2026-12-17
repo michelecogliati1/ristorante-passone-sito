@@ -16,7 +16,7 @@ import { CONTATTI } from '../../../data/contatti';
       <h1>Abbiamo ricevuto il tuo messaggio</h1>
       <p class="t-lead">Grazie! Ti rispondiamo entro un giorno lavorativo. <span data-conferma>Ti abbiamo mandato anche un’email di riepilogo.</span></p>
       <ul class="grazie__note">
-        <li data-tavolo hidden>Il tavolo non è ancora confermato: te lo confermiamo noi. Per stasera o domani chiamaci al {CONTATTI.telefono}.</li>
+        <li data-tavolo hidden>Il tavolo non è ancora confermato: te lo confermiamo noi. Se è per stasera o domani chiamaci al {CONTATTI.telefono}.</li>
         <li>Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
         <li>Per qualsiasi cosa chiamaci al {CONTATTI.telefono} o scrivici su WhatsApp.</li>
       </ul>
@@ -37,7 +37,8 @@ import { CONTATTI } from '../../../data/contatti';
     var d = {};
     try { d = JSON.parse(segno); } catch (e) {}
     if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
-    if (d.tipo === 'tavolo') document.querySelector('[data-tavolo]').hidden = false;
+    // tavolo dai contatti o prenotazione dalla pagina di una festa: non è confermata finché non rispondiamo
+    if (d.tipo && d.tipo !== 'informazioni') document.querySelector('[data-tavolo]').hidden = false;
     (window.dataLayer = window.dataLayer || []).push({ event: 'messaggio_contatto', motivo: d.tipo || '', persone: d.persone || 0, mese: d.mese || '' });
   })();
 </script>

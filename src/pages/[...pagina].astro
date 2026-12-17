@@ -7,12 +7,13 @@
 import Layout from '../layouts/Layout.astro';
 import Testata from '../components/Testata.astro';
 import Piede from '../components/Piede.astro';
-import { COSTRUITE, PAGINE, titoloDi, type Pagina } from '../data/navigazione';
+import { COSTRUITE, FESTE, PAGINE, titoloDi, type Pagina } from '../data/navigazione';
 import { CONTATTI } from '../data/contatti';
 
 export function getStaticPaths() {
   // Pagine già costruite davvero: l'elenco COSTRUITE sta in src/data/navigazione.ts
-  return PAGINE.filter((p) => !COSTRUITE.includes(p.href)).map((p) => ({
+  // Le feste hanno la loro pagina (src/pages/[festa]/), anche quando il menù non c'è ancora
+  return PAGINE.filter((p) => !COSTRUITE.includes(p.href) && !FESTE.some((f) => f.href === p.href)).map((p) => ({
     params: { pagina: p.href.replace(/^\/|\/$/g, '') },
     props: { pagina: p },
   }));

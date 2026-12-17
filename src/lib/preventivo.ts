@@ -57,6 +57,16 @@ function contatto(etichetta: string, richiestaStaff: string, daFare: string, int
   };
 }
 
+/** Prenotazione dalla pagina di una festa (/natale/, /capodanno/…): come il tavolo dei contatti. */
+function festa(nome: string): DatiTipo {
+  return {
+    ...contatto(`Prenotazione ${nome}`, `Richiesta di prenotazione per ${nome} dalla pagina della festa.`,
+      'conferma il tavolo al cliente, meglio con una telefonata. Finché non rispondi la prenotazione non è confermata.',
+      `grazie: la richiesta per ${nome} è arrivata. Ti confermiamo noi il tavolo, per telefono o per email: finché non ti rispondiamo la prenotazione non è ancora confermata.`),
+    voce: 'Festa', data: 'Data',
+  };
+}
+
 /** Elenco chiuso dei tipi: matrimonio (appuntamento) e i tipi di evento della sezione 04 del Figma. */
 export const TIPI = {
   matrimonio: {
@@ -88,6 +98,15 @@ export const TIPI = {
   informazioni: contatto('Informazioni', 'Richiesta di informazioni dal modulo dei contatti.',
     'rispondi entro un giorno lavorativo.',
     'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
+  // Feste dell'anno (src/data/feste.ts): una voce per indirizzo
+  natale: festa('il pranzo di Natale'),
+  capodanno: festa('il cenone dell’Ultimo dell’anno'),
+  'san-valentino': festa('San Valentino'),
+  'festa-della-donna': festa('la festa della donna'),
+  pasqua: festa('il pranzo di Pasqua'),
+  'festa-della-mamma': festa('la festa della mamma'),
+  ferragosto: festa('Ferragosto'),
+  'santo-stefano': festa('Santo Stefano'),
 } satisfies Record<string, DatiTipo>;
 export type Tipo = keyof typeof TIPI;
 export function leggiTipo(v: unknown): Tipo | null {

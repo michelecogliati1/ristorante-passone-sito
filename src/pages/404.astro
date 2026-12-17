@@ -1,0 +1,34 @@
+---
+// Pagina non trovata — semplice e bilingue come quella della Corte (src/viste/Errore404.astro):
+// italiano sopra, inglese sotto, due strade per ripartire. Noindex, senza canonical.
+// Vercel la serve per ogni indirizzo che non esiste, anche sotto /en-gb/.
+import Layout from '../layouts/Layout.astro';
+import Testata from '../components/Testata.astro';
+import Piede from '../components/Piede.astro';
+import { CONTATTI } from '../data/contatti';
+---
+<Layout title="Pagina non trovata · Ristorante Passone" description="La pagina che cercavi non c’è più o ha cambiato indirizzo." noindex canonical={false}>
+  <Testata />
+  <main id="contenuto">
+    <section class="errore-404" aria-labelledby="titolo-pagina">
+      <p class="occhiello">Errore 404</p>
+      <h1 id="titolo-pagina">Questa pagina non c’è</h1>
+      <p class="t-lead">Forse ha cambiato indirizzo con il sito nuovo. Riparti dalla home, guarda il menù o chiamaci al {CONTATTI.telefono}.</p>
+      <div class="gruppo-bottoni">
+        <a class="btn" href="/">Torna alla home</a>
+        <a class="btn btn--secondario" href="/menu-alla-carta/">Il menù alla carta</a>
+      </div>
+
+      <div class="errore-404__altra-lingua" lang="en-GB">
+        <p class="occhiello">Error 404</p>
+        <h2>This page doesn’t exist</h2>
+        <p class="t-lead">It may have moved with our new website. Start again from the home page or call us on +39 {CONTATTI.telefono}.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href="/en-gb/">English home page</a>
+          <a class="btn btn--secondario" href="/en-gb/contacts/">Contacts</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Piede />
+</Layout>

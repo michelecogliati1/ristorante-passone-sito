@@ -20,6 +20,7 @@
      20. Eventi e cerimonie
      21. Chi siamo e le sale
      22. Contatti e pagine legali
+     23. Feste dell'anno e 404
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -1637,3 +1638,17 @@ html.popup-aperto { overflow: hidden; }
   .contatti__mappa { height: 260px; }
   .legale { padding-top: var(--s7); padding-bottom: var(--s8); }
 }
+
+/* ═══ 23. Feste dell'anno (/natale/, /capodanno/…, 17/12/2026) ═══ */
+/* Come il menù alla carta: apertura, menù con allergeni, prezzi, fascia di prenotazione */
+.festa__quando { font-weight: 700; color: var(--colore-link); }
+.festa-hero--senza-foto { grid-template-columns: 1fr; }
+.festa__prezzi { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s6); border-radius: var(--r-m); background: var(--colore-lino); }
+.festa__prezzi ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.festa__prezzo { font-family: var(--font-display); font-size: var(--t-h3); color: var(--colore-titoli); }
+.festa__inclusi { margin: 0; font-size: var(--t-small); font-weight: 600; }
+
+/* Pagina non trovata: centrata, italiano sopra e inglese sotto (come la Corte) */
+.errore-404 { max-width: 760px; margin-inline: auto; padding: var(--s9) var(--margine-pagina); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
+.errore-404 .gruppo-bottoni { justify-content: center; }
+.errore-404__altra-lingua { display: flex; flex-direction: column; align-items: center; gap: var(--s4); width: 100%; margin-top: var(--s7); padding-top: var(--s7); border-top: var(--bordo-card); }
