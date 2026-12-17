@@ -7,7 +7,8 @@
 // (team 2184109), piano gratuito, lingue italiano e inglese UK, URL https://www.ristorantepassone.it.
 // Pannello: https://www.iubenda.com/app/it/flow/7ee35db8-7ba9-4426-980b-7d3c3247afbd
 // Il connettore iubenda non lo vede: michelecogliati4@gmail.com nel team è USER, non ADMIN.
-// Titolare e Termini inseriti il 17/12/2026 dall account del residence. Ancora da fare: CS_CONFIGURATION dal Configuratore.
+// Titolare e Termini inseriti il 17/12/2026 dall account del residence; banner configurato lo stesso giorno.
+// Ancora da fare: la cookie policy inglese (en-GB) per le pagine /en-gb/.
 // Finché un valore qui sotto è null:
 //   - le pagine /privacy-policy/, /cookie-policy/, /termini-condizioni/ si
 //     costruiscono con testata e testi, al posto del documento c'è il rimando
@@ -33,7 +34,15 @@ export const IUBENDA = {
 };
 
 /** Configurazione della Cookie Solution: dal Configuratore iubenda, mai scritta a intuito. */
-export const CS_CONFIGURATION: Record<string, unknown> | null = null;
+// Copiata alla lettera dal Configuratore il 17/12/2026 (configurazione remota DISATTIVATA).
+// Banner come residencepassone.it con i colori del Ristorante; testo quello generato da iubenda
+// (finalità comprese quelle di marketing: il sito userà Google Ads e Meta). Si cambia solo
+// rifacendo il giro: pannello → Privacy Controls and Cookie Solution → MODIFICA → Completa →
+// INTEGRA, e si ricopia qui. Il logo punta al dominio definitivo: sullo staging non si vede.
+export const CS_CONFIGURATION: Record<string, unknown> | null = {"askConsentAtCookiePolicyUpdate":true,"countryDetection":true,"emailMarketing":{"styles":{"backgroundColor":"#F8F5EF","buttonsBackgroundColor":"#8A6C36","buttonsTextColor":"#FFFFFF","footerBackgroundColor":"#2E241E","footerTextColor":"#FFFFFF","textColor":"#2E241E"},"theme":"dark"},"enableFadp":true,"enableLgpd":true,"enableUspr":true,"floatingPreferencesButtonDisplay":"bottom-right","lgpdAppliesGlobally":false,"perPurposeConsent":true,"siteId":4804871,"storage":{"useSiteId":true},"whitelabel":true,"cookiePolicyId":65912140,"i18n":{"it":{"banner":{"title":"Informativa Privacy"}}},"banner":{"acceptButtonCaptionColor":"#FFFFFF","acceptButtonColor":"#8A6C36","acceptButtonDisplay":true,"backgroundColor":"#F8F5EF","backgroundOverlay":true,"brandBackgroundColor":"#F8F5EF","brandTextColor":"#2E241E","closeButtonDisplay":false,"customizeButtonCaptionColor":"#FFFFFF","customizeButtonColor":"#2E241E","customizeButtonDisplay":true,"explicitWithdrawal":true,"linksColor":"#2E241E","listPurposes":true,"logo":"https://www.ristorantepassone.it/img/brand/logo-esteso-oro-scuro.svg","ownerName":"https://www.ristorantepassone.it","position":"bottom","rejectButtonCaptionColor":"#FFFFFF","rejectButtonColor":"#8A6C36","rejectButtonDisplay":true,"showTotalNumberOfProviders":true,"textColor":"#2E241E"}};
+
+/** Policy per lingua: la chiave inglese «en-GB» arriva quando c'è la cookie policy inglese. */
+export const CS_LANG_CONFIGURATION: Record<string, { cookiePolicyId: number }> = {"it":{"cookiePolicyId":65912140}};
 
 export type DocumentoLegale = 'privacy' | 'cookie' | 'termini';
 

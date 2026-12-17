@@ -14,8 +14,7 @@
 // GTM si carica solo nelle build e solo se PUBLIC_GTM_ID e' impostata su
 // Vercel: oggi non c'e' ancora un contenitore (domanda 6 del piano).
 // Prima di GTM parte il Consent Mode v2 con tutto NEGATO. Il banner che lo
-// aggiorna arriva con la cookie policy (fase 6, iubenda): finche' manca,
-// nessun cookie di statistica, mai.
+// aggiorna e' il banner iubenda (dal 17/12/2026, blocco sotto): GTM parte solo dopo il consenso.
 //
 // SITEMAP
 // data-indice sull'<html> dice se la pagina va nella sitemap (no = pagina di servizio, in noindex
@@ -27,6 +26,7 @@
 // anteprime aperto dal piede (PopupAnteprime.astro).
 // ═══════════════════════════════════════════════════════════════════════
 import PopupAnteprime from '../components/PopupAnteprime.astro';
+import { CS_CONFIGURATION, CS_LANG_CONFIGURATION, IUBENDA, iubendaAttiva } from '../data/iubenda';
 import { alternates, linguaDi, percorsoDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
 
 interface Props {
@@ -63,6 +63,7 @@ const ogImageUrl = new URL(ogImage, site).href;
 
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
+const iubenda = iubendaAttiva();
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
 // Banner e popup anche in inglese (17/12/2026): i testi inglesi arrivano dalle colonne (EN) del foglio
 const conAvvisi = !/^\/(grazie|prova-token|en-gb\/thank-you)\//.test(percorsoDi(Astro));
@@ -100,7 +101,31 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="stylesheet" href={`/css/style.css?v=${versioneCss}`} />
 
-    {gtmValido && (
+    {/* ═══ iubenda (17/12/2026), stesso impianto della Corte ═══
+        1. configurazione dentro l'HTML (src/data/iubenda.ts), niente widget remoto;
+        2. niente autoblocking: sync.js scrive il Consent Mode v2 di default prima di GTM;
+        3. stub GPP (enableUspr è attivo); 4. loader asincrono.
+        is:inline su tutti, altrimenti Astro li sposta in coda. */}
+    {iubenda && (
+      <>
+        <script is:inline type="text/javascript" set:html={`var _iub = _iub || [];
+_iub.csConfiguration = ${JSON.stringify(CS_CONFIGURATION)};
+_iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
+        <script is:inline type="text/javascript" src={`https://cs.iubenda.com/sync/${IUBENDA.siteId}.js`}></script>
+        <script is:inline type="text/javascript" src="https://cdn.iubenda.com/cs/gpp/stub.js"></script>
+        <script is:inline type="text/javascript" async src="https://cdn.iubenda.com/cs/iubenda_cs.js" charset="UTF-8"></script>
+      </>
+    )}
+
+    {/* GTM con iubenda: blocco nativo, parte solo con il consenso alla Misurazione (4), come la
+        Corte. Ads e Meta dentro GTM vanno legati al consenso (Consent Mode / finalità 5).
+        Da provare nel pannello Rete: prima di accettare nessuna chiamata a googletagmanager.com. */}
+    {gtmValido && iubenda && (
+      <script is:inline type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4" set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`} />
+    )}
+
+    {/* Senza iubenda: Consent Mode v2 tutto negato, poi GTM */}
+    {gtmValido && !iubenda && (
       <script is:inline>
         window.dataLayer = window.dataLayer || [];
         function gtag(){ dataLayer.push(arguments); }
