@@ -1,0 +1,129 @@
+---
+// Home page in inglese (17/12/2026): la stessa struttura e le stesse foto della homepage italiana,
+// con i testi in inglese e i link alle pagine /en-gb/ (registro in src/i18n/rotte.ts).
+import Layout from '../../layouts/Layout.astro';
+import Testata from '../../components/Testata.astro';
+import Piede from '../../components/Piede.astro';
+import CardServizio from '../../components/CardServizio.astro';
+import { CONTATTI } from '../../data/contatti';
+import { PRENOTA_HREF_EN } from '../../data/navigazione';
+
+const H = '/img/homepage/';
+const N = '-ristorante-passone-montevecchia';
+const servizi = [
+  { href: '/en-gb/menu/', titolo: 'À la carte menu', testo: 'Seasonal dishes that change through the year.', foto: `${H}coniglio-al-caffe${N}-card.webp`, alt: 'Rabbit with coffee and rustic polenta on a laid table at the Passone' },
+  { href: '/en-gb/weddings/', titolo: 'Weddings', testo: 'Dining rooms, gardens and a menu built with you.', foto: `${H}calici-aperitivo${N}-card.webp`, alt: 'Glasses ready for the wedding aperitif' },
+  { href: '/en-gb/events/', titolo: 'Family celebrations', testo: 'Christenings, communions, birthdays and anniversaries.', foto: `${H}buffet-di-dolci${N}-card.webp`, alt: 'A stand of cupcakes for a party' },
+  { href: '/en-gb/events/', titolo: 'Meetings and business dinners', testo: 'Equipped rooms and menus for your team.', foto: `${H}sala-meeting${N}-card.webp`, alt: 'A room with a brick vault set up for a meeting' },
+  { href: 'https://www.residencepassone.it/en-gb/', titolo: 'Residence La Corte del Passone', testo: 'Apartments in the green, a short walk away.', foto: `${H}residence-la-corte-del-passone${N}-card.webp`, alt: 'The courtyard of Residence La Corte del Passone' },
+];
+const galleria = [
+  ['galleria-1-esterno', 'The outside of Ristorante Passone'],
+  ['galleria-2-giardino-ombrelloni', 'Garden tables under the umbrellas'],
+  ['galleria-3-tavolo-apparecchiato', 'A round table laid with red chairs'],
+  ['galleria-4-sala-veranda', 'The veranda dining room, laid for lunch'],
+  ['galleria-5-ingresso-scalone', 'The entrance, with the bar and the staircase'],
+  ['galleria-6-giardino-fontana', 'Garden tables by the fountain, under the trees'],
+  ['galleria-7-sala-ovale', 'The Sala Ovale, with its table laid and red chairs'],
+  ['galleria-8-salotto-camino', 'The lounge with the fireplace and armchairs'],
+];
+---
+<Layout
+  title="Ristorante Passone · Montevecchia · Brianza cooking since 1953"
+  description="Ristorante Passone in Montevecchia, in the Curone Valley Regional Park: lunch and dinner, weddings and private events, half an hour from Milan. Brianza cooking since 1953."
+  preloadImage={`${H}sala-ingresso${N}-hero.webp`}
+>
+  <Testata />
+  <main id="contenuto">
+
+    <section class="hero-home" data-hero>
+      <img class="hero-home__foto" src={`${H}sala-ingresso${N}-hero.webp`} width="900" height="600" alt="The entrance of Ristorante Passone, with the staircase and the bar" fetchpriority="high" />
+      <div class="hero-home__testo">
+        <p class="occhiello">Montevecchia · Since 1953</p>
+        <h1>Ristorante Passone, Montevecchia: good food, celebrations and hospitality in the Curone Park</h1>
+        <p class="t-lead">Lunch and dinner, weddings and private events on the sunniest side of Montevecchia hill, half an hour from Milan.</p>
+        <div class="gruppo-bottoni">
+          <a class="btn btn--chiaro" href={PRENOTA_HREF_EN}>Book a table</a>
+          <a class="btn btn--secondario-scuro" href="/en-gb/menu/">See the menu</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-utili" aria-label="Useful information">
+      <div class="info-utili__voce">
+        <img src="/img/icone/orari.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Opening hours</p><p>{CONTATTI.orariEn.join(' · ')}</p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/luogo.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Where we are</p><p>{CONTATTI.via}, Montevecchia (LC), Italy · <a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="info-utili">Directions</a></p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/telefono-22.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Bookings</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="info-utili">+39 {CONTATTI.telefono}</a> · or on <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="info-utili">WhatsApp</a></p></div>
+      </div>
+    </section>
+
+    <section class="proposte" aria-labelledby="titolo-proposte">
+      <p class="occhiello">What we offer</p>
+      <h2 id="titolo-proposte">At the Passone</h2>
+      <div class="griglia-card" data-scorrevole>
+        {servizi.map((s) => <CardServizio occhiello="At the Passone" link="Discover" {...s} />)}
+      </div>
+    </section>
+
+    <section class="alternanza sezione--cerimonie">
+      <div class="alternanza__testo">
+        <p class="occhiello">À la carte</p>
+        <h2>Seasonal cooking, à la carte</h2>
+        <p class="t-lead">Traditional Brianza dishes alongside more refined ideas, on a menu that follows the seasons. Lunch and dinner every day except Wednesday.</p>
+        <a class="btn" href="/en-gb/menu/">See the menu</a>
+      </div>
+      <img class="alternanza__foto" src={`${H}coniglio-al-caffe${N}-menu-alla-carta.webp`} width="694" height="600" alt="Rabbit with coffee and rustic polenta on a laid table at the Passone" loading="lazy" decoding="async" />
+    </section>
+
+    <section class="alternanza alternanza--rovescia">
+      <img class="alternanza__foto alternanza__foto--stretta" src={`${H}torta-nuziale${N}-matrimoni.webp`} width="825" height="770" alt="A three-tier wedding cake with sunflowers" loading="lazy" decoding="async" />
+      <div class="alternanza__testo">
+        <p class="occhiello">Weddings and events</p>
+        <h2>Your wedding, in the green of the Park</h2>
+        <p class="t-lead">Bright dining rooms, gardens and terraces for the aperitif, and a menu built with you. We also host christenings, communions, anniversaries and business dinners.</p>
+        <a class="btn" href="/en-gb/weddings/">Discover weddings</a>
+      </div>
+    </section>
+
+    <section class="galleria" aria-labelledby="titolo-galleria">
+      <div class="galleria__testa">
+        <div class="galleria__intestazione galleria__intestazione--sinistra">
+          <p class="occhiello">The Passone</p>
+          <h2 id="titolo-galleria">Dining rooms, gardens, laid tables</h2>
+        </div>
+        <div class="frecce">
+          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Previous photo"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Next photo"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+        </div>
+      </div>
+      <div class="galleria__corpo">
+        <ul class="galleria__traccia" data-galleria-traccia>
+          {galleria.map(([f, alt]) => <li><img src={`${H}${f}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
+        </ul>
+      </div>
+    </section>
+
+  </main>
+  <Piede />
+
+  <script is:inline>
+    (function () {
+      var t = document.querySelector('[data-galleria-traccia]');
+      if (!t) return;
+      document.querySelectorAll('[data-galleria]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var li = t.querySelector('li');
+          var passo = li ? li.getBoundingClientRect().width + 24 : 444;
+          t.scrollBy({ left: passo * Number(b.dataset.galleria), behavior: 'smooth' });
+        });
+      });
+    })();
+  </script>
+</Layout>

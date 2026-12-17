@@ -17,12 +17,17 @@
 // aggiorna arriva con la cookie policy (fase 6, iubenda): finche' manca,
 // nessun cookie di statistica, mai.
 //
+// SITEMAP
+// data-indice sull'<html> dice se la pagina va nella sitemap (no = pagina di servizio, in noindex
+// anche dopo il cambio di DNS): lo legge scripts/check-sitemap.mjs dopo la build.
+//
 // BANNER, POPUP E ANTEPRIME
 // Su ogni pagina (tranne ringraziamenti e banco dei token): il banner in testata e il
 // popup degli eventi, accesi dal foglio Google (public/js/avvisi.js), e il popup delle
 // anteprime aperto dal piede (PopupAnteprime.astro).
 // ═══════════════════════════════════════════════════════════════════════
 import PopupAnteprime from '../components/PopupAnteprime.astro';
+import { alternates, linguaDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
 
 interface Props {
   title: string;
@@ -59,11 +64,14 @@ const ogImageUrl = new URL(ogImage, site).href;
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
-const conAvvisi = !/^\/(grazie|prova-token)\//.test(Astro.url.pathname);
+const conAvvisi = !/^\/(grazie|prova-token|en-gb)\//.test(Astro.url.pathname); // in inglese niente avvisi: i testi del foglio sono in italiano
+// Lingua dalla rotta (/en-gb/… = inglese) e coppie hreflang dal registro src/i18n/rotte.ts
+const lingua = linguaDi(Astro.url.pathname);
+const alternati = noindex ? [] : alternates(Astro.url.pathname, site);
 const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8);
 ---
 <!doctype html>
-<html lang="it">
+<html lang={HTML_LANG[lingua]} data-indice={noindex ? "no" : "si"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -71,11 +79,13 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     <meta name="description" content={description} />
     {chiusa && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {alternati.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <meta name="theme-color" content="#F8F5EF" />
     <link rel="icon" href="/img/brand/logo-breve-oro-scuro.svg" type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale" content={OG_LOCALE[lingua]} />
+    {alternati.length > 0 && <meta property="og:locale:alternate" content={OG_LOCALE[lingua === 'it' ? 'en' : 'it']} />}
     <meta property="og:site_name" content="Ristorante Passone" />
     <meta property="og:url" content={paginaUrl} />
     <meta property="og:title" content={title} />
@@ -108,10 +118,10 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     {gtmValido && (
       <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
     )}
-    <a class="salta" href="#contenuto">Vai al contenuto</a>
+    <a class="salta" href="#contenuto">{lingua === 'en' ? 'Skip to content' : 'Vai al contenuto'}</a>
     {conAvvisi && <div class="avvisi-banner" data-avvisi-banner aria-live="polite"></div>}
     <slot />
-    {conAvvisi && <PopupAnteprime />}
+    {conAvvisi && lingua === 'it' && <PopupAnteprime />}
     {conAvvisi && <script is:inline src="/js/avvisi.js" defer></script>}
     {/* Segnalazioni di lavoro (foto provvisorie, note di revisione): da togliere a sito finito */}
     <script is:inline src="/js/caroselli.js" defer></script>

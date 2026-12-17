@@ -6,12 +6,20 @@
 // Il menù mobile ha solo le voci della testata, a fisarmonica: i link del piede restano nel piede.
 // Su mobile la scelta della lingua sta solo qui, nel menù (Figma 192:619), non in testata.
 import { CONTATTI } from '../data/contatti';
-import { NAV_PRINCIPALE, MATRIMONI, EVENTI, PRENOTA_HREF, type Gruppo } from '../data/navigazione';
+import { NAV_PRINCIPALE, NAV_EN, MATRIMONI, EVENTI, PRENOTA_HREF, PRENOTA_HREF_EN, type Gruppo } from '../data/navigazione';
+import { linguaDi, controparte } from '../i18n/rotte';
 
 // Gli stessi componenti girano anche nel sito prenotazioni (copiati con npm.cmd run kit):
 // lì base è l'indirizzo del sito e il bottone porta al modulo, con «Prenota online».
 interface Props { base?: string; cta?: { testo: string; href: string } }
-const { base = '', cta = { testo: 'Prenota', href: PRENOTA_HREF } } = Astro.props;
+// Inglese (/en-gb/…): voci senza mega menù, testi in inglese, selettore IT · EN verso la stessa pagina
+const en = !Astro.props.base && linguaDi(Astro.url.pathname) === 'en';
+const { base = '', cta = en ? { testo: 'Book', href: PRENOTA_HREF_EN } : { testo: 'Prenota', href: PRENOTA_HREF } } = Astro.props;
+const VOCI = en ? NAV_EN : NAV_PRINCIPALE;
+const altra = controparte(Astro.url.pathname);
+const T = en
+  ? { apri: 'Open the menu', home: 'Ristorante Passone, home page', nav: 'Main', menu: 'Site menu', lingua: 'Language', scrivi: 'Call or message us', sotto: 'Open the submenu' }
+  : { apri: 'Apri il menù', home: 'Ristorante Passone, homepage', nav: 'Principale', menu: 'Menù del sito', lingua: 'Lingua', scrivi: 'Chiamaci o scrivici', sotto: 'Apri il sottomenù' };
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 const corrente = Astro.url.pathname;
 const attiva = (href: string) => !base && corrente === href || (!base && href !== '/' && corrente.startsWith(href));
@@ -41,27 +49,33 @@ const MEGA: Record<'matrimoni' | 'eventi', {
 <header class="testata" data-testata>
   <div class="testata__riga">
     <div class="testata__lato testata__lato--sinistra">
-      <button class="testata__hamburger" type="button" aria-controls="menu-mobile" aria-expanded="false" data-apri-menu>
+      <button class="testata__hamburger" type="button" data-testi={en ? 'Open the menu|Close the menu' : 'Apri il menù|Chiudi il menù'} aria-controls="menu-mobile" aria-expanded="false" data-apri-menu>
         <img src="/img/icone/menu.svg" width="24" height="24" alt="" />
-        <span class="solo-lettori">Apri il menù</span>
+        <span class="solo-lettori">{T.apri}</span>
       </button>
       <ul class="testata__contatti">
         <li><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="testata" data-telefono-link><img src="/img/icone/telefono.svg" width="18" height="18" alt="" />{CONTATTI.telefono}</a></li>
         <li><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="testata" data-whatsapp-link><img src="/img/icone/whatsapp.svg" width="18" height="18" alt="" />WhatsApp</a></li>
       </ul>
     </div>
-    <a class="testata__logo" href={u("/")} aria-label="Ristorante Passone, homepage">
+    <a class="testata__logo" href={u(en ? "/en-gb/" : "/")} aria-label={T.home}>
       <img src="/img/brand/ufficiali/logo-esteso-oro.svg" width="174" height="68" alt="Ristorante Passone" />
     </a>
     <div class="testata__lato testata__lato--destra">
-      <span class="testata__lingue" title="La versione inglese arriverà più avanti">IT · EN</span>
+      {base
+        ? <span class="testata__lingue">IT · EN</span>
+        : <p class="testata__lingue">
+            {en ? <a href={altra} hreflang="it" lang="it">IT</a> : <span aria-current="true">IT</span>}
+            <span aria-hidden="true"> · </span>
+            {en ? <span aria-current="true">EN</span> : <a href={altra} hreflang="en" lang="en">EN</a>}
+          </p>}
       <a class="btn btn--compatto testata__prenota" href={cta.href}>{cta.testo}</a>
     </div>
   </div>
 
-  <nav class="testata__nav" aria-label="Principale">
+  <nav class="testata__nav" aria-label={T.nav}>
     <ul class="testata__voci">
-      {NAV_PRINCIPALE.map((v) => {
+      {VOCI.map((v) => {
         const m = v.mega ? MEGA[v.mega] : null;
         return (
           <li class={m ? 'ha-mega' : undefined} data-mega={v.mega}>
@@ -69,7 +83,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
             {m && (
               <button class="voce-menu__apri" type="button" aria-expanded="false" aria-controls={`mega-${v.mega}`} data-apri-mega>
                 <img src="/img/icone/freccia-giu.svg" width="16" height="16" alt="" />
-                <span class="solo-lettori">Apri il sottomenù {v.etichetta}</span>
+                <span class="solo-lettori">{T.sotto} {v.etichetta}</span>
               </button>
             )}
             {m && (
@@ -101,9 +115,9 @@ const MEGA: Record<'matrimoni' | 'eventi', {
 </header>
 
 <div class="menu-mobile" id="menu-mobile" hidden data-menu-mobile>
-  <nav aria-label="Menù del sito">
+  <nav aria-label={T.menu}>
     <ul class="menu-mobile__voci">
-      {NAV_PRINCIPALE.map((v) => {
+      {VOCI.map((v) => {
         const m = v.mega ? MEGA[v.mega] : null;
         if (!m) {
           return <li><a class="menu-mobile__voce" href={u(v.href)}>{v.etichetta}<img src="/img/icone/freccia-destra-22.svg" width="22" height="22" alt="" /></a></li>;
@@ -130,19 +144,19 @@ const MEGA: Record<'matrimoni' | 'eventi', {
       })}
     </ul>
     <div class="menu-mobile__lingua">
-      <p class="occhiello">Lingua</p>
+      <p class="occhiello">{T.lingua}</p>
       <ul>
-        <li><span aria-current="true">Italiano</span></li>
-        <li><span class="menu-mobile__lingua-presto" title="La versione inglese arriverà più avanti">English</span></li>
+        <li>{en ? <a href={altra} hreflang="it" lang="it">Italiano</a> : <span aria-current="true">Italiano</span>}</li>
+        <li>{en ? <span aria-current="true">English</span> : base ? <span class="menu-mobile__lingua-presto">English</span> : <a href={altra} hreflang="en" lang="en">English</a>}</li>
       </ul>
     </div>
     <div class="menu-mobile__contatti">
-      <p class="occhiello">Chiamaci o scrivici</p>
+      <p class="occhiello">{T.scrivi}</p>
       <div class="menu-mobile__bottoni">
         <a class="btn btn--secondario btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="menu-mobile" data-telefono-link>{CONTATTI.telefono}</a>
         <a class="btn btn--secondario btn--compatto" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="menu-mobile" data-whatsapp-link>WhatsApp</a>
       </div>
-      <p class="menu-mobile__orari">{CONTATTI.orari.join(' · ')}</p>
+      <p class="menu-mobile__orari">{(en ? CONTATTI.orariEn : CONTATTI.orari).join(' · ')}</p>
     </div>
   </nav>
 </div>
@@ -188,7 +202,8 @@ const MEGA: Record<'matrimoni' | 'eventi', {
         var aperto = b.getAttribute('aria-expanded') === 'true';
         b.setAttribute('aria-expanded', String(!aperto));
         b.querySelector('img').src = aperto ? '/img/icone/menu.svg' : '/img/icone/chiudi.svg';
-        b.querySelector('.solo-lettori').textContent = aperto ? 'Apri il menù' : 'Chiudi il menù';
+        var testi = (b.dataset.testi || 'Apri il menù|Chiudi il menù').split('|');
+        b.querySelector('.solo-lettori').textContent = aperto ? testi[0] : testi[1];
         m.hidden = aperto;
         document.documentElement.classList.toggle('menu-aperto', !aperto);
       });

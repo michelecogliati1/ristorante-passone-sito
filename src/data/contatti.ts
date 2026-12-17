@@ -10,6 +10,7 @@ export const CONTATTI = {
   citta: '23874 Montevecchia (LC)',
   mappa: 'https://www.google.com/maps/search/?api=1&query=Ristorante+Passone+Via+del+Pertevano+10+Montevecchia',
   orari: ['Pranzo 12.00–14.30', 'Cena 19.30–22.00', 'Chiuso il mercoledì'],
+  orariEn: ['Lunch 12.00–14.30', 'Dinner 19.30–22.00', 'Closed on Wednesdays'],
   // Pagine legali del sito, con i documenti iubenda (src/data/iubenda.ts), come la Corte
   privacy: '/privacy-policy/',
   cookie: '/cookie-policy/',

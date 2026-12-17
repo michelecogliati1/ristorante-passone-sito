@@ -150,6 +150,36 @@ export const PIEDE: Gruppo[] = [
   },
 ];
 
+// ─── Inglese (17/12/2026): le pagine sotto /en-gb/, registro in src/i18n/rotte.ts ───
+// Testata senza mega menù: una pagina per argomento. «Book» porta ai contatti inglesi.
+export const PRENOTA_HREF_EN = '/en-gb/contacts/';
+export const NAV_EN: VoceNav[] = [
+  { etichetta: 'Menu', href: '/en-gb/menu/' },
+  { etichetta: 'Weddings', href: '/en-gb/weddings/' },
+  { etichetta: 'Events', href: '/en-gb/events/' },
+  { etichetta: 'About us', href: '/en-gb/about-us/' },
+  { etichetta: 'Contacts', href: '/en-gb/contacts/' },
+];
+export const PIEDE_EN: Gruppo[] = [
+  {
+    titolo: 'The restaurant',
+    voci: [
+      { etichetta: 'About us', href: '/en-gb/about-us/' },
+      { etichetta: 'À la carte menu', href: '/en-gb/menu/' },
+      { etichetta: 'Contacts', href: '/en-gb/contacts/' },
+    ],
+  },
+  {
+    titolo: 'Weddings and events',
+    voci: [
+      { etichetta: 'Weddings', href: '/en-gb/weddings/' },
+      { etichetta: 'Private events', href: '/en-gb/events/' },
+      { etichetta: 'Pizzeria TRE', href: 'https://www.ristorantepizzeriatre.it/', esterno: true },
+      { etichetta: 'Residence La Corte del Passone', href: 'https://www.residencepassone.it/en-gb/', esterno: true },
+    ],
+  },
+];
+
 // ─── Feste dell'anno: indirizzi fissi, senza l'anno, così banner e popup del foglio
 // (scheda «Sito · Banner e popup») e la skill /cena-tema li conoscono già. Ogni anno si
 // aggiorna la pagina, l'indirizzo resta. Non sono nei menù: ci si arriva da banner e popup.
@@ -187,8 +217,6 @@ export const PAGINE: Pagina[] = [
 
 // Pagine costruite davvero (le altre rispondono «in costruzione» da [...pagina].astro, in noindex).
 // Quando si costruisce una pagina si aggiunge qui: entra anche nella sitemap XML.
-export const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/', '/matrimoni/allestimento-sala/', '/matrimoni/allestimento-giardino/', '/matrimoni/tavolo-degli-sposi/', '/matrimoni/centri-tavola-e-fiori/', '/matrimoni/tabellone-segnaposti/', '/matrimoni/confettata/', '/matrimoni/bomboniere/', '/matrimoni/wedding-planner/', '/matrimoni/musica-e-ballo/', '/matrimoni/servizio-fotografico/', '/matrimoni/animatore-per-bambini/', '/matrimoni/suite-nuziale/', '/matrimoni/alloggio-ospiti/', '/eventi/', '/eventi/comunioni/', '/eventi/cresime/', '/eventi/battesimi/', '/eventi/anniversari/', '/eventi/lauree/', '/eventi/compleanni/', '/eventi/meeting-e-cene-aziendali/', '/contatti/', '/chi-siamo/', ...CHI_SIAMO.voci.map((v) => v.href), ...SALE.map((v) => v.href),
-  // feste con il menù pubblicato (src/data/feste.ts): quelle «in arrivo» restano in noindex e fuori sitemap
-  '/natale/', '/capodanno/'];
+export const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/', '/matrimoni/allestimento-sala/', '/matrimoni/allestimento-giardino/', '/matrimoni/tavolo-degli-sposi/', '/matrimoni/centri-tavola-e-fiori/', '/matrimoni/tabellone-segnaposti/', '/matrimoni/confettata/', '/matrimoni/bomboniere/', '/matrimoni/wedding-planner/', '/matrimoni/musica-e-ballo/', '/matrimoni/servizio-fotografico/', '/matrimoni/animatore-per-bambini/', '/matrimoni/suite-nuziale/', '/matrimoni/alloggio-ospiti/', '/eventi/', '/eventi/comunioni/', '/eventi/cresime/', '/eventi/battesimi/', '/eventi/anniversari/', '/eventi/lauree/', '/eventi/compleanni/', '/eventi/meeting-e-cene-aziendali/', '/contatti/', '/chi-siamo/', ...CHI_SIAMO.voci.map((v) => v.href), ...SALE.map((v) => v.href)];
 
 export const titoloDi = (href: string) => PAGINE.find((p) => p.href === href)?.titolo ?? '';

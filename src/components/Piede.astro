@@ -5,43 +5,46 @@
 // (src/components/PopupAnteprime.astro, nel Layout); senza popup, porta a /cene-a-tema/#anteprime.
 import { iubendaAttiva } from '../data/iubenda';
 import { CONTATTI } from '../data/contatti';
-import { PIEDE, PRENOTA_HREF } from '../data/navigazione';
+import { PIEDE, PIEDE_EN, PRENOTA_HREF, PRENOTA_HREF_EN } from '../data/navigazione';
+import { linguaDi } from '../i18n/rotte';
 // Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
 // e il link alle preferenze del banner cookie di quel sito.
 interface Props { base?: string; cta?: { testo: string; href: string }; preferenzeCookie?: boolean }
-const { base = '', cta = { testo: 'Prenota', href: PRENOTA_HREF }, preferenzeCookie = false } = Astro.props;
+const en = !Astro.props.base && linguaDi(Astro.url.pathname) === 'en';
+const { base = '', cta = en ? { testo: 'Book a table', href: PRENOTA_HREF_EN } : { testo: 'Prenota', href: PRENOTA_HREF }, preferenzeCookie = false } = Astro.props;
+const GRUPPI = en ? PIEDE_EN : PIEDE;
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 ---
 <footer class="piede">
-  <div class="piede__anteprime">
+  {!en && <div class="piede__anteprime">
     <div>
       <p class="occhiello">Le anteprime del Passone</p>
       <h2 class="piede__anteprime-titolo">Il menù delle cene a tema, prima di tutti</h2>
       <p>Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.</p>
     </div>
     <a class="btn btn--chiaro" href={u("/cene-a-tema/#anteprime")} data-apri-anteprime>Ricevi le anteprime</a>
-  </div>
-  <div class="piede__filetto piede__filetto--anteprime"></div>
+  </div>}
+  {!en && <div class="piede__filetto piede__filetto--anteprime"></div>}
   <div class="piede__colonne">
     <div class="piede__marchio">
       <img src="/img/brand/ufficiali/logo-esteso-bianco.svg" width="194" height="76" alt="Ristorante Passone" loading="lazy" />
-      <p>Cucina brianzola dal 1953 nel Parco Regionale della Valle del Curone.</p>
+      <p>{en ? 'Traditional Brianza cooking since 1953, in the Valle del Curone Regional Park.' : 'Cucina brianzola dal 1953 nel Parco Regionale della Valle del Curone.'}</p>
       <a class="btn btn--chiaro btn--compatto" href={cta.href}>{cta.testo}</a>
     </div>
-    {PIEDE.map((g) => (
+    {GRUPPI.map((g) => (
       <div class="piede__gruppo">
         <h2 class="piede__titolo">{g.titolo}</h2>
         <ul>{g.voci.map((v) => <li><a href={u(v.href)} target={v.esterno ? '_blank' : undefined} rel={v.esterno ? 'noopener' : undefined}>{v.etichetta}</a></li>)}</ul>
       </div>
     ))}
     <div class="piede__gruppo piede__contatti">
-      <h2 class="piede__titolo">Contatti</h2>
+      <h2 class="piede__titolo">{en ? 'Contacts' : 'Contatti'}</h2>
       <ul>
         <li><img src="/img/icone/luogo-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="piede">{CONTATTI.via}<br />{CONTATTI.citta}</a></li>
         <li><img src="/img/icone/telefono-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="piede" data-telefono-link>{CONTATTI.telefono}</a></li>
-        <li><img src="/img/icone/whatsapp-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="piede" data-whatsapp-link>Scrivi su WhatsApp</a></li>
+        <li><img src="/img/icone/whatsapp-chiaro.svg" width="18" height="18" alt="" /><a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="piede" data-whatsapp-link>{en ? 'Message us on WhatsApp' : 'Scrivi su WhatsApp'}</a></li>
         <li><img src="/img/icone/email-chiaro.svg" width="18" height="18" alt="" /><a class="piede__email" href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a></li>
-        <li><img src="/img/icone/orari-chiaro.svg" width="18" height="18" alt="" /><span>{CONTATTI.orari.map((o, i) => <>{o}{i < CONTATTI.orari.length - 1 && <br />}</>)}</span></li>
+        <li><img src="/img/icone/orari-chiaro.svg" width="18" height="18" alt="" /><span>{(en ? CONTATTI.orariEn : CONTATTI.orari).map((o, i) => <>{o}{i < CONTATTI.orari.length - 1 && <br />}</>)}</span></li>
       </ul>
     </div>
   </div>
@@ -53,8 +56,8 @@ const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
       <p class="piede__link-legali">
         <a href={u(CONTATTI.privacy)}>Privacy policy</a>
         <a href={u(CONTATTI.cookie)}>Cookie policy</a>
-        <a href={u(CONTATTI.termini)}>Termini e condizioni</a>
-        <a href={u("/sitemap/")}>Mappa del sito</a>
+        <a href={u(CONTATTI.termini)}>{en ? 'Terms and conditions' : 'Termini e condizioni'}</a>
+        <a href={u("/sitemap/")}>{en ? 'Site map' : 'Mappa del sito'}</a>
         {/* Pannello delle preferenze iubenda: la classe la riconosce la Cookie Solution (come la Corte) */}
         {!preferenzeCookie && iubendaAttiva() && <a href="#" class="iubenda-cs-preferences-link">Preferenze privacy</a>}
         {preferenzeCookie && <button type="button" class="piede__preferenze" data-apri-consenso>Preferenze cookie</button>}

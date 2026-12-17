@@ -1,0 +1,80 @@
+---
+// About us in inglese (17/12/2026): riassunto del «Chi siamo» italiano, con i numeri e le sale.
+// Le pagine dei capitoli e delle singole sale restano solo in italiano: qui niente link verso di loro.
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import AperturaEn from '../../../components/AperturaEn.astro';
+import ContattoEn from '../../../components/ContattoEn.astro';
+import { PRENOTA_HREF_EN } from '../../../data/navigazione';
+import { SALE, fotoChiSiamo } from '../../../data/chi-siamo';
+
+const capitoli = [
+  { titolo: 'A family since 1953', testo: 'Founded by Nonna Elvira and Nonno Franco, the Passone has been run by the same family for three generations.' },
+  { titolo: 'Brianza cooking', testo: 'Traditional dishes of the Brianza area alongside new ideas, following the seasons.' },
+  { titolo: 'Historic dining rooms', testo: 'Rooms of every size, from a private room to the large hall, with terraces and a portico.' },
+  { titolo: 'The park and the gardens', testo: 'Tables in the garden under the trees, in the Curone Valley Regional Park.' },
+  { titolo: 'The wine cellar', testo: 'More than 800 labels, chosen to go with our cooking.' },
+  { titolo: 'Montevecchia', testo: 'The sunniest side of Montevecchia hill, half an hour from Milan.' },
+];
+---
+<Layout
+  title="About us · Ristorante Passone · Montevecchia since 1953"
+  description="Ristorante Passone in Montevecchia since 1953: a family, Brianza cooking, historic dining rooms, a park and a cellar of over 800 labels in the Curone Valley Park."
+  ogImage="/img/chi-siamo/chi-siamo-hero-ristorante-passone-montevecchia.webp"
+  preloadImage="/img/chi-siamo/chi-siamo-hero-ristorante-passone-montevecchia.webp"
+>
+  <Testata />
+  <main id="contenuto">
+    <AperturaEn briciola="About us" occhiello="About us" titolo="Welcome to Ristorante Passone"
+      lead="Since 1953, a place where every detail tells a story."
+      foto="/img/chi-siamo/chi-siamo" alt="Montevecchia hill in black and white"
+      bottoni={[{ testo: 'Book a table', href: PRENOTA_HREF_EN }, { testo: 'See the menu', href: '/en-gb/menu/', secondario: true }]} />
+
+    <section class="chi-intro" aria-labelledby="intro-titolo">
+      <h2 id="intro-titolo">Since 1953: one family, one kitchen, one hill.</h2>
+      <p class="t-lead">Brianza tradition and new ideas, among historic dining rooms, a park and a wine cellar.</p>
+      <ul class="in-breve">
+        <li><span class="in-breve__numero">1953</span><span class="in-breve__testo">year we opened</span></li>
+        <li><span class="in-breve__numero">3</span><span class="in-breve__testo">generations of the family</span></li>
+        <li><span class="in-breve__numero">800+</span><span class="in-breve__testo">labels in the cellar</span></li>
+      </ul>
+    </section>
+
+    <section class="matrimoni-sezione matrimoni-ragioni" aria-labelledby="capitoli-titolo">
+      <div class="matrimoni-sezione__testa">
+        <p class="occhiello">The Passone</p>
+        <h2 id="capitoli-titolo">Who we are</h2>
+      </div>
+      <ul class="ragioni">
+        {capitoli.map((c) => (
+          <li class="ragione">
+            <h3 class="ragione__titolo">{c.titolo}</h3>
+            <p class="ragione__testo">{c.testo}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="matrimoni-sezione eventi-tipi" aria-labelledby="sale-titolo">
+      <div class="matrimoni-sezione__testa">
+        <p class="occhiello">The dining rooms</p>
+        <h2 id="sale-titolo">Eight spaces, indoors and out</h2>
+      </div>
+      <ul class="griglia-card griglia-card--quattro eventi-en">
+        {SALE.map((s) => (
+          <li class="card-servizio card-servizio--statica">
+            <img class="card-servizio__foto" src={fotoChiSiamo(s.card.file)} alt="" width="842" height="470" loading="lazy" decoding="async" />
+            <span class="card-servizio__corpo">
+              <span class="occhiello">Dining rooms</span>
+              <span class="card-servizio__titolo" lang="it">{s.nome}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <ContattoEn posizione="about-en" />
+  </main>
+  <Piede />
+</Layout>

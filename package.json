@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "kit": "node scripts/kit-prenotazioni.mjs"
+    "kit": "node scripts/kit-prenotazioni.mjs",
+    "postbuild": "node scripts/check-sitemap.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.4",

@@ -21,6 +21,7 @@
      21. Chi siamo e le sale
      22. Contatti e pagine legali
      23. Feste dell'anno e 404
+     24. Pagine in inglese
    ════════════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. Font — self-hosting, sottoinsieme latin (copre le lettere accentate italiane) ═══ */
@@ -1673,3 +1674,18 @@ html.popup-aperto { overflow: hidden; }
 .errore-404 { max-width: 760px; margin-inline: auto; padding: var(--s9) var(--margine-pagina); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
 .errore-404 .gruppo-bottoni { justify-content: center; }
 .errore-404__altra-lingua { display: flex; flex-direction: column; align-items: center; gap: var(--s4); width: 100%; margin-top: var(--s7); padding-top: var(--s7); border-top: var(--bordo-card); }
+
+/* ═══ 24. Pagine in inglese (/en-gb/, 17/12/2026) ═══ */
+/* Selettore IT · EN in testata: la lingua corrente non è un link */
+p.testata__lingue { margin: 0; }
+.testata__lingue a { color: inherit; text-decoration: none; }
+.testata__lingue a:hover { color: var(--colore-link); text-decoration: underline; }
+.testata__lingue [aria-current] { font-weight: 700; }
+.menu-mobile__lingua a { color: inherit; }
+/* Card senza link (servizi e sale che in inglese non hanno pagina) */
+.eventi-en { list-style: none; margin: 0; padding: 0; }
+.card-servizio--statica { cursor: default; }
+.card-servizio--statica:hover { transform: none; box-shadow: none; }
+/* Contatti senza modulo: mappa accanto ai recapiti */
+.contatti--senza-modulo { align-items: start; }
+.contatti--senza-modulo .contatti__mappa { height: 100%; min-height: 360px; }

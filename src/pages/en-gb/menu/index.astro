@@ -1,0 +1,78 @@
+---
+// À la carte menu in inglese (17/12/2026). Come la pagina italiana è server con cache: i piatti
+// arrivano dal foglio «Menù · Sito Ristorante Passone». I nomi dei piatti restano in italiano (il
+// foglio non ha la traduzione); in inglese i titoli delle portate, gli allergeni e i testi.
+export const prerender = false;
+
+import Layout from '../../../layouts/Layout.astro';
+import Testata from '../../../components/Testata.astro';
+import Piede from '../../../components/Piede.astro';
+import AperturaEn from '../../../components/AperturaEn.astro';
+import ContattoEn from '../../../components/ContattoEn.astro';
+import { ALLERGENI_EN, titoloPortataEn } from '../../../data/en';
+import { PRENOTA_HREF_EN } from '../../../data/navigazione';
+import { leggiMenu } from '../../../lib/menu';
+
+const { ok, portate } = await leggiMenu('alla-carta');
+Astro.response.headers.set('Cache-Control', ok
+  ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+  : 'public, max-age=0, s-maxage=20');
+const N = '-ristorante-passone-montevecchia';
+const FOTO = '/img/menu-alla-carta/coniglio-al-caffe';
+---
+<Layout
+  title="À la carte menu · Ristorante Passone · Montevecchia"
+  description="The à la carte menu of Ristorante Passone in Montevecchia: traditional Brianza dishes and seasonal ideas, from starters to desserts."
+  ogImage={`${FOTO}${N}-hero.webp`}
+  ogImageAlt="Rabbit with coffee and rustic polenta at the Passone"
+  preloadImage={`${FOTO}${N}-hero.webp`}
+>
+  <Testata />
+  <main id="contenuto">
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label="You are here"><ol><li><a href="/en-gb/">Home</a></li><li aria-current="page">Menu</li></ol></nav>
+        <p class="occhiello">À la carte · Seasonal dishes</p>
+        <h1>The à la carte menu</h1>
+        <p class="t-lead">The menu changes with the seasons: traditional Brianza dishes alongside more refined ideas. Dish names are in Italian: our staff will gladly explain each one.</p>
+        <div class="gruppo-bottoni"><a class="btn" href={PRENOTA_HREF_EN} data-traccia="prenota" data-posizione="hero">Book a table</a></div>
+      </div>
+      <picture>
+        <source media="(max-width: 900px)" srcset={`${FOTO}${N}-hero-mobile.webp`} width="780" height="560" />
+        <img class="cene-hero__foto" src={`${FOTO}${N}-hero.webp`} width="1296" height="1120" alt="Rabbit with coffee and rustic polenta on a laid table at the Passone" fetchpriority="high" />
+      </picture>
+    </section>
+
+    <div class="menu-carta">
+      {portate.map((p) => (
+        <section class="menu-carta__portata" id={p.id} aria-labelledby={`titolo-${p.id}`}>
+          <h2 id={`titolo-${p.id}`}>{titoloPortataEn(p.id, p.titolo)}</h2>
+          <ul class="menu-carta__voci">
+            {p.piatti.map((v) => (
+              <li class="menu-carta__voce">
+                <div>
+                  <p class="t-piatto" lang="it">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(',')})</span>}</p>
+                  {v.descrizione && <p class="menu-carta__nota" lang="it">{v.descrizione}</p>}
+                </div>
+                <p class="menu-carta__prezzo">{v.prezzo}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <p class="menu-carta__servizio">If fresh produce is not available, a high-quality frozen product may be served.</p>
+
+      <section class="menu-carta__allergeni-box" aria-labelledby="titolo-allergeni">
+        <h2 class="t-h3" id="titolo-allergeni">Allergens</h2>
+        <p>The numbers in brackets next to each dish show the allergens it contains. Please tell us about any allergies or intolerances when you book.</p>
+        <ol class="menu-carta__legenda">
+          {ALLERGENI_EN.map((a, i) => <li><span>({i + 1})</span> {a}</li>)}
+        </ol>
+      </section>
+    </div>
+
+    <ContattoEn posizione="menu-en" />
+  </main>
+  <Piede />
+</Layout>

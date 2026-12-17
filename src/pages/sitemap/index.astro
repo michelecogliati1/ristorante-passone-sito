@@ -10,6 +10,7 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE } from '../../data/navigazione';
 import { CONTATTI } from '../../data/contatti';
+import { NAV_EN } from '../../data/navigazione';
 import { leggiSito, mese } from '../../lib/cene';
 
 type Riga = { titolo: string; href: string; livello?: number; esterno?: boolean };
@@ -34,6 +35,9 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
       { titolo: 'Eventi', href: '/eventi/' },
       ...EVENTI.flatMap((g) => g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 1 }))),
     ] },
+    // Pagine inglesi (src/i18n/rotte.ts): compaiono qui da sole. Le feste dell'anno no: sono fuori
+    // dall'alberatura (solo banner e popup) e stanno soltanto nella sitemap XML.
+    { titolo: 'English', righe: [{ titolo: 'Home page', href: '/en-gb/' }, ...NAV_EN.map((v) => ({ titolo: v.etichetta, href: v.href }))] },
     { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href, esterno: v.esterno })) },
     { titolo: 'Informazioni', righe: [
       { titolo: 'Privacy policy', href: CONTATTI.privacy },
