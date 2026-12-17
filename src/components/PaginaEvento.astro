@@ -31,8 +31,11 @@ interface Props {
 const { slug, titolo, breve, lead, intro, descrizione, hero, menu, barra } = Astro.props;
 const info = { ...INFO[slug], ...(en ? INFO[slug].en : {}) };
 const HERO = fotoEvento(hero.file, 'hero');
+// Title con il luogo davanti, come lo cerca chi cerca (Search Console, 17/12/2026); se sfora i 60 caratteri senza luogo
+const titoloLuogo = `${breve} ${t('a', 'in')} Montevecchia · Ristorante Passone`;
+const titoloPagina = titoloLuogo.length <= 60 ? titoloLuogo : `${breve} · Ristorante Passone`;
 ---
-<Layout title={`${breve} · ${t('Eventi', 'Events')} · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
+<Layout title={titoloPagina} description={descrizione} preloadImage={HERO}>
   <Testata />
   <main id="contenuto">
 

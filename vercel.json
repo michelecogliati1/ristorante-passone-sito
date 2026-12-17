@@ -141,6 +141,21 @@
       "permanent": true
     },
     {
+      "source": "/menu-pasqua.html",
+      "destination": "/pasqua/",
+      "permanent": true
+    },
+    {
+      "source": "/menu-ferragosto.htm",
+      "destination": "/ferragosto/",
+      "permanent": true
+    },
+    {
+      "source": "/menu-sanvalentino.htm",
+      "destination": "/san-valentino/",
+      "permanent": true
+    },
+    {
       "source": "/matrimoni.htm",
       "destination": "/matrimoni/",
       "permanent": true
