@@ -13,12 +13,16 @@
 import { COSTRUITE } from '../data/navigazione';
 import { FESTE_DATI } from '../data/feste';
 import { alternates, percorsoEn } from '../i18n/rotte';
+import { urlIubenda } from '../data/iubenda';
 
 export interface VoceSitemap { href: string; lastmod?: string; alternates: { hreflang: string; href: string }[] }
 
 export function pagineFisse(): string[] {
   const feste = FESTE_DATI.filter((f) => f.menu?.length).map((f) => `/${f.slug}/`);
-  const it = ['/', ...COSTRUITE, ...feste, '/sitemap/'];
+  // pagine legali: indicizzabili solo quando c'è il documento iubenda (src/data/iubenda.ts)
+  const legali = ([['privacy', '/privacy-policy/'], ['cookie', '/cookie-policy/'], ['termini', '/termini-condizioni/']] as const)
+    .filter(([tipo]) => urlIubenda(tipo)).map(([, href]) => href);
+  const it = ['/', ...COSTRUITE, ...feste, ...legali, '/sitemap/'];
   return [...new Set([...it, ...it.map(percorsoEn)])];
 }
 

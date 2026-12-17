@@ -3,9 +3,12 @@
 // (C:\dev\CORTE\corte-site-astro: src/i18n/iubenda.ts, src/data/iubenda-cs.js,
 // src/viste/PaginaLegale.astro, Layout), scelto il 16/12/2026.
 //
-// OGGI È TUTTO SPENTO: il progetto iubenda del Ristorante non esiste ancora
-// (il connettore iubenda ha risposto «Not authorized» il 16/12/2026). Finché
-// i valori qui sotto sono null:
+// PROGETTO CREATO il 17/12/2026 dal browser, nel team «Team of residencepassone@gmail.com»
+// (team 2184109), piano gratuito, lingue italiano e inglese UK, URL https://www.ristorantepassone.it.
+// Pannello: https://www.iubenda.com/app/it/flow/7ee35db8-7ba9-4426-980b-7d3c3247afbd
+// Il connettore iubenda non lo vede: michelecogliati4@gmail.com nel team è USER, non ADMIN.
+// Ancora da fare: dati del titolare (sblocca i Termini), CS_CONFIGURATION dal Configuratore.
+// Finché un valore qui sotto è null:
 //   - le pagine /privacy-policy/, /cookie-policy/, /termini-condizioni/ si
 //     costruiscono con testata e testi, al posto del documento c'è il rimando
 //     all'email, e restano in noindex;
@@ -23,8 +26,8 @@
 // ═══════════════════════════════════════════════════════════════════════
 
 export const IUBENDA = {
-  siteId: null as number | null,
-  policyId: null as number | null,
+  siteId: 4804871 as number | null,
+  policyId: 65912140 as number | null,
   termini: null as number | null,
   versioneCore: '1.111.1',
 };
