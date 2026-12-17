@@ -20,7 +20,16 @@ function testo(v: unknown, max: number): string {
   return String(v).trim().slice(0, max);
 }
 
-const MESSAGGI: Record<string, string> = {
+// Messaggi in inglese per /en-gb/christmas-hampers/ (il browser manda lingua: "en")
+const MESSAGGI_EN: Record<string, string> = {
+  campi: "Some details are missing: check the highlighted fields.",
+  vuota: "Your request is empty: add at least one gift, or build your hamper.",
+  data: "Choose a valid collection day: at least two days from today, by Christmas Eve, not a Wednesday.",
+  occupato: "We are receiving a lot of requests right now. Please try again in a few seconds.",
+  "in-verifica": "Sending is taking longer than usual. Check your email: if the receipt has arrived, your request is recorded. Otherwise press «Send request» again: it won't be recorded twice.",
+  generico: "We couldn't send your request. Please try again shortly, or message us on WhatsApp.",
+};
+const MESSAGGI_IT: Record<string, string> = {
   campi: "Mancano alcuni dati: controlla i campi segnati.",
   vuota: "La richiesta è vuota: aggiungi almeno un regalo, oppure componi il tuo cesto.",
   data: "Scegli un giorno di ritiro valido: almeno due giorni da oggi, entro la vigilia, non di mercoledì.",
@@ -43,6 +52,7 @@ function dataValida(iso: string): boolean {
 const inConfezioni = (n: number) => (n === 1 ? "In 1 confezione" : `In ${n} confezioni`);
 
 export const POST: APIRoute = async ({ request }) => {
+  let MESSAGGI = MESSAGGI_IT;
   let corpo: Record<string, unknown>;
   try {
     corpo = (await request.json()) as Record<string, unknown>;
@@ -50,6 +60,8 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, errore: "generico", messaggio: MESSAGGI.generico }, 400);
   }
   if (!corpo || typeof corpo !== "object") return json({ ok: false, errore: "generico", messaggio: MESSAGGI.generico }, 400);
+
+  if (corpo.lingua === "en") MESSAGGI = MESSAGGI_EN;
 
   // Honeypot: se è compilato ha scritto un bot. «ok» senza registrare niente.
   if (testo(corpo["sito-web"], 200)) return json({ ok: true, codice: "—" }, 200);

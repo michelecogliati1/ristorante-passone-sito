@@ -19,12 +19,15 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // Lingua dalla pagina: /en-gb/christmas-hampers/ ha <html lang="en-GB"> (17/12/2026)
+  var EN = /^en/i.test(document.documentElement.lang || "");
+  var t = function (it, en) { return EN ? en : it; };
   var catalogo = [], ritiro = {};
   try { catalogo = JSON.parse($("rg-catalogo").textContent || "[]"); ritiro = JSON.parse($("rg-ritiro").textContent || "{}"); } catch (e) {}
   var perId = {}; catalogo.forEach(function (p) { perId[p.id] = p; });
   var CHIAVE = "passone-regali-scelta", CHIAVE_CESTO = "passone-regali-cesto", CHIAVE_COPIE = "passone-regali-cesto-copie";
-  var suMisura = catalogo.filter(function (p) { return p.suMisura; })[0] || { nome: "Cesto su misura", immagine: "" };
-  var euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+  var suMisura = catalogo.filter(function (p) { return p.suMisura; })[0] || { nome: t("Cesto su misura", "Made-to-order hamper"), immagine: "" };
+  var euro = new Intl.NumberFormat(t("it-IT", "en-GB"), { style: "currency", currency: "EUR" });
 
   // ─── Provenienza (utm) ───
   var UTM = ["utm_source", "utm_medium", "utm_campaign"], provenienza = {};
@@ -213,23 +216,23 @@
       riga.querySelector("[data-cesto-meno]").disabled = q === 0;
       riga.classList.toggle("dentro", q > 0);
     });
-    var riassunto = pezzi + (pezzi === 1 ? " prodotto" : " prodotti") + " · " + euro.format(totCesto);
-    var quanti = copie > 1 ? copie + " cesti · " + euro.format(totCesto * copie) : riassunto;
-    $("rg-componi-stato").textContent = pezzi ? "Nel tuo cesto: " + riassunto + (copie > 1 ? " · " + copie + " cesti uguali, " + euro.format(totCesto * copie) : "") + ". È già nella richiesta." : "Il cesto è vuoto: aggiungi il primo prodotto.";
+    var riassunto = pezzi + (pezzi === 1 ? t(" prodotto", " product") : t(" prodotti", " products")) + " · " + euro.format(totCesto);
+    var quanti = copie > 1 ? copie + t(" cesti · ", " hampers · ") + euro.format(totCesto * copie) : riassunto;
+    $("rg-componi-stato").textContent = pezzi ? t("Nel tuo cesto: ", "In your hamper: ") + riassunto + (copie > 1 ? " · " + copie + t(" cesti uguali, ", " identical hampers, ") + euro.format(totCesto * copie) : "") + t(". È già nella richiesta.", ". It's already in your request.") : t("Il cesto è vuoto: aggiungi il primo prodotto.", "The hamper is empty: add the first product.");
     $("rg-componi-copie").hidden = !pezzi;
     document.querySelectorAll("#rg-componi-copie [data-copie]").forEach(function (o) { o.textContent = copie; });
     document.querySelector("#rg-componi-copie [data-copie-meno]").disabled = copie <= 1;
-    $("rg-cesto-prezzo").textContent = pezzi ? quanti : "Secondo i prodotti";
-    $("rg-cesto-vai").textContent = pezzi ? "Modifica il cesto" : "Componi il cesto";
+    $("rg-cesto-prezzo").textContent = pezzi ? quanti : t("Secondo i prodotti", "Depends on the products");
+    $("rg-cesto-vai").textContent = pezzi ? t("Modifica il cesto", "Edit the hamper") : t("Componi il cesto", "Build the hamper");
     $("rg-cesto-vai").closest(".rg-scheda").classList.toggle("scelta", pezzi > 0);
 
     // riepilogo nel modulo, diviso per tipologia: cesti, buoni, prodotti sciolti
     var liste = { cesti: $("rg-lista-cesti"), buoni: $("rg-lista-buoni"), sciolti: $("rg-lista-sciolti") };
     Object.keys(liste).forEach(function (k) { liste[k].replaceChildren(); });
     function contatore(nome, q, meno, piu, menoSpento) {
-      var m = el("button", { type: "button", "aria-label": "Uno in meno: " + nome, testo: "−" }); m.setAttribute(meno[0], meno[1]); if (menoSpento) m.disabled = true;
-      var pi = el("button", { type: "button", "aria-label": "Uno in più: " + nome, testo: "+" }); pi.setAttribute(piu[0], piu[1]);
-      return el("div", { classe: "qta", role: "group", "aria-label": "Quantità di " + nome }, [m, el("output", { testo: String(q) }), pi]);
+      var m = el("button", { type: "button", "aria-label": t("Uno in meno: ", "One less: ") + nome, testo: "−" }); m.setAttribute(meno[0], meno[1]); if (menoSpento) m.disabled = true;
+      var pi = el("button", { type: "button", "aria-label": t("Uno in più: ", "One more: ") + nome, testo: "+" }); pi.setAttribute(piu[0], piu[1]);
+      return el("div", { classe: "qta", role: "group", "aria-label": t("Quantità di ", "Quantity of ") + nome }, [m, el("output", { testo: String(q) }), pi]);
     }
     ids().forEach(function (id) {
       var p = perId[id], q = scelta[id];
@@ -237,10 +240,10 @@
         el("img", { src: p.immagine, alt: "", width: "56", height: "42", loading: "lazy" }),
         el("div", { classe: "rg-voce" }, [
           el("span", { classe: "nome", testo: p.nome + (p.produttore ? " · " + p.produttore : "") }),
-          el("span", { classe: "unitario", testo: euro.format(p.prezzo) + " cad." })
+          el("span", { classe: "unitario", testo: euro.format(p.prezzo) + t(" cad.", " each") })
         ]),
         contatore(p.nome, q, ["data-meno", id], ["data-piu", id]),
-        el("button", { type: "button", classe: "rimuovi", "data-rimuovi": id, "aria-label": "Togli dalla richiesta: " + p.nome, testo: "×" })
+        el("button", { type: "button", classe: "rimuovi", "data-rimuovi": id, "aria-label": t("Togli dalla richiesta: ", "Remove from request: ") + p.nome, testo: "×" })
       ]));
     });
     if (pezzi) {
@@ -248,12 +251,12 @@
         el("img", { src: suMisura.immagine, alt: "", width: "56", height: "42", loading: "lazy" }),
         el("div", { classe: "rg-voce" }, [
           el("span", { classe: "nome", testo: suMisura.nome }),
-          el("span", { classe: "unitario", testo: euro.format(totCesto) + " cad. · in ogni cesto:" }),
+          el("span", { classe: "unitario", testo: euro.format(totCesto) + t(" cad. · in ogni cesto:", " each · in every hamper:") }),
           el("ul", { classe: "dentro" }, idsCesto().map(function (id) { return el("li", { testo: cesto[id] + " × " + perId[id].nome }); })),
-          el("a", { href: "#componi", classe: "modifica", testo: "Modifica il contenuto" })
+          el("a", { href: "#componi", classe: "modifica", testo: t("Modifica il contenuto", "Edit the contents") })
         ]),
         contatore(suMisura.nome, copie, ["data-copie-meno", ""], ["data-copie-piu", ""], copie <= 1),
-        el("button", { type: "button", classe: "rimuovi", "data-svuota-cesto": "", "aria-label": "Togli dalla richiesta: " + suMisura.nome, testo: "×" })
+        el("button", { type: "button", classe: "rimuovi", "data-svuota-cesto": "", "aria-label": t("Togli dalla richiesta: ", "Remove from request: ") + suMisura.nome, testo: "×" })
       ]));
     }
     $("rg-g-cesti").hidden = !liste.cesti.children.length;
@@ -262,10 +265,10 @@
     var n = numero(), tot = totale();
     $("rg-vuota").hidden = n > 0;
     $("rg-totale").hidden = n === 0;
-    $("rg-totale").textContent = n ? "Totale indicativo " + euro.format(tot) + ". Il prezzo finale te lo confermiamo noi." : "";
+    $("rg-totale").textContent = n ? t("Totale indicativo ", "Estimated total ") + euro.format(tot) + t(". Il prezzo finale te lo confermiamo noi.", ". We will confirm the final price.") : "";
     // barra in basso
     $("rg-barra").hidden = n === 0 || moduloVisibile;
-    $("rg-barra-n").textContent = n + (n === 1 ? " regalo nella richiesta" : " regali nella richiesta");
+    $("rg-barra-n").textContent = n + (n === 1 ? t(" regalo nella richiesta", " gift in your request") : t(" regali nella richiesta", " gifts in your request"));
     $("rg-barra-tot").textContent = tot ? " · " + euro.format(tot) : "";
     // campi che dipendono dalla scelta
     disegnaDettagli();
@@ -286,13 +289,13 @@
     if (!unita.length) return;
     if (uguale && unita.length > 1) { box.appendChild(campoUnita(etichettaTutti, chiave + ":tutti", tutti, max, righe)); return; }
     unita.slice(0, UNITA_MAX).forEach(function (u, i) { box.appendChild(campoUnita(nome + " " + (i + 1) + " · " + u.n, chiave + ":" + u.k, valori[u.k], max, righe)); });
-    if (unita.length > UNITA_MAX) box.appendChild(el("p", { classe: "aiuto", testo: "Per gli altri " + (unita.length - UNITA_MAX) + " scrivici nelle note." }));
+    if (unita.length > UNITA_MAX) box.appendChild(el("p", { classe: "aiuto", testo: t("Per gli altri ", "For the other ") + (unita.length - UNITA_MAX) + t(" scrivici nelle note.", ", write to us in the notes.") }));
   }
   function disegnaDettagli() {
     var attivo = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute("data-k") : null;
     var cesti = unitaCesti(), buoni = unitaBuoni();
     $("riga-dedicaUguale").hidden = cesti.length < 2; $("dedicaUguale").checked = det.dedicaUguale;
-    disegnaUnita("rg-dediche", cesti, "Cesto", det.dediche, det.dedicaUguale, det.dedicaTutti, "dedica", "Dedica per tutti i cesti", 300, 2);
+    disegnaUnita("rg-dediche", cesti, "Cesto", det.dediche, det.dedicaUguale, det.dedicaTutti, "dedica", t("Dedica per tutti i cesti", "Message for all hampers"), 300, 2);
     $("riga-stessoDest").hidden = buoni.length < 2; $("stessoDest").checked = det.stessoDest;
     disegnaUnita("rg-intestatari", buoni, "Buono", det.intestatari, det.stessoDest, det.intestatarioTutti, "intestatario", "Intestati a", 120, 0);
 
@@ -308,24 +311,24 @@
         var dentro = Object.keys(c.art).reduce(function (s, id) { return s + c.art[id]; }, 0);
         var righe = sciolti.map(function (id) {
           var p = perId[id], q = c.art[id] || 0, resto = restoDi(id, presi);
-          var meno = el("button", { type: "button", "data-conf-meno": i + ":" + id, "data-k": "cm:" + i + ":" + id, "aria-label": "Togli dalla confezione " + (i + 1) + ": " + p.nome, testo: "−" }); meno.disabled = q === 0;
-          var piu = el("button", { type: "button", "data-conf-piu": i + ":" + id, "data-k": "cp:" + i + ":" + id, "aria-label": "Metti nella confezione " + (i + 1) + ": " + p.nome, testo: "+" }); piu.disabled = resto === 0;
+          var meno = el("button", { type: "button", "data-conf-meno": i + ":" + id, "data-k": "cm:" + i + ":" + id, "aria-label": t("Togli dalla confezione ", "Remove from pack ") + (i + 1) + ": " + p.nome, testo: "−" }); meno.disabled = q === 0;
+          var piu = el("button", { type: "button", "data-conf-piu": i + ":" + id, "data-k": "cp:" + i + ":" + id, "aria-label": t("Metti nella confezione ", "Put in pack ") + (i + 1) + ": " + p.nome, testo: "+" }); piu.disabled = resto === 0;
           // tre stati, tre pesi: qui dentro (fatto), ancora da sistemare (attivo), sistemato altrove (spento)
           return el("li", { classe: (q ? "dentro" : "") + (resto ? " da-fare" : " finito") }, [
             el("span", { classe: "nome", testo: p.nome }),
-            el("span", { classe: "resto", testo: resto ? (resto === 1 ? "ne resta 1" : "ne restano " + resto) : (q ? "✓ sistemato" : "✓ già sistemato") }),
-            el("div", { classe: "qta", role: "group", "aria-label": p.nome + " nella confezione " + (i + 1) }, [meno, el("output", { testo: String(q) }), piu])
+            el("span", { classe: "resto", testo: resto ? (resto === 1 ? t("ne resta 1", "1 left") : t("ne restano ", "") + resto + t("", " left")) : (q ? t("✓ sistemato", "✓ placed") : t("✓ già sistemato", "✓ already placed")) }),
+            el("div", { classe: "qta", role: "group", "aria-label": p.nome + t(" nella confezione ", " in pack ") + (i + 1) }, [meno, el("output", { testo: String(q) }), piu])
           ]);
         });
         elenco.appendChild(el("div", { classe: "rg-conf" + (dentro ? "" : " vuota") }, [
-          el("p", { classe: "rg-conf-titolo", testo: "Confezione " + (i + 1) + (dentro ? " · " + dentro + (dentro === 1 ? " prodotto" : " prodotti") : " · vuota") }),
+          el("p", { classe: "rg-conf-titolo", testo: t("Confezione ", "Pack ") + (i + 1) + (dentro ? " · " + dentro + (dentro === 1 ? t(" prodotto", " product") : t(" prodotti", " products")) : t(" · vuota", " · empty")) }),
           el("ul", {}, righe),
-          campoUnita("Biglietto con dedica (facoltativo)", "confdedica:" + i, c.dedica, 300, 2)
+          campoUnita(t("Biglietto con dedica (facoltativo)", "Gift card with a message (optional)"), "confdedica:" + i, c.dedica, 300, 2)
         ]));
       });
       var fuori = sciolti.filter(function (id) { return restoDi(id, presi) > 0; }).map(function (id) { return restoDi(id, presi) + " × " + perId[id].nome; });
       var vuote = det.conf.filter(function (c) { return !Object.keys(c.art).length; }).length;
-      $("rg-conf-resto").textContent = fuori.length ? "Da sistemare: " + fuori.join(", ") + ". Se li lasci fuori restano sciolti." : (vuote ? "Prodotti tutti sistemati, ma " + (vuote === 1 ? "una confezione è vuota" : vuote + " confezioni sono vuote") + ": " + (det.nConf > 1 ? "riduci il numero di confezioni o sposta un prodotto." : "metti almeno un prodotto nella confezione.") : "✓ Tutti i prodotti sono in una confezione.");
+      $("rg-conf-resto").textContent = fuori.length ? t("Da sistemare: ", "Still to place: ") + fuori.join(", ") + t(". Se li lasci fuori restano sciolti.", ". If you leave them out they stay loose.") : (vuote ? t("Prodotti tutti sistemati, ma ", "All products placed, but ") + (vuote === 1 ? t("una confezione è vuota", "one pack is empty") : vuote + t(" confezioni sono vuote", " packs are empty")) + ": " + (det.nConf > 1 ? t("riduci il numero di confezioni o sposta un prodotto.", "reduce the number of packs or move a product.") : t("metti almeno un prodotto nella confezione.", "put at least one product in the pack.")) : t("✓ Tutti i prodotti sono in una confezione.", "✓ All products are in a pack."));
       $("rg-conf-resto").className = "rg-conf-resto " + (fuori.length || vuote ? "da-fare" : "fatto");
       salvaDet();
     }
@@ -363,22 +366,22 @@
 
   // ─── 3. Validazione ───
   var CONTROLLI = {
-    nome: { etichetta: "nome", ok: function (v) { return v.trim().length >= 2; } },
-    cognome: { etichetta: "cognome", ok: function (v) { return v.trim().length >= 2; } },
-    telefono: { etichetta: "telefono", ok: function (v) { return v.replace(/[^\d]/g, "").length >= 6; } },
+    nome: { etichetta: t("nome", "first name"), ok: function (v) { return v.trim().length >= 2; } },
+    cognome: { etichetta: t("cognome", "surname"), ok: function (v) { return v.trim().length >= 2; } },
+    telefono: { etichetta: t("telefono", "phone"), ok: function (v) { return v.replace(/[^\d]/g, "").length >= 6; } },
     email: { etichetta: "email", ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); } }
   };
   function mancanti() {
     var m = [];
-    if (!numero()) m.push("almeno un regalo");
-    if (haBuoni() && !scelto("buoniRicezione")) m.push("come ricevere i buoni");
-    if (inConfezioni() && !confezioniOk()) m.push("un prodotto in ogni confezione");
+    if (!numero()) m.push(t("almeno un regalo", "at least one gift"));
+    if (haBuoni() && !scelto("buoniRicezione")) m.push(t("come ricevere i buoni", "how to receive the vouchers"));
+    if (inConfezioni() && !confezioniOk()) m.push(t("un prodotto in ogni confezione", "a product in each pack"));
     if (serveRitiro()) {
-      if (!dataOk(dataIn.value)) m.push("il giorno di ritiro");
-      if (!scelto("fascia")) m.push("l'orario di ritiro");
+      if (!dataOk(dataIn.value)) m.push(t("il giorno di ritiro", "the collection day"));
+      if (!scelto("fascia")) m.push(t("l'orario di ritiro", "the collection time"));
     }
     Object.keys(CONTROLLI).forEach(function (n) { if (!CONTROLLI[n].ok($(n).value)) m.push(CONTROLLI[n].etichetta); });
-    if (!$("privacy").checked) m.push("consenso privacy");
+    if (!$("privacy").checked) m.push(t("consenso privacy", "privacy consent"));
     return m;
   }
   var inInvio = false;
@@ -386,7 +389,7 @@
     if (inInvio) return;
     var m = mancanti();
     $("invia").disabled = m.length > 0;
-    $("invia-aiuto").textContent = m.length ? "Per inviare manca: " + m.join(", ") + "." : "";
+    $("invia-aiuto").textContent = m.length ? t("Per inviare manca: ", "Still needed to send: ") + m.join(", ") + "." : "";
     $("invia-aiuto").hidden = !m.length;
   }
   function segna(id, ok) {
@@ -425,9 +428,9 @@
     if (primo) { primo.focus(); return; }
 
     var bottone = $("invia");
-    inInvio = true; bottone.disabled = true; bottone.textContent = "Invio in corso…";
+    inInvio = true; bottone.disabled = true; bottone.textContent = t("Invio in corso…", "Sending…");
     var attesa = setTimeout(function () {
-      $("invia-aiuto").textContent = "Stiamo registrando la richiesta e inviando l'email di riepilogo: può richiedere fino a 20 secondi. Non chiudere la pagina.";
+      $("invia-aiuto").textContent = t("Stiamo registrando la richiesta e inviando l'email di riepilogo: può richiedere fino a 20 secondi. Non chiudere la pagina.", "We are recording your request and sending the summary email: it can take up to 20 seconds. Please don't close the page.");
       $("invia-aiuto").hidden = false;
     }, 4000);
     var dati = {
@@ -444,6 +447,7 @@
       nome: $("nome").value.trim(), cognome: $("cognome").value.trim(),
       telefono: $("telefono").value.trim(), email: $("email").value.trim(),
       note: $("note").value.trim(), privacy: true, "sito-web": $("sito-web").value,
+      lingua: EN ? "en" : "it",
       utm_source: provenienza.utm_source, utm_medium: provenienza.utm_medium, utm_campaign: provenienza.utm_campaign
     };
     fetch("/api/regali/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dati) })
@@ -451,19 +455,19 @@
       .then(function (esito) {
         clearTimeout(attesa);
         if (esito && esito.ok) return vaiAlGrazie(dati, esito);
-        mostraErrore(esito && esito.messaggio || "Non siamo riusciti a inviare la richiesta. Riprova tra poco, oppure scrivici su WhatsApp.");
+        mostraErrore(esito && esito.messaggio || t("Non siamo riusciti a inviare la richiesta. Riprova tra poco, oppure scrivici su WhatsApp.", "We couldn't send your request. Please try again shortly, or message us on WhatsApp."));
         riattiva();
       })
-      .catch(function () { clearTimeout(attesa); mostraErrore("La connessione si è interrotta. Controlla la tua email: se è arrivato il riepilogo, la richiesta è registrata. Altrimenti riprova: non verrà registrata due volte."); riattiva(); });
+      .catch(function () { clearTimeout(attesa); mostraErrore(t("La connessione si è interrotta. Controlla la tua email: se è arrivato il riepilogo, la richiesta è registrata. Altrimenti riprova: non verrà registrata due volte.", "The connection was interrupted. Check your email: if the summary has arrived, your request is recorded. Otherwise try again: it won't be recorded twice.")); riattiva(); });
   });
-  function riattiva() { inInvio = false; $("invia").textContent = "Invia la richiesta"; aggiornaBottone(); }
+  function riattiva() { inInvio = false; $("invia").textContent = t("Invia la richiesta", "Send request"); aggiornaBottone(); }
   function mostraErrore(t) { $("errore-invio-testo").textContent = t; $("errore-invio").hidden = false; }
 
   function vaiAlGrazie(dati, esito) {
     var quando = "";
     if (dati.dataRitiro) {
       var d = new Date(dati.dataRitiro + "T12:00:00");
-      quando = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(d);
+      quando = new Intl.DateTimeFormat(t("it-IT", "en-GB"), { weekday: "long", day: "numeric", month: "long" }).format(d);
       quando = quando.charAt(0).toUpperCase() + quando.slice(1);
       var f = (ritiro.fasce || []).filter(function (x) { return x.id === dati.fascia; })[0];
       if (f) quando += ", " + f.testo.toLowerCase();
@@ -472,13 +476,13 @@
       sessionStorage.setItem("passone-regali-richiesta", JSON.stringify({
         codice: esito.codice || "—", email: dati.email, quando: quando,
         articoli: ids().map(function (id) { return scelta[id] + " × " + perId[id].nome; })
-          .concat(haSuMisura() ? [copie + " × " + suMisura.nome + ", ognuno con " + idsCesto().map(function (id) { return cesto[id] + " × " + perId[id].nome; }).join(", ")] : []),
+          .concat(haSuMisura() ? [copie + " × " + suMisura.nome + t(", ognuno con ", ", each with ") + idsCesto().map(function (id) { return cesto[id] + " × " + perId[id].nome; }).join(", ")] : []),
         numero: numero(), totale: totale(), suMisura: false,
         emailOk: !esito.email || /^✅/.test(esito.email), tracciata: false
       }));
       sessionStorage.removeItem(CHIAVE); sessionStorage.removeItem(CHIAVE_CESTO); sessionStorage.removeItem(CHIAVE_COPIE); sessionStorage.removeItem(CHIAVE_DET);
     } catch (e) {}
-    location.assign("/cesti-natalizi/grazie/");
+    location.assign(($("modulo-regali") && $("modulo-regali").getAttribute("data-grazie")) || "/cesti-natalizi/grazie/");
   }
 
   // ─── Indice delle categorie: sezione a vista ───

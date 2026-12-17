@@ -1084,7 +1084,7 @@ html.popup-aperto { overflow: hidden; }
 
 @media (max-width: 900px) {
   .cene-hero { grid-template-columns: 1fr; }
-  .cene-hero picture { order: -1; }
+  .cene-hero picture, .cene-hero > .cene-hero__foto { order: -1; }
   .cene-hero__testo { padding: var(--s7) var(--margine-pagina); }
   .cene-hero__foto { height: auto; aspect-ratio: 39 / 28; }
   .cene-hero .gruppo-bottoni { flex-direction: column; width: 100%; }
@@ -1860,6 +1860,25 @@ p.testata__lingue { margin: 0; }
 .rg .rg-testa{display:grid; gap:var(--s2); max-width:720px; margin-bottom:var(--s6)}
 .rg .rg-griglia{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:var(--s5)}
 .rg .rg-griglia.due{grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); max-width:900px}
+/* Su mobile ogni categoria (h2) è un carosello, come le griglie di card del sito: lo scroll verticale
+   resta corto. I pallini li aggiunge caroselli.js. Il margine negativo porta le schede a filo schermo. */
+@media (max-width:900px){
+  .rg .rg-griglia, .rg .rg-griglia.due{
+    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(296px, 82vw); max-width:none;
+    overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
+    margin-inline:calc(-1 * max(var(--s6),env(safe-area-inset-left,0px)));
+    padding-inline:max(var(--s6),env(safe-area-inset-left,0px));
+    scroll-padding-inline:max(var(--s6),env(safe-area-inset-left,0px)); padding-bottom:var(--s3);
+  }
+  .rg .rg-griglia > *{scroll-snap-align:start}
+}
+@media (max-width:700px){
+  .rg .rg-griglia, .rg .rg-griglia.due{
+    margin-inline:calc(-1 * max(var(--s4),env(safe-area-inset-left,0px)));
+    padding-inline:max(var(--s4),env(safe-area-inset-left,0px));
+    scroll-padding-inline:max(var(--s4),env(safe-area-inset-left,0px));
+  }
+}
 .rg .rg-scheda{background:var(--carta); border:var(--bordo); border-radius:var(--r-m); overflow:hidden; display:flex; flex-direction:column; transition:border-color var(--t-breve) var(--ease), box-shadow var(--t-breve) var(--ease)}
 .rg .rg-scheda.scelta{border-color:var(--o-700); box-shadow:0 0 0 1px var(--o-700)}
 .rg .rg-scheda img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:0; background:var(--crema)}

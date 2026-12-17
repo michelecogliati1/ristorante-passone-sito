@@ -2,7 +2,7 @@
 // si accendono mentre si scorre e al clic portano lì. Le frecce restano gestite dalle pagine.
 (function () {
   // Anche griglie di card e fasce, che su mobile diventano caroselli: sul desktop i pallini spariscono
-  document.querySelectorAll('ul[data-traccia], ul[data-galleria-traccia], .griglia-card, .fasce').forEach(function (t) {
+  document.querySelectorAll('ul[data-traccia], ul[data-galleria-traccia], .griglia-card, .fasce, .rg-griglia').forEach(function (t) {
     var voci = t.children;
     if (voci.length < 2) return;
     var pallini = document.createElement('div');
