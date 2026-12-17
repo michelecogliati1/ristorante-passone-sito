@@ -80,18 +80,12 @@ export const TIPI = {
   compleanno: evento('Compleanno', 'il compleanno', 'compleanno'),
   aziendale: evento('Meeting o cena aziendale', 'il meeting o la cena aziendale', 'aziendale'),
   evento: evento('Altro evento', 'il tuo evento', 'evento'),
-  // Motivi della pagina Contatti (proposta del 16/12/2026). Matrimonio, evento e cena aziendale
+  // Motivi propri della pagina Contatti (17/12/2026): tavolo e informazioni. Matrimonio ed eventi
   // usano i tipi qui sopra, così arrivano allo staff come le richieste delle pagine dedicate.
   tavolo: contatto('Prenotare un tavolo', 'Richiesta di un tavolo dal modulo dei contatti.',
     'conferma il tavolo o proponi un altro orario, meglio con una telefonata. Finché non rispondi la prenotazione non è confermata.',
     'grazie: la richiesta per il tavolo è arrivata. Ti confermiamo noi la prenotazione, per telefono o per email: finché non ti rispondiamo il tavolo non è ancora confermato. Per stasera o domani è meglio chiamarci.'),
   informazioni: contatto('Informazioni', 'Richiesta di informazioni dal modulo dei contatti.',
-    'rispondi entro un giorno lavorativo.',
-    'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
-  collaborazioni: contatto('Fornitori e collaborazioni', 'Proposta di fornitura o collaborazione dal modulo dei contatti.',
-    'girala a chi segue gli acquisti o le collaborazioni.',
-    'grazie: il tuo messaggio è arrivato. Lo giriamo a chi se ne occupa, che ti risponderà se la proposta fa al caso nostro.'),
-  altro: contatto('Altro', 'Messaggio dal modulo dei contatti.',
     'rispondi entro un giorno lavorativo.',
     'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
 } satisfies Record<string, DatiTipo>;

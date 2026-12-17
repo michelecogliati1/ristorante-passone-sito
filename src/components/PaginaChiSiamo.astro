@@ -31,8 +31,10 @@ interface Props {
   capitolo?: string;
   /** false sull'hub, che ha già i sette capitoli */
   scopri?: boolean;
+  /** pagine delle sale: le altre sette sale, prima di «Scopri il Passone» (richiesta del 17/12/2026) */
+  altreSale?: { href: string; titolo: string; foto: string; alt: string }[];
 }
-const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleria, capitolo, scopri = true } = Astro.props;
+const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleria, capitolo, scopri = true, altreSale } = Astro.props;
 const HERO = fotoChiSiamo(hero.file);
 const altri = CAPITOLI.filter((c) => c.slug !== capitolo).slice(0, 6);
 const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
@@ -76,6 +78,18 @@ const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
     <slot />
 
     <Galleria foto={galleria} />
+
+    {altreSale && (
+      <section class="matrimoni-sezione chi-scopri" aria-labelledby="altre-sale-titolo">
+        <div class="matrimoni-sezione__testa">
+          <p class="occhiello">Le sale</p>
+          <h2 id="altre-sale-titolo">Le altre sale</h2>
+        </div>
+        <div class="griglia-card griglia-card--quattro">
+          {altreSale.map((c) => <CardServizio href={c.href} occhiello="Le sale" titolo={c.titolo} foto={c.foto} alt={c.alt} />)}
+        </div>
+      </section>
+    )}
 
     {scopri && (
       <section class="matrimoni-sezione chi-scopri" aria-labelledby="scopri-titolo">

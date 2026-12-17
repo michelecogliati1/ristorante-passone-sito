@@ -94,10 +94,10 @@ export const SALE: Sala[] = [
 
 /** Foto delle sale dalla cartella FOTO\Le Sale (una cartella per sala, foto di Eugenio Luti,
  *  sistemate dall'utente il 16/12/2026). Hero: la foto più ampia della sala; galleria: le foto
- *  della sala, <slug>-01…NN (450×600). Nella Sala Torce 16 delle 27, senza doppioni e sfocate. */
+ *  della sala, <slug>-01…NN (450×600), senza le foto troppo simili (17/12/2026); Conferenze e Fumatori tutte. */
 const FOTO_SALA: Record<string, number> = {
-  'sala-zodiaco': 7, 'sala-quattro-stagioni': 11, 'sala-torce': 16, 'sala-ovale': 6,
-  'i-terrazzini': 8, 'il-portico': 11, 'sala-conferenze': 4, 'sala-fumatori': 6,
+  'sala-zodiaco': 6, 'sala-quattro-stagioni': 8, 'sala-torce': 9, 'sala-ovale': 5,
+  'i-terrazzini': 7, 'il-portico': 7, 'sala-conferenze': 4, 'sala-fumatori': 6,
 };
 export const heroSala = (sala: Sala): Foto => ({ file: `${sala.slug}-hero`, alt: `${sala.titolo} del Ristorante Passone, apparecchiata` });
 export const galleriaSala = (sala: Sala): Foto[] =>

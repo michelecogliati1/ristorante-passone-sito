@@ -4,22 +4,23 @@
 // Modulo: stessa logica dei preventivi (POST /api/preventivo/, notifica allo staff, conferma al
 // cliente con l'email chiara, poi /grazie/contatto/ o la pagina del preventivo). Il motivo si sceglie
 // dalla tendina (Kit «Modulo richiesta», tipo Contatti); data e ospiti sono facoltativi.
-// Mappa: si carica solo al clic, perché Google Maps scrive cookie e il banner non c'è ancora.
+// Mappa: visibile subito (richiesta del 17/12/2026), caricata in lazy. Google Maps scrive cookie:
+// quando arriva iubenda va bloccata fino al consenso (classe _iub_cs_activate, come GTM alla Corte).
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CONTATTI } from '../../data/contatti';
 import { fotoChiSiamo } from '../../data/chi-siamo';
+import { TIPI_EVENTO } from '../../data/eventi';
 
 const HERO = fotoChiSiamo('contatti-hero');
+// Motivi (17/12/2026): tavolo, matrimonio, ogni tipo di evento, informazioni. Gli eventi vanno ai
+// preventivi delle loro pagine (stesse email, stesse pagine di ringraziamento).
 const MOTIVI: [string, string][] = [
   ['tavolo', 'Prenotare un tavolo'],
   ['matrimonio', 'Matrimonio'],
-  ['evento', 'Festa o cerimonia'],
-  ['aziendale', 'Meeting o cena aziendale'],
+  ...TIPI_EVENTO.map((t): [string, string] => [t.tipo, t.titolo]),
   ['informazioni', 'Informazioni'],
-  ['collaborazioni', 'Fornitori e collaborazioni'],
-  ['altro', 'Altro'],
 ];
 const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Pertevano+10,+Montevecchia&output=embed';
 ---
@@ -68,10 +69,8 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
             <div><p class="occhiello">Orario della cucina</p><p>{CONTATTI.orari.map((o, i) => <>{i > 0 && <br />}{o}</>)}</p></div>
           </li>
         </ul>
-        <div class="contatti__mappa" data-mappa={MAPPA}>
-          <img src="/img/icone/luogo.svg" width="32" height="32" alt="" />
-          <p class="t-small">La mappa è di Google Maps, che usa i suoi cookie: si apre solo se vuoi.</p>
-          <button class="btn btn--secondario btn--compatto" type="button" data-apri-mappa>Mostra la mappa</button>
+        <div class="contatti__mappa contatti__mappa--aperta">
+          <iframe src={MAPPA} title="Mappa: Ristorante Passone, Via del Pertevano 10, Montevecchia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
         <a class="btn btn--secondario" href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="indicazioni" data-posizione="contatti">Apri in Google Maps</a>
       </div>
@@ -145,15 +144,6 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
 
 <script is:inline>
   (function () {
-    // Mappa al clic
-    var m = document.querySelector('[data-mappa]');
-    m.querySelector('[data-apri-mappa]').addEventListener('click', function () {
-      var f = document.createElement('iframe');
-      f.src = m.dataset.mappa; f.title = 'Mappa: Ristorante Passone, Via del Pertevano 10, Montevecchia';
-      f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
-      m.replaceChildren(f); m.classList.add('contatti__mappa--aperta');
-    });
-
     var form = document.querySelector('[data-modulo-contatti]');
     var esito = form.querySelector('[data-esito]');
     var bottone = form.querySelector('[type="submit"]');

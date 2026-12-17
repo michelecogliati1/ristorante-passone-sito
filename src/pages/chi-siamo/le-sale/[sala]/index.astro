@@ -2,12 +2,13 @@
 // Le otto sale — stessa struttura della «Sala Zodiaco — Desktop» 199:22288 (Figma v2), con la
 // barra fissa per prenotare un tavolo. Foto dalla cartella FOTO\Le Sale (16/12/2026).
 import PaginaChiSiamo from '../../../../components/PaginaChiSiamo.astro';
-import { SALE, heroSala, galleriaSala, type Sala } from '../../../../data/chi-siamo';
+import { SALE, heroSala, galleriaSala, fotoChiSiamo, type Sala } from '../../../../data/chi-siamo';
 
 export function getStaticPaths() {
   return SALE.map((sala) => ({ params: { sala: sala.slug }, props: { sala } }));
 }
 const { sala } = Astro.props as { sala: Sala };
+const altreSale = SALE.filter((s) => s !== sala).map((s) => ({ href: s.href, titolo: s.nome, foto: fotoChiSiamo(s.card.file), alt: s.card.alt }));
 ---
 <PaginaChiSiamo
   briciole={[['Chi siamo', '/chi-siamo/'], ['Le sale', '/chi-siamo/le-sale/']]}
@@ -21,4 +22,5 @@ const { sala } = Astro.props as { sala: Sala };
   numeri={sala.numeri}
   galleria={galleriaSala(sala)}
   capitolo="le-sale"
+  altreSale={altreSale}
 />
