@@ -1,0 +1,33 @@
+# ═══════════════════════════════════════════════════════════════════════
+# Riscaldamento della cache dopo ogni deploy di produzione (audit SEO 17/12/2026).
+#
+# Le pagine lette dal foglio Google (cene a tema e serate, menù alla carta, comunioni, cresime,
+# meeting, sitemap) rispondono in 2,5–5 s alla prima visita dopo un deploy, perché Apps Script
+# è lento; dalla seconda arrivano dalla cache della CDN in 0,2 s. Questo passaggio fa la prima
+# visita al posto dei clienti e di Google: legge la sitemap e chiede ogni indirizzo una volta.
+#
+# Parte quando Vercel segnala a GitHub un deploy di produzione riuscito. L'host è quello
+# pubblico del sito: il giorno del cambio di DNS diventa ristorantepassone.it (piano §8).
+# ═══════════════════════════════════════════════════════════════════════
+name: Riscalda la cache
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+env:
+  SITO: https://ristorante-passone-sito.vercel.app
+
+jobs:
+  riscalda:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Visita ogni pagina della sitemap
+        run: |
+          sleep 20
+          curl -fsS "$SITO/sitemap.xml" -o sitemap.xml
+          grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' > indirizzi.txt
+          echo "Indirizzi: $(wc -l < indirizzi.txt)"
+          xargs -P 4 -I {} curl -s -o /dev/null -w '%{http_code} %{time_total}s {}\n' {} < indirizzi.txt | sort -k2 -r | head -30

@@ -277,3 +277,17 @@ async function prenotaDiProva(d: DatiPrenotazione): Promise<RispostaPrenotazione
   prenotatiProva += d.persone;
   return { ok: true, codice: 'PS-PROVA1', serata: serataProva(), email: '✅ Inviata (prova)' };
 }
+
+/** Indirizzo inglese di una serata passata (audit SEO 17/12/2026): lo slug del nome inglese scritto
+ *  nel foglio (colonna «Nome (EN)»); senza nome inglese resta quello italiano. Il vecchio indirizzo
+ *  inglese con lo slug italiano porta qui con un redirect permanente. */
+export function slugEn(p: { slug: string; en?: TestiEn | null }): string {
+  const nome = p.en?.nome?.trim();
+  if (!nome) return p.slug;
+  const s = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[’']/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return s || p.slug;
+}
+
+/** Le due lingue di una serata passata, per hreflang e sitemap */
+export const coppiaSerata = (p: { slug: string; en?: TestiEn | null }) => ({ it: `/cene-a-tema/${p.slug}/`, en: `/en-gb/themed-dinners/${slugEn(p)}/` });

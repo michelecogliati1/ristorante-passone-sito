@@ -6,6 +6,7 @@ import { CONTATTI } from "../../data/contatti";
 import { ANTEPRIMA, CATEGORIE, PRODOTTI, RITIRO, CONFEZIONI, componibile } from "../../data/regali";
 import { CATEGORIE_EN, PRODOTTI_EN, FASCE_EN, CONFEZIONI_EN } from "../../data/regali-en";
 import { lingua } from "../../i18n/rotte";
+import { jsonLd } from "../../data/schema";
 
 // Regali di Natale: cesti componibili, buoni regalo, delizie e prodotti
 // dell'Agriturismo Passonino.
@@ -55,12 +56,15 @@ const FAQ_EN = [
   ["Do gift vouchers expire?", "Yes: vouchers issued in 2026 are valid until 31 December 2027. They are valid every day, except public holidays, special occasions and set-menu lunches or dinners. The date is also written on the voucher."],
 ];
 const FAQ = en ? FAQ_EN : FAQ_IT;
+// Le stesse domande come FAQPage per Google (audit SEO 17/12/2026)
+const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([d, r]) => ({ "@type": "Question", name: d, acceptedAnswer: { "@type": "Answer", text: r } })) });
 ---
 <Layout
-  title={t("Regali di Natale · Cesti, buoni e prodotti · Ristorante Passone", "Christmas gifts · Hampers, vouchers and products · Ristorante Passone")}
-  description={t("Cesti natalizi componibili, buoni regalo e i prodotti dell'Agriturismo Passonino. Scegli, invia la richiesta e ritira in ristorante a Montevecchia.", "Build-your-own Christmas hampers, gift vouchers and products from Agriturismo Passonino. Choose, send your request and collect at the restaurant in Montevecchia.")}
+  title={t("Cesti natalizi, buoni regalo e prodotti · Ristorante Passone", "Christmas hampers, vouchers and gifts · Ristorante Passone")}
+  description={t("Cesti natalizi componibili, buoni regalo e i prodotti dell'Agriturismo Passonino. Scegli, invia la richiesta e ritira in ristorante a Montevecchia.", "Build-your-own Christmas hampers, gift vouchers and products from Agriturismo Passonino. Choose, send a request and collect at the restaurant in Montevecchia.")}
 >
   <Testata cta={{ testo: t("Richiedi", "Request"), href: "#richiesta" }} />
+  <script type="application/ld+json" is:inline set:html={schemaFaq} />
   <main class="rg" id="contenuto">
     {ANTEPRIMA && (
       <div class="rg-anteprima" role="note">

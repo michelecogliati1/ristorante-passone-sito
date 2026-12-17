@@ -1,5 +1,15 @@
 ---
-// Serata passata in inglese: /en-gb/themed-dinners/<slug>/ — mostra /cene-a-tema/<slug>/ (rewrite).
+// Serata passata in inglese: /en-gb/themed-dinners/<slug inglese>/ mostra /cene-a-tema/<slug>/
+// (rewrite). Lo slug inglese viene dal nome inglese della serata (slugEn in src/lib/cene.ts, audit
+// SEO 17/12/2026); il vecchio indirizzo con lo slug italiano porta a quello nuovo (301).
 export const prerender = false;
-return Astro.rewrite(`/cene-a-tema/${Astro.params.slug}/`);
+import { leggiSito, slugEn } from '../../../lib/cene';
+
+const slug = Astro.params.slug ?? '';
+const d = await leggiSito();
+const perEn = d.passate.find((p) => slugEn(p) === slug);
+if (perEn) return Astro.rewrite(`/cene-a-tema/${perEn.slug}/`);
+const perIt = d.passate.find((p) => p.slug === slug);
+if (perIt) return Astro.redirect(`/en-gb/themed-dinners/${slugEn(perIt)}/`, 301);
+return Astro.rewrite(`/cene-a-tema/${slug}/`);
 ---

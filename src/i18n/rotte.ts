@@ -142,9 +142,9 @@ export function lingua(a: Contesto) {
 }
 
 /** Alternate hreflang per il <head> e per la sitemap XML */
-export function alternates(path: string, base: URL | string) {
-  const it = percorsoIt(path);
-  const en = percorsoEn(it);
+export function alternates(path: string, base: URL | string, coppia?: { it: string; en: string }) {
+  const it = coppia?.it ?? percorsoIt(path);
+  const en = coppia?.en ?? percorsoEn(it);
   return [
     { hreflang: HTML_LANG.it, href: new URL(it, base).href },
     { hreflang: HTML_LANG.en, href: new URL(en, base).href },

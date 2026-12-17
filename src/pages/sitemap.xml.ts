@@ -7,7 +7,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { vociSitemap } from '../lib/sitemap';
-import { leggiSito } from '../lib/cene';
+import { leggiSito, coppiaSerata } from '../lib/cene';
 
 const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
   const d = await leggiSito();
   const righe = vociSitemap(base, d.passate
     .filter((p) => p.slug && p.menu.length > 0)
-    .map((p) => ({ href: `/cene-a-tema/${p.slug}/`, lastmod: /^\d{4}-\d{2}-\d{2}$/.test(p.data) ? p.data : undefined })));
+    .map((p) => ({ href: coppiaSerata(p).it, hrefEn: coppiaSerata(p).en, lastmod: /^\d{4}-\d{2}-\d{2}$/.test(p.data) ? p.data : undefined })));
   const corpo = righe
     .map((r) => `  <url><loc>${xml(new URL(r.href, base).href)}</loc>${r.lastmod ? `<lastmod>${r.lastmod}</lastmod>` : ''}${r.alternates
       .map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${xml(a.href)}"/>`).join('')}</url>`)

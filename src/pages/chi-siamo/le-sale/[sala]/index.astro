@@ -12,13 +12,18 @@ export function getStaticPaths() {
 const SALE_LG = sale(lg);
 const sala = SALE_LG.find((s) => s.slug === (Astro.props as { sala: Sala }).sala.slug)!;
 const altreSale = SALE_LG.filter((s) => s !== sala).map((s) => ({ href: s.href, titolo: s.nome, foto: fotoChiSiamo(s.card.file), alt: s.card.alt }));
+// Meta description: nome e frase d'apertura della sala; se resta sotto i 110 caratteri si aggiunge
+// la prima frase del testo, finché si sta nei 160 (audit SEO 17/12/2026)
+const baseDescr = t(`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`, `${sala.titolo} at Ristorante Passone in Montevecchia. ${sala.introTitolo}`);
+const primaFrase = (sala.introTesto.match(/^[^.]*\./) || [''])[0];
+const descrSala = baseDescr.length < 110 && primaFrase && baseDescr.length + primaFrase.length + 1 <= 160 ? `${baseDescr} ${primaFrase}` : baseDescr;
 ---
 <PaginaChiSiamo
   briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')], [t('Le sale', 'Our rooms'), l('/chi-siamo/le-sale/')]]}
   breve={sala.nome}
   titolo={sala.titolo}
   sottotitolo={sala.sottotitolo}
-  descrizione={t(`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`, `${sala.titolo} at Ristorante Passone in Montevecchia. ${sala.introTitolo}`)}
+  descrizione={descrSala}
   hero={heroSala(sala, lg)}
   introTitolo={sala.introTitolo}
   introTesto={sala.introTesto}

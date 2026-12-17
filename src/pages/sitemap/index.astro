@@ -10,7 +10,7 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { navigazione } from '../../data/navigazione';
 import { CONTATTI } from '../../data/contatti';
-import { leggiSito, mese, inLingua } from '../../lib/cene';
+import { leggiSito, mese, inLingua, coppiaSerata } from '../../lib/cene';
 import { lingua } from '../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 // Una mappa per lingua (17/12/2026): /sitemap/ solo le pagine italiane, /en-gb/sitemap/ solo le
@@ -26,7 +26,7 @@ Astro.response.headers.set('Cache-Control', d.ok
 const serate: Riga[] = d.passate
   .filter((p) => p.slug && p.menu.length > 0)
   .map((p) => inLingua(p, lg))
-  .map((p) => ({ titolo: p.data ? `${p.nome} · ${(en ? mese(p.data, lg) : mese(p.data).toLowerCase())}` : p.nome, href: l(`/cene-a-tema/${p.slug}/`) }));
+  .map((p) => ({ titolo: p.data ? `${p.nome} · ${(en ? mese(p.data, lg) : mese(p.data).toLowerCase())}` : p.nome, href: en ? coppiaSerata(p).en : coppiaSerata(p).it }));
 
 const colonne: { titolo: string; righe: Riga[] }[][] = [
   [

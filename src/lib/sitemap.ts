@@ -26,7 +26,11 @@ export function pagineFisse(): string[] {
   return [...new Set([...it, ...it.map(percorsoEn)])];
 }
 
-export function vociSitemap(base: URL, extra: { href: string; lastmod?: string }[] = []): VoceSitemap[] {
-  const tutte = extra.flatMap((v) => [v, { ...v, href: percorsoEn(v.href) }]);
-  return [...pagineFisse().map((href) => ({ href })), ...tutte].map((v) => ({ ...v, alternates: alternates(v.href, base) }));
+export function vociSitemap(base: URL, extra: { href: string; hrefEn?: string; lastmod?: string }[] = []): VoceSitemap[] {
+  const fisse = pagineFisse().map((href) => ({ href, alternates: alternates(href, base) }));
+  const tutte = extra.flatMap(({ hrefEn, ...v }) => {
+    const coppia = { it: v.href, en: hrefEn ?? percorsoEn(v.href) };
+    return [{ ...v, alternates: alternates(coppia.it, base, coppia) }, { ...v, href: coppia.en, alternates: alternates(coppia.it, base, coppia) }];
+  });
+  return [...fisse, ...tutte];
 }

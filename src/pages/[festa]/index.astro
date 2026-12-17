@@ -12,6 +12,7 @@ import { CONTATTI } from '../../data/contatti';
 import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
 import { FESTE_DATI, festaIn, type Festa } from '../../data/feste';
 import { lingua } from '../../i18n/rotte';
+import { jsonLd } from '../../data/schema';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
 export function getStaticPaths() {
@@ -25,9 +26,26 @@ const conMenu = Boolean(festa.menu?.length);
 const descrizione = conMenu
   ? t(`${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`, `${festa.titolo} at Ristorante Passone in Montevecchia: ${festa.quando}. The menu, prices and booking.`)
   : t(`${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`, `${festa.titolo}: the menu is coming soon. Book your table at Ristorante Passone in Montevecchia.`);
+// La festa come Event per Google, solo con il menù pubblicato e la data (audit SEO 17/12/2026).
+// L'ora viene da «quando» («dalle 20.30»); senza ora: 12.30 per i pranzi, 20.00 per il resto.
+const oraFesta = (() => {
+  const m = (festa.quando || '').match(/(\d{1,2})[.:](\d{2})/);
+  if (m) return `${m[1].padStart(2, '0')}:${m[2]}`;
+  return /pranzo|lunch/i.test(festa.quando || '') ? '12:30' : '20:00';
+})();
+const schemaFesta = conMenu && festa.data ? jsonLd({
+  '@context': 'https://schema.org', '@type': 'Event',
+  name: `${festa.titolo} · Ristorante Passone`, description: descrizione,
+  startDate: `${festa.data}T${oraFesta}:00+01:00`,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Restaurant', name: 'Ristorante Passone', address: { '@type': 'PostalAddress', streetAddress: CONTATTI.via, postalCode: '23874', addressLocality: 'Montevecchia', addressRegion: 'LC', addressCountry: 'IT' } },
+  image: HERO ? new URL(HERO, Astro.site).href : undefined,
+  organizer: { '@type': 'Organization', name: 'Ristorante Passone', url: Astro.site?.href },
+}) : null;
 ---
 <Layout title={`${festa.titolo} · Ristorante Passone · Montevecchia`} description={descrizione} noindex={!conMenu} ogImage={HERO} ogImageAlt={festa.foto?.alt} preloadImage={HERO}>
   <Testata cta={{ testo: t('Prenota', 'Book'), href: '#prenota' }} />
+  {schemaFesta && <script type="application/ld+json" is:inline set:html={schemaFesta} />}
   <main id="contenuto">
 
     <section class={`cene-hero sezione--cerimonie${HERO ? '' : ' festa-hero--senza-foto'}`} data-hero>

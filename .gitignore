@@ -9,6 +9,10 @@ node_modules/
 .env.*
 !.env.example
 
+# versioni ridotte delle foto: le rifà scripts/varianti-immagini.mjs a ogni build
+public/img/_v/
+src/data/immagini-varianti.json
+
 # log
 npm-debug.log*
 

@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import PopupAnteprime from '../components/PopupAnteprime.astro';
 import { CS_CONFIGURATION, CS_LANG_CONFIGURATION, IUBENDA, iubendaAttiva } from '../data/iubenda';
+import { schemaRistorante, jsonLd } from '../data/schema';
 import { alternates, linguaDi, percorsoDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
 
 interface Props {
@@ -41,6 +42,8 @@ interface Props {
   ogImageAlt?: string;
   /** Immagine LCP da precaricare (hero) */
   preloadImage?: string;
+  /** Indirizzi italiano e inglese quando non seguono la traduzione dei segmenti (serate passate) */
+  coppia?: { it: string; en: string };
 }
 
 const {
@@ -51,8 +54,13 @@ const {
   ogImage = '/img/brand/condivisione.png',
   ogImageAlt = 'Ristorante Passone, Montevecchia',
   preloadImage,
+  coppia,
 } = Astro.props;
 
+// Title entro i 60 caratteri che Google mostra (audit SEO 17/12/2026): se è più lungo cade prima
+// «, Parco del Curone», poi « · Montevecchia» in coda. Montevecchia resta dove ci sta.
+const ACCORCIA = [/, (Parco del Curone|Curone Park)$/, / · Montevecchia$/];
+const titolo = ACCORCIA.reduce((t, re) => (t.length > 60 ? t.replace(re, '') : t), title);
 const site = Astro.site ?? new URL('https://ristorante-passone-sito.vercel.app');
 const indicizza = (import.meta.env.PUBLIC_INDICIZZA || '').trim() === 'si';
 const chiusa = noindex || !indicizza;
@@ -69,7 +77,7 @@ const iubenda = iubendaAttiva();
 const conAvvisi = !/^\/(grazie|prova-token|en-gb\/thank-you)\//.test(percorsoDi(Astro));
 // Lingua dalla rotta (/en-gb/… = inglese) e coppie hreflang dal registro src/i18n/rotte.ts
 const lingua = linguaDi(percorsoDi(Astro));
-const alternati = noindex ? [] : alternates(percorsoDi(Astro), site);
+const alternati = noindex ? [] : alternates(percorsoDi(Astro), site, coppia);
 const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8);
 ---
 <!doctype html>
@@ -77,7 +85,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
+    <title>{titolo}</title>
     <meta name="description" content={description} />
     {chiusa && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -90,10 +98,18 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     {alternati.length > 0 && <meta property="og:locale:alternate" content={OG_LOCALE[lingua === 'it' ? 'en' : 'it']} />}
     <meta property="og:site_name" content="Ristorante Passone" />
     <meta property="og:url" content={paginaUrl} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={titolo} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:alt" content={ogImageAlt} />
+
+    {/* Dati strutturati del ristorante (src/data/schema.ts); briciole e immagini responsive le
+        aggiunge src/middleware.ts. Solo sulle pagine che vanno nei motori. */}
+    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd(schemaRistorante(site, lingua))} />}
+
+    {/* Collegamenti anticipati a iubenda: i suoi script sono i primi in testa (audit SEO 17/12) */}
+    {iubenda && <link rel="preconnect" href="https://cs.iubenda.com" />}
+    {iubenda && <link rel="preconnect" href="https://cdn.iubenda.com" />}
 
     {/* Font in self-hosting: nessuna chiamata a Google Fonts, nessun dato del visitatore a terzi */}
     <link rel="preload" href="/fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin />

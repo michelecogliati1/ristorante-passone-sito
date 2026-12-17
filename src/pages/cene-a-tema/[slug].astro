@@ -10,7 +10,7 @@ import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import MenuSerata from '../../components/MenuSerata.astro';
-import { cantinaDi, giorno, heroDi, inLingua, leggiSito, mese, prezzoEn } from '../../lib/cene';
+import { cantinaDi, coppiaSerata, giorno, heroDi, inLingua, leggiSito, mese, prezzoEn } from '../../lib/cene';
 import { lingua } from '../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
@@ -34,6 +34,7 @@ const cta = { testo: prossima ? t('Prossima serata', 'Next evening') : t('Ricevi
   description={t(`Il menù e i vini della cena a tema «${p.nome}» del Ristorante Passone a Montevecchia. Scopri la prossima serata e ricevi le anteprime.`, `The menu and wines of the themed dinner «${p.nome}» at Ristorante Passone in Montevecchia. Discover the next evening and get the previews.`)}
   ogImage={HERO}
   preloadImage={HERO}
+  coppia={coppiaSerata(trovata!)}
 >
   <Testata cta={cta} />
   <main id="contenuto">
