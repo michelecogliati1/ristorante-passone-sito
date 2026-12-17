@@ -55,7 +55,8 @@ Una pagina si costruisce **solo dopo il via sul suo frame** in Figma.
 - Nessuna chiamata a Google Fonts: i font sono in `public/fonts/`.
 - **Indicizzazione chiusa** finché su Vercel non c'è `PUBLIC_INDICIZZA=si`, che si imposta solo il
   giorno del cambio di DNS. Le pagine di servizio passano `noindex` e restano chiuse sempre.
-- GTM solo nelle build e solo con `PUBLIC_GTM_ID`. Consent Mode v2 con tutto negato all'avvio.
+- GTM solo nelle build e solo con `GTM_ID` su Vercel (GTM-PG72CHK, senza `PUBLIC_`). Parte anche sullo
+  staging: il contenitore è già quello del sito nuovo (`docs/gtm/`). Consent Mode v2 con tutto negato all'avvio.
 - Le function stanno in `src/pages/api/` con `export const prerender = false` (D-041 della Corte).
 - **Le chiavi non entrano mai nel codice né in chat**: solo nelle variabili di Vercel e in `.env`.
 - Nel `dataLayer` mai dati personali.

@@ -11,8 +11,9 @@
 // chiuse anche dopo.
 //
 // GOOGLE TAG MANAGER E CONSENSO
-// GTM si carica solo nelle build e solo se PUBLIC_GTM_ID e' impostata su
-// Vercel: oggi non c'e' ancora un contenitore (domanda 6 del piano).
+// GTM si carica solo nelle build e solo se GTM_ID e' impostata su Vercel (GTM-PG72CHK, dal
+// 17/12/2026; senza PUBLIC_ perche' Vercel avvisa sui prefissi pubblici). Vale anche PUBLIC_GTM_ID.
+// Parte sempre, anche sullo staging: il contenitore e' gia' quello del sito nuovo (docs/gtm/).
 // Prima di GTM parte il Consent Mode v2 con tutto NEGATO. Il banner che lo
 // aggiorna e' il banner iubenda (dal 17/12/2026, blocco sotto): GTM parte solo dopo il consenso.
 //
@@ -72,12 +73,9 @@ const paginaUrl = new URL(percorsoDi(Astro), site).href;
 const canonicalUrl = canonical === false ? null : canonical || paginaUrl;
 const ogImageUrl = new URL(ogImage, site).href;
 
-const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
+const envGtm = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+const gtmId = import.meta.env.PROD ? (import.meta.env.GTM_ID || envGtm.GTM_ID || import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
-// Prima del cambio di DNS (indicizzazione chiusa) il contenitore è ancora quello del sito attuale, con i
-// suoi tag e le conversioni di Ads: sullo staging GTM parte solo in anteprima, cioè quando Tag Assistant
-// apre la pagina con ?gtm_debug=… (poi la sessione se lo ricorda). Dal giorno di PUBLIC_INDICIZZA=si parte sempre.
-const guardiaGtm = indicizza ? '' : "if(!(/gtm_debug|gtm_preview/.test(location.search)||sessionStorage.getItem('gtm-anteprima')))return;sessionStorage.setItem('gtm-anteprima','1');";
 const iubenda = iubendaAttiva();
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
 // Banner e popup anche in inglese (17/12/2026): i testi inglesi arrivano dalle colonne (EN) del foglio
@@ -128,12 +126,16 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
         1. configurazione dentro l'HTML (src/data/iubenda.ts), niente widget remoto;
         2. niente autoblocking: sync.js scrive il Consent Mode v2 di default prima di GTM;
         3. stub GPP (enableUspr è attivo); 4. loader asincrono.
+        Su *.vercel.app il consenso va salvato sull'host esatto: iubenda lo scrive sul dominio di secondo
+        livello (.vercel.app), che il browser rifiuta perché è un suffisso pubblico, e il banner
+        ricompariva a ogni pagina (17/12/2026). Su ristorantepassone.it vale la configurazione com'è.
         is:inline su tutti, altrimenti Astro li sposta in coda. */}
     {iubenda && (
       <>
         <script is:inline type="text/javascript" set:html={`var _iub = _iub || [];
 _iub.csConfiguration = ${JSON.stringify(CS_CONFIGURATION)};
-_iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
+_iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};
+if (/\.vercel\.app$/.test(location.hostname)) _iub.csConfiguration.localConsentDomainExact = true;`} />
         <script is:inline type="text/javascript" src={`https://cs.iubenda.com/sync/${IUBENDA.siteId}.js`}></script>
         <script is:inline type="text/javascript" src="https://cdn.iubenda.com/cs/gpp/stub.js"></script>
         <script is:inline type="text/javascript" async src="https://cdn.iubenda.com/cs/iubenda_cs.js" charset="UTF-8"></script>
@@ -144,7 +146,7 @@ _iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
         Corte. Ads e Meta dentro GTM vanno legati al consenso (Consent Mode / finalità 5).
         Da provare nel pannello Rete: prima di accettare nessuna chiamata a googletagmanager.com. */}
     {gtmValido && iubenda && (
-      <script is:inline type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4" set:html={`(function(w,d,s,l,i){${guardiaGtm}w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`} />
+      <script is:inline type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4" set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`} />
     )}
 
     {/* Senza iubenda: Consent Mode v2 tutto negato, poi GTM */}
@@ -158,8 +160,8 @@ _iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
           wait_for_update: 500
         });
       </script>
-      <script is:inline define:vars={{ gtmId, indicizza }}>
-        (function(w,d,s,l,i){if(!indicizza&&!(/gtm_debug|gtm_preview/.test(location.search)||sessionStorage.getItem('gtm-anteprima')))return;sessionStorage.setItem('gtm-anteprima','1');w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
+      <script is:inline define:vars={{ gtmId }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
       </script>
     )}
   </head>
