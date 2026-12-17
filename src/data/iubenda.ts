@@ -4,11 +4,11 @@
 // src/viste/PaginaLegale.astro, Layout), scelto il 16/12/2026.
 //
 // PROGETTO CREATO il 17/12/2026 dal browser, nel team «Team of residencepassone@gmail.com»
-// (team 2184109), piano gratuito, lingue italiano e inglese UK, URL https://www.ristorantepassone.it.
+// (team 2184109), piano Advanced, lingue italiano e inglese UK, URL https://www.ristorantepassone.it.
 // Pannello: https://www.iubenda.com/app/it/flow/7ee35db8-7ba9-4426-980b-7d3c3247afbd
 // Il connettore iubenda non lo vede: michelecogliati4@gmail.com nel team è USER, non ADMIN.
 // Titolare e Termini inseriti il 17/12/2026 dall account del residence; banner configurato lo stesso giorno.
-// Ancora da fare: la cookie policy inglese (en-GB) per le pagine /en-gb/.
+// Inglese UK aggiunto il 17/12/2026 con il piano Advanced: policy, cookie policy e termini 21454984.
 // Finché un valore qui sotto è null:
 //   - le pagine /privacy-policy/, /cookie-policy/, /termini-condizioni/ si
 //     costruiscono con testata e testi, al posto del documento c'è il rimando
@@ -30,6 +30,9 @@ export const IUBENDA = {
   siteId: 4804871 as number | null,
   policyId: 65912140 as number | null,
   termini: 65912140 as number | null,
+  /** Documenti inglesi (privacy, cookie e termini hanno lo stesso id), per le pagine /en-gb/ */
+  policyIdEn: 21454984 as number | null,
+  terminiEn: 21454984 as number | null,
   versioneCore: '1.111.1',
 };
 
@@ -41,16 +44,21 @@ export const IUBENDA = {
 // INTEGRA, e si ricopia qui. Il logo punta all'host di Vercel (17/12): funziona ora e resta valido dopo il cambio di DNS.
 export const CS_CONFIGURATION: Record<string, unknown> | null = {"askConsentAtCookiePolicyUpdate":true,"countryDetection":true,"emailMarketing":{"styles":{"backgroundColor":"#F8F5EF","buttonsBackgroundColor":"#8A6C36","buttonsTextColor":"#FFFFFF","footerBackgroundColor":"#2E241E","footerTextColor":"#FFFFFF","textColor":"#2E241E"},"theme":"dark"},"enableFadp":true,"enableLgpd":true,"enableUspr":true,"floatingPreferencesButtonDisplay":"bottom-right","lgpdAppliesGlobally":false,"perPurposeConsent":true,"siteId":4804871,"storage":{"useSiteId":true},"whitelabel":true,"cookiePolicyId":65912140,"i18n":{"it":{"banner":{"title":"Informativa Privacy"}}},"banner":{"acceptButtonCaptionColor":"#FFFFFF","acceptButtonColor":"#8A6C36","acceptButtonDisplay":true,"backgroundColor":"#F8F5EF","backgroundOverlay":true,"brandBackgroundColor":"#F8F5EF","brandTextColor":"#2E241E","closeButtonDisplay":false,"customizeButtonCaptionColor":"#FFFFFF","customizeButtonColor":"#2E241E","customizeButtonDisplay":true,"explicitWithdrawal":true,"linksColor":"#2E241E","listPurposes":true,"logo":"https://ristorante-passone-sito.vercel.app/img/brand/logo-esteso-oro-scuro.svg","ownerName":"https://www.ristorantepassone.it","position":"bottom","rejectButtonCaptionColor":"#FFFFFF","rejectButtonColor":"#8A6C36","rejectButtonDisplay":true,"showTotalNumberOfProviders":true,"textColor":"#2E241E"}};
 
-/** Policy per lingua: la chiave inglese «en-GB» arriva quando c'è la cookie policy inglese. */
-export const CS_LANG_CONFIGURATION: Record<string, { cookiePolicyId: number }> = {"it":{"cookiePolicyId":65912140}};
+/** Policy per lingua, copiata dal Configuratore: «en-GB» è la chiave delle pagine /en-gb/ (<html lang="en-GB">). */
+export const CS_LANG_CONFIGURATION: Record<string, { cookiePolicyId: number }> = {"it":{"cookiePolicyId":65912140},"en-GB":{"cookiePolicyId":21454984}};
 
 export type DocumentoLegale = 'privacy' | 'cookie' | 'termini';
 
 /** URL del documento iubenda, o null se il progetto non c'è ancora. */
-export function urlIubenda(tipo: DocumentoLegale): string | null {
-  if (tipo === 'termini') return IUBENDA.termini ? `https://www.iubenda.com/termini-e-condizioni/${IUBENDA.termini}` : null;
-  if (!IUBENDA.policyId) return null;
-  return `https://www.iubenda.com/privacy-policy/${IUBENDA.policyId}${tipo === 'cookie' ? '/cookie-policy' : ''}`;
+export function urlIubenda(tipo: DocumentoLegale, lingua: 'it' | 'en' = 'it'): string | null {
+  const en = lingua === 'en';
+  if (tipo === 'termini') {
+    const id = en ? IUBENDA.terminiEn : IUBENDA.termini;
+    return id ? `https://www.iubenda.com/${en ? 'terms-and-conditions' : 'termini-e-condizioni'}/${id}` : null;
+  }
+  const id = en ? IUBENDA.policyIdEn : IUBENDA.policyId;
+  if (!id) return null;
+  return `https://www.iubenda.com/privacy-policy/${id}${tipo === 'cookie' ? '/cookie-policy' : ''}`;
 }
 
 /** La Cookie Solution è attiva solo con sito, policy e configurazione. */

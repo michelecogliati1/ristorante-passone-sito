@@ -39,7 +39,7 @@ const TESTI = {
     descrizione: t('Termini e condizioni d’uso del sito del Ristorante Passone di Montevecchia.', 'Terms and conditions of use of the Ristorante Passone website in Montevecchia.'),
   },
 }[tipo];
-const documento = urlIubenda(tipo);
+const documento = urlIubenda(tipo, t('it', 'en'));
 ---
 <Layout title={`${TESTI.titolo} · Ristorante Passone`} description={TESTI.descrizione} noindex={!documento}>
   <Testata />
