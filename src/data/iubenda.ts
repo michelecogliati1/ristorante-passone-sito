@@ -7,7 +7,7 @@
 // (team 2184109), piano gratuito, lingue italiano e inglese UK, URL https://www.ristorantepassone.it.
 // Pannello: https://www.iubenda.com/app/it/flow/7ee35db8-7ba9-4426-980b-7d3c3247afbd
 // Il connettore iubenda non lo vede: michelecogliati4@gmail.com nel team è USER, non ADMIN.
-// Ancora da fare: dati del titolare (sblocca i Termini), CS_CONFIGURATION dal Configuratore.
+// Titolare e Termini inseriti il 17/12/2026 dall account del residence. Ancora da fare: CS_CONFIGURATION dal Configuratore.
 // Finché un valore qui sotto è null:
 //   - le pagine /privacy-policy/, /cookie-policy/, /termini-condizioni/ si
 //     costruiscono con testata e testi, al posto del documento c'è il rimando
@@ -28,7 +28,7 @@
 export const IUBENDA = {
   siteId: 4804871 as number | null,
   policyId: 65912140 as number | null,
-  termini: null as number | null,
+  termini: 65912140 as number | null,
   versioneCore: '1.111.1',
 };
 
