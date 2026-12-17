@@ -9,8 +9,11 @@
 // - l'ultimo stato resta nel browser, così il banner compare subito anche nelle pagine dopo;
 // - con più eventi insieme (17/12/2026) il banner li fa girare con un contatore e il popup li
 //   mette in fila in un solo riquadro, dal più vicino; massimo tre;
-// - il popup si vede una volta per avviso (non a ogni visita), mai sulla pagina dove porta
-//   e mai sopra un altro popup; il banner chiuso resta chiuso finché l'avviso non cambia.
+// - ogni avviso del banner ha il suo colore (amaranto, oro, inchiostro): il cambio si nota (17/12);
+// - il banner chiuso e il popup visto restano tali finché non cambia l'insieme degli avvisi: se ne
+//   arriva uno nuovo, tornano tutti, così si vedono sempre tutte le date (17/12/2026);
+// - il popup non si apre sulla pagina dove porta il suo unico avviso, né sopra un altro popup;
+// - in inglese (/en-gb/) usa i testi inglesi del foglio, se ci sono (campo «en»).
 // I testi entrano sempre come testo (textContent), mai come HTML.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
@@ -26,6 +29,18 @@
   function attivo(a) { return (!a.dal || a.dal <= oggi) && (!a.al || a.al >= oggi); }
   function percorso(link) { try { return new URL(link, location.href).pathname; } catch (e) { return ''; } }
   function el(tag, classe, testo) { var n = document.createElement(tag); if (classe) n.className = classe; if (testo) n.textContent = testo; return n; }
+  var EN = /^\/en-gb\//.test(location.pathname);
+  var T = EN
+    ? { scopri: 'Find out more', dopo: 'Next notice', chiudiTutti: 'Close the notices', chiudi: 'Close the notice', chiudiPopup: 'Close', prossime: 'Coming up', aspettiamo: 'We look forward to seeing you at the Passone' }
+    : { scopri: 'Scopri di più', dopo: 'Avviso successivo', chiudiTutti: 'Chiudi gli avvisi', chiudi: 'Chiudi l’avviso', chiudiPopup: 'Chiudi', prossime: 'Le prossime date', aspettiamo: 'Ti aspettiamo al Passone' };
+  // In inglese i testi della colonna EN del foglio; quelli vuoti restano in italiano
+  function lingua(a) {
+    if (!EN || !a.en) return a;
+    var b = {}; for (var k in a) b[k] = a[k];
+    ['occhiello', 'titolo', 'testo', 'bottone', 'link'].forEach(function (k) { if (a.en[k]) b[k] = a.en[k]; });
+    return b;
+  }
+  function firmaDi(lista) { return lista.map(function (x) { return x.id; }).sort().join(','); }
   function traccia(evento, a) { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: evento, avviso: a.titolo, link: a.link }); }
 
   // Più eventi insieme (17/12/2026): prima quello che finisce prima, poi l'ordine del foglio
@@ -45,8 +60,9 @@
   }
   function svuota() { clearInterval(giro); posto.replaceChildren(); bannerFirma = null; altezza(); }
   function banner(avvisi) {
-    var lista = inFila(avvisi, 'popup').filter(function (x) { return !leggi('passone-banner-chiuso-' + x.id); });
-    var firma = lista.map(function (x) { return x.id; }).join(',');
+    var lista = inFila(avvisi, 'popup');
+    var firma = firmaDi(lista);
+    if (leggi('passone-banner-chiuso') === firma) lista = [];
     if (firma === bannerFirma) return;
     svuota();
     if (!lista.length) return;
@@ -59,10 +75,11 @@
     function mostra(k) {
       indice = (k + lista.length) % lista.length;
       var a = lista[indice];
+      b.dataset.tono = String(indice % 3);
       testo.replaceChildren(el('strong', '', a.titolo));
       if (a.testo) testo.appendChild(el('span', 'avviso-banner__extra', ' · ' + a.testo));
       l.hidden = !a.link;
-      if (a.link) { l.href = a.link; l.textContent = a.bottone || 'Scopri di più'; }
+      if (a.link) { l.href = a.link; l.textContent = a.bottone || T.scopri; }
       if (conta) conta.textContent = (indice + 1) + '/' + lista.length + ' ›';
       altezza();
     }
@@ -72,7 +89,7 @@
     if (lista.length > 1) {
       conta = el('button', 'avviso-banner__conta');
       conta.type = 'button';
-      conta.setAttribute('aria-label', 'Avviso successivo');
+      conta.setAttribute('aria-label', T.dopo);
       conta.addEventListener('click', function () { mostra(indice + 1); clearInterval(giro); });
       b.appendChild(conta);
       if (!fermo) {
@@ -85,10 +102,10 @@
     }
     var x = el('button', 'avviso-banner__chiudi');
     x.type = 'button';
-    x.setAttribute('aria-label', lista.length > 1 ? 'Chiudi gli avvisi' : 'Chiudi l’avviso');
+    x.setAttribute('aria-label', lista.length > 1 ? T.chiudiTutti : T.chiudi);
     x.textContent = '×';
-    // Chiude tutti quelli in fila: un avviso nuovo nel foglio fa ricomparire il banner
-    x.addEventListener('click', function () { lista.forEach(function (a) { scrivi('passone-banner-chiuso-' + a.id, '1'); }); svuota(); });
+    // Chiude tutti quelli in fila: un avviso nuovo nel foglio fa ricomparire il banner con tutti
+    x.addEventListener('click', function () { scrivi('passone-banner-chiuso', firma); svuota(); });
     b.appendChild(x);
     posto.appendChild(b);
     mostra(0);
@@ -103,7 +120,7 @@
     corpo.appendChild(el(bottone ? 'h2' : 'h3', bottone ? 't-h3' : 't-h4', a.titolo));
     if (a.testo) corpo.appendChild(el('p', '', a.testo));
     if (a.link) {
-      var l = el('a', bottone ? 'btn' : 'popup--avvisi__link', a.bottone || 'Scopri di più');
+      var l = el('a', bottone ? 'btn' : 'popup--avvisi__link', a.bottone || T.scopri);
       l.href = a.link;
       l.addEventListener('click', function () { traccia('avviso_popup_clic', a); });
       corpo.appendChild(l);
@@ -118,19 +135,21 @@
   function popup(avvisi) {
     if (popupFatto) return;
     var qui = location.pathname;
-    var lista = inFila(avvisi, 'banner').filter(function (x) {
-      return !leggi('passone-popup-visto-' + x.id) && (!x.link || percorso(x.link) !== qui);
-    }).slice(0, 3);
-    if (!lista.length) return;
+    var lista = inFila(avvisi, 'banner').slice(0, 3);
+    var firma = firmaDi(lista);
+    if (!lista.length || leggi('passone-popup-visto') === firma) return;
+    // Un avviso solo che porta proprio a questa pagina: niente popup (con più avvisi resta)
+    if (lista.length === 1 && lista[0].link && percorso(lista[0].link) === qui) return;
     popupFatto = true;
     setTimeout(function () {
       if (document.querySelector('dialog[open]') || document.documentElement.classList.contains('menu-aperto')) { popupFatto = false; return; }
       var piu = lista.length > 1;
       var d = el('dialog', 'popup popup--avviso' + (piu ? ' popup--avvisi' : ''));
-      d.setAttribute('aria-label', piu ? 'Le prossime date al Passone' : lista[0].titolo);
+      d.setAttribute('aria-label', piu ? T.prossime : lista[0].titolo);
       var chiudi = el('button', 'popup__chiudi popup__chiudi--sopra');
       chiudi.type = 'button';
-      chiudi.innerHTML = '<img src="/img/icone/chiudi.svg" width="24" height="24" alt=""><span class="solo-lettori">Chiudi</span>';
+      chiudi.innerHTML = '<img src="/img/icone/chiudi.svg" width="24" height="24" alt=""><span class="solo-lettori"></span>';
+      chiudi.lastChild.textContent = T.chiudiPopup;
       chiudi.addEventListener('click', function () { d.close(); });
       d.appendChild(chiudi);
       if (!piu) {
@@ -138,8 +157,8 @@
         d.appendChild(scheda(lista[0], 'popup--avviso__corpo', true));
       } else {
         var testa = el('div', 'popup--avvisi__testa');
-        testa.appendChild(el('p', 'occhiello', 'Le prossime date'));
-        testa.appendChild(el('h2', 't-h3', 'Ti aspettiamo al Passone'));
+        testa.appendChild(el('p', 'occhiello', T.prossime));
+        testa.appendChild(el('h2', 't-h3', T.aspettiamo));
         d.appendChild(testa);
         var ul = el('ul', 'popup--avvisi__lista');
         lista.forEach(function (a) {
@@ -155,11 +174,12 @@
       document.body.appendChild(d);
       d.showModal();
       document.documentElement.classList.add('popup-aperto');
-      lista.forEach(function (a) { scrivi('passone-popup-visto-' + a.id, oggi); traccia('avviso_popup_visto', a); });
+      scrivi('passone-popup-visto', firma);
+      lista.forEach(function (a) { traccia('avviso_popup_visto', a); });
     }, 4000);
   }
 
-  function usa(avvisi) { if (Array.isArray(avvisi)) { banner(avvisi); popup(avvisi); } }
+  function usa(avvisi) { if (Array.isArray(avvisi)) { avvisi = avvisi.map(lingua); banner(avvisi); popup(avvisi); } }
 
   // Prima l'ultimo stato salvato (banner subito), poi quello fresco
   try { usa((JSON.parse(leggi(CACHE) || 'null') || {}).avvisi); } catch (e) {}

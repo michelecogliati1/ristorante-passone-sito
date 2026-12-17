@@ -32,11 +32,11 @@ function evento(etichetta: string, nome: string, slug: string): DatiTipo {
     oggetto: `Preventivo ${etichetta}`,
     occhiello: 'Eventi al Passone',
     titolo: 'Abbiamo ricevuto la tua richiesta',
-    intro: `grazie: la richiesta di preventivo per ${nome} è arrivata. Entro due giorni lavorativi ti mandiamo una proposta con il menù e la sala più adatti.`,
+    intro: `grazie: la richiesta di preventivo per ${nome} è arrivata. Ti mandiamo al più presto una proposta con il menù e la sala più adatti.`,
     grazie: `/grazie/preventivo-${slug}/`,
     occhielloStaff: `Richiesta di preventivo · ${etichetta}`,
     richiestaStaff: `Richiesta di preventivo per ${nome}.`,
-    daFare: 'manda la proposta (menù e sala) entro due giorni lavorativi, oppure chiama il cliente.',
+    daFare: 'manda la proposta (menù e sala) al più presto, oppure chiama il cliente.',
     data: 'Data indicativa',
   };
 }
@@ -79,7 +79,7 @@ export const TIPI = {
     // Email allo staff: si capisce subito che è una richiesta di appuntamento e cosa fare
     occhielloStaff: 'Richiesta di appuntamento · Matrimonio',
     richiestaStaff: 'Richiesta di appuntamento per un matrimonio: la coppia vuole venire a visitare sale e giardini.',
-    daFare: 'contatta la coppia entro un giorno lavorativo per fissare data e ora della visita.',
+    daFare: 'contatta la coppia al più presto per fissare data e ora della visita.',
     data: 'Data del matrimonio',
   },
   comunione: evento('Comunione', 'la Prima Comunione', 'comunione'),
@@ -96,8 +96,8 @@ export const TIPI = {
     'conferma il tavolo o proponi un altro orario, meglio con una telefonata. Finché non rispondi la prenotazione non è confermata.',
     'grazie: la richiesta per il tavolo è arrivata. Ti confermiamo noi la prenotazione, per telefono o per email: finché non ti rispondiamo il tavolo non è ancora confermato. Per stasera o domani è meglio chiamarci.'),
   informazioni: contatto('Informazioni', 'Richiesta di informazioni dal modulo dei contatti.',
-    'rispondi entro un giorno lavorativo.',
-    'grazie: il tuo messaggio è arrivato. Ti rispondiamo entro un giorno lavorativo.'),
+    'rispondi al più presto.',
+    'grazie: il tuo messaggio è arrivato. Ti rispondiamo al più presto.'),
   // Feste dell'anno (src/data/feste.ts): una voce per indirizzo
   natale: festa('il pranzo di Natale'),
   capodanno: festa('il cenone dell’Ultimo dell’anno'),

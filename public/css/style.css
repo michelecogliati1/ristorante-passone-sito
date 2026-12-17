@@ -1041,6 +1041,11 @@ html.popup-aperto { overflow: hidden; }
   padding: 10px 56px; background: var(--colore-scuro); color: var(--colore-fondo);
   font-size: var(--t-small); line-height: 1.45; text-align: center;
 }
+/* Tre toni a rotazione: l'avviso che cambia si nota (17/12/2026). Mai il rosso Passone: c'è un link */
+.avviso-banner { transition: background-color .6s ease; }
+.avviso-banner[data-tono="1"] { background: var(--o-700); }
+.avviso-banner[data-tono="2"] { background: var(--colore-inchiostro); }
+@media (prefers-reduced-motion: reduce) { .avviso-banner { transition: none; } }
 .avviso-banner__testo strong { font-weight: 600; color: var(--colore-oro-luce); }
 .avviso-banner__link { color: var(--colore-champagne); font-weight: 600; white-space: nowrap; }
 .avviso-banner__link:hover { color: var(--colore-bianco); }
@@ -1689,3 +1694,7 @@ p.testata__lingue { margin: 0; }
 /* Contatti senza modulo: mappa accanto ai recapiti */
 .contatti--senza-modulo { align-items: start; }
 .contatti--senza-modulo .contatti__mappa { height: 100%; min-height: 360px; }
+/* Feste dell'anno: menù come nelle cene a tema (una riga per portata), poi i prezzi */
+.festa__menu { max-width: 880px; margin-inline: auto; padding: var(--s9) var(--margine-pagina) var(--s8); display: flex; flex-direction: column; gap: var(--s6); }
+.menu-carta > .menu-serata__legenda { margin-top: 0; }
+@media (max-width: 900px) { .festa__menu { padding-block: var(--s8) var(--s7); } }

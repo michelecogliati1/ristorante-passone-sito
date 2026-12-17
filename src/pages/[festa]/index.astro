@@ -9,7 +9,7 @@ import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CONTATTI } from '../../data/contatti';
-import { ALLERGENI } from '../../data/menu-alla-carta';
+import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
 import { FESTE_DATI, type Festa } from '../../data/feste';
 
 export function getStaticPaths() {
@@ -25,7 +25,7 @@ const descrizione = conMenu
   : `${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`;
 ---
 <Layout title={`${festa.titolo} · Ristorante Passone · Montevecchia`} description={descrizione} noindex={!conMenu} ogImage={HERO} ogImageAlt={festa.foto?.alt} preloadImage={HERO}>
-  <Testata />
+  <Testata cta={{ testo: 'Prenota', href: '#prenota' }} />
   <main id="contenuto">
 
     <section class={`cene-hero sezione--cerimonie${HERO ? '' : ' festa-hero--senza-foto'}`} data-hero>
@@ -49,46 +49,35 @@ const descrizione = conMenu
     </section>
 
     {conMenu && (
-      <div class="menu-carta">
-        {festa.menu!.map((p) => (
-          <section class="menu-carta__portata" aria-label={p.titolo}>
-            <h2>{p.titolo}</h2>
-            <ul class="menu-carta__voci">
-              {p.piatti.map((v) => (
-                <li class="menu-carta__voce">
-                  <div><p class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(',')})</span>}</p></div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <div class="festa__menu">
+        <div class="menu-serata">
+          <ol class="menu-serata__portate">
+            {festa.menu!.map((p) => (
+              <li class="menu-serata__portata">
+                <p class="menu-serata__tipo occhiello">{p.titolo}</p>
+                <div>
+                  {p.piatti.map((v) => <p class="t-piatto menu-serata__piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-serata__allergeni"> ({v.allergeni.join(', ')})</span>}</p>)}
+                </div>
+              </li>
+            ))}
+            {festa.bambini && (
+              <li class="menu-serata__portata">
+                <p class="menu-serata__tipo occhiello">Menù bambini</p>
+                <div>
+                  {festa.bambini.piatti.map((v) => <p class="t-piatto menu-serata__piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-serata__allergeni"> ({v.allergeni.join(', ')})</span>}</p>)}
+                  <p class="festa__inclusi">{festa.bambini.prezzo}{festa.bambini.nota && ` · ${festa.bambini.nota}`}</p>
+                </div>
+              </li>
+            )}
+          </ol>
+          <LegendaAllergeni numeri={[...festa.menu!, { titolo: '', piatti: festa.bambini?.piatti ?? [] }].flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
+        </div>
 
         <section class="festa__prezzi" aria-label="Prezzi">
           {festa.inclusi && <p class="festa__inclusi">{festa.inclusi.join(' · ')}</p>}
           <ul>
             {festa.prezzi?.map(([prezzo, cosa]) => <li><span class="festa__prezzo">{prezzo}</span> <span>{cosa}</span></li>)}
           </ul>
-        </section>
-
-        {festa.bambini && (
-          <section class="menu-carta__portata" aria-label="Menù bambini">
-            <h2>Menù bambini</h2>
-            {festa.bambini.nota && <p class="menu-carta__nota">{festa.bambini.nota}</p>}
-            <ul class="menu-carta__voci">
-              {festa.bambini.piatti.map((v) => (
-                <li class="menu-carta__voce"><div><p class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(',')})</span>}</p></div></li>
-              ))}
-            </ul>
-            <p class="festa__inclusi">{festa.bambini.prezzo}</p>
-          </section>
-        )}
-
-        <section class="menu-carta__allergeni-box" aria-labelledby="titolo-allergeni">
-          <h2 class="t-h3" id="titolo-allergeni">Allergeni</h2>
-          <p>I numeri tra parentesi accanto a ogni piatto indicano gli allergeni presenti. Per allergie o intolleranze avvisaci quando prenoti.</p>
-          <ol class="menu-carta__legenda">
-            {ALLERGENI.map((a, i) => <li><span>({i + 1})</span> {a}</li>)}
-          </ol>
         </section>
       </div>
     )}
@@ -108,10 +97,11 @@ const descrizione = conMenu
 
       <form class="modulo-richiesta" data-modulo-festa data-festa={festa.slug} data-data={festa.data ?? ''} novalidate>
         <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+        <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
         <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {festa.quando ?? festa.nome}</p>
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="f-persone">Adulti</label>
+            <label for="f-persone">Adulti <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="2" required />
             <p class="campo__errore" id="f-persone-errore">Scrivi quante persone (da 1 a 200).</p>
           </div>
@@ -130,24 +120,24 @@ const descrizione = conMenu
         )}
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="f-nome">Nome</label>
+            <label for="f-nome">Nome <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-nome" name="nome" autocomplete="given-name" required />
             <p class="campo__errore" id="f-nome-errore">Scrivi il tuo nome.</p>
           </div>
           <div class="campo">
-            <label for="f-cognome">Cognome</label>
+            <label for="f-cognome">Cognome <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-cognome" name="cognome" autocomplete="family-name" required />
             <p class="campo__errore" id="f-cognome-errore">Scrivi il tuo cognome.</p>
           </div>
         </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="f-email">Email</label>
+            <label for="f-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-email" name="email" type="email" autocomplete="email" required />
             <p class="campo__errore" id="f-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
           </div>
           <div class="campo">
-            <label for="f-telefono">Telefono</label>
+            <label for="f-telefono">Telefono <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" required />
             <p class="campo__errore" id="f-telefono-errore">Scrivi un numero di telefono.</p>
           </div>
@@ -158,7 +148,7 @@ const descrizione = conMenu
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione.</span>
+          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione. <span class="obbligatorio" aria-hidden="true">*</span></span>
         </label>
         <p class="campo__errore" id="f-privacy-errore">Serve il consenso per poterti rispondere.</p>
         <button class="btn" type="submit">Invia la richiesta</button>
@@ -167,7 +157,7 @@ const descrizione = conMenu
     </section>
 
   </main>
-  <Piede />
+  <Piede cta={{ testo: 'Prenota', href: '#prenota' }} />
 </Layout>
 
 <script is:inline>

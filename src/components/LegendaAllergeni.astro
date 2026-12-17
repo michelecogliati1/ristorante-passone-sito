@@ -1,0 +1,18 @@
+---
+// Legenda degli allergeni come nelle cene a tema (17/12/2026): una riga sola, solo quelli presenti
+// nella pagina, separati da «·». Usata da menù alla carta, feste dell'anno e cene a tema.
+import { ALLERGENI } from '../data/menu-alla-carta';
+import { ALLERGENI_EN } from '../data/en';
+interface Props { numeri: number[]; en?: boolean; nota?: string }
+const { numeri, en = false } = Astro.props;
+const nomi = en ? ALLERGENI_EN : ALLERGENI;
+const presenti = [...new Set(numeri)].filter((n) => n >= 1 && n <= nomi.length).sort((a, b) => a - b);
+const nota = Astro.props.nota ?? (en
+  ? 'For allergies or intolerances, please let us know when you book.'
+  : 'Per allergie o intolleranze avvisaci quando prenoti.');
+---
+{presenti.length > 0 && (
+  <p class="menu-serata__legenda">
+    <strong>{en ? 'Allergens' : 'Allergeni'}:</strong> {presenti.map((n) => `(${n}) ${nomi[n - 1]}`).join(' · ')}. {nota}
+  </p>
+)}

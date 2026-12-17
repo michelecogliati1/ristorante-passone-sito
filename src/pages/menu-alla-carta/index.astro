@@ -14,7 +14,7 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import BarraPrenotaTavolo from '../../components/BarraPrenotaTavolo.astro';
 import { PRENOTA_HREF } from '../../data/navigazione';
-import { ALLERGENI } from '../../data/menu-alla-carta';
+import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
 import { leggiMenu } from '../../lib/menu';
 
 const { ok, portate: PORTATE } = await leggiMenu('alla-carta');
@@ -74,7 +74,7 @@ const galleria = [
             {p.piatti.map((v) => (
               <li class="menu-carta__voce">
                 <div>
-                  <p class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(',')})</span>}</p>
+                  <p class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(', ')})</span>}</p>
                   {v.descrizione && <p class="menu-carta__nota">{v.descrizione}</p>}
                 </div>
                 <p class="menu-carta__prezzo">{v.prezzo}</p>
@@ -86,13 +86,7 @@ const galleria = [
 
       <p class="menu-carta__servizio">In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.</p>
 
-      <section class="menu-carta__allergeni-box" aria-labelledby="titolo-allergeni">
-        <h2 class="t-h3" id="titolo-allergeni">Allergeni</h2>
-        <p>I numeri tra parentesi accanto a ogni piatto indicano gli allergeni presenti. Per allergie o intolleranze avvisaci quando prenoti.</p>
-        <ol class="menu-carta__legenda">
-          {ALLERGENI.map((a, i) => <li><span>({i + 1})</span> {a}</li>)}
-        </ol>
-      </section>
+      <LegendaAllergeni numeri={PORTATE.flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
     </div>
 
     <section class="galleria sezione--cerimonie" aria-labelledby="titolo-galleria">
