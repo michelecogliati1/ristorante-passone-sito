@@ -21,6 +21,9 @@ export default defineConfig({
   // Francoforte e la prima visita dall'Italia aspettava Apps Script (2–9 s). Si rigenerano dopo un'ora,
   // come la vecchia s-maxage. Le API restano funzioni normali, mai in cache.
   adapter: vercel({
+    // exclude: le API restano fuori dall'ISR. L'adapter le registra senza lo slash finale
+    // (^/api/sito$) e con trailingSlash 'always' /api/sito/ andava in 404: le corregge
+    // scripts/rotte-api.mjs dopo la build.
     isr: { expiration: 3600, exclude: [/^\/api\//] },
   }),
   trailingSlash: 'always',
