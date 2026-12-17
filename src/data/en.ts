@@ -7,7 +7,7 @@ export const ALLERGENI_EN = [
 
 /** Portate del foglio (in italiano) → titolo inglese; quelle nuove restano in italiano */
 export const PORTATE_EN: Record<string, string> = {
-  antipasti: 'Starters', primi: 'First courses', secondi: 'Main courses', contorni: 'Side dishes',
+  antipasti: 'Starters', primi: 'First courses', 'primi-piatti': 'First courses', secondi: 'Main courses', 'secondi-piatti': 'Main courses', contorni: 'Side dishes',
   dessert: 'Desserts', dolci: 'Desserts', formaggi: 'Cheeses', bambini: 'Children’s menu',
 };
-export const titoloPortataEn = (id: string, titolo: string) => PORTATE_EN[id] ?? PORTATE_EN[titolo.toLowerCase()] ?? titolo;
+export const titoloPortataEn = (id: string, titolo: string) => PORTATE_EN[id] ?? PORTATE_EN[titolo.toLowerCase()] ?? ({ 'primi piatti': 'First courses', 'secondi piatti': 'Main courses' } as Record<string, string>)[titolo.toLowerCase()] ?? titolo;
