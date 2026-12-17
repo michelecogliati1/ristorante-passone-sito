@@ -1,0 +1,10 @@
+---
+// Le sale in inglese: /en-gb/about-us/our-rooms/zodiac-room/… — mostra /chi-siamo/le-sale/sala-zodiaco/… (rewrite).
+import { SALE } from '../../../../../data/chi-siamo';
+import { percorsoEn } from '../../../../../i18n/rotte';
+
+export function getStaticPaths() {
+  return SALE.map((s) => ({ params: { sala: percorsoEn(s.href).split('/').filter(Boolean).pop() }, props: { it: s.href } }));
+}
+return Astro.rewrite(Astro.props.it);
+---

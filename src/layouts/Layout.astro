@@ -27,7 +27,7 @@
 // anteprime aperto dal piede (PopupAnteprime.astro).
 // ═══════════════════════════════════════════════════════════════════════
 import PopupAnteprime from '../components/PopupAnteprime.astro';
-import { alternates, linguaDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
+import { alternates, linguaDi, percorsoDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
 
 interface Props {
   title: string;
@@ -57,17 +57,18 @@ const site = Astro.site ?? new URL('https://ristorante-passone-sito.vercel.app')
 const indicizza = (import.meta.env.PUBLIC_INDICIZZA || '').trim() === 'si';
 const chiusa = noindex || !indicizza;
 
-const paginaUrl = new URL(Astro.url.pathname, site).href;
+const paginaUrl = new URL(percorsoDi(Astro), site).href;
 const canonicalUrl = canonical === false ? null : canonical || paginaUrl;
 const ogImageUrl = new URL(ogImage, site).href;
 
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
-const conAvvisi = !/^\/(grazie|prova-token|en-gb)\//.test(Astro.url.pathname); // in inglese niente avvisi: i testi del foglio sono in italiano
+// Banner e popup anche in inglese (17/12/2026): i testi inglesi arrivano dalle colonne (EN) del foglio
+const conAvvisi = !/^\/(grazie|prova-token|en-gb\/thank-you)\//.test(percorsoDi(Astro));
 // Lingua dalla rotta (/en-gb/… = inglese) e coppie hreflang dal registro src/i18n/rotte.ts
-const lingua = linguaDi(Astro.url.pathname);
-const alternati = noindex ? [] : alternates(Astro.url.pathname, site);
+const lingua = linguaDi(percorsoDi(Astro));
+const alternati = noindex ? [] : alternates(percorsoDi(Astro), site);
 const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8);
 ---
 <!doctype html>
@@ -121,7 +122,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     <a class="salta" href="#contenuto">{lingua === 'en' ? 'Skip to content' : 'Vai al contenuto'}</a>
     {conAvvisi && <div class="avvisi-banner" data-avvisi-banner aria-live="polite"></div>}
     <slot />
-    {conAvvisi && lingua === 'it' && <PopupAnteprime />}
+    {conAvvisi && <PopupAnteprime />}
     {conAvvisi && <script is:inline src="/js/avvisi.js" defer></script>}
     {/* Segnalazioni di lavoro (foto provvisorie, note di revisione): da togliere a sito finito */}
     <script is:inline src="/js/caroselli.js" defer></script>

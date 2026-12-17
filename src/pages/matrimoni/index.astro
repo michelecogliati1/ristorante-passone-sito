@@ -9,31 +9,33 @@ import Piede from '../../components/Piede.astro';
 import CardServizio from '../../components/CardServizio.astro';
 import RichiestaMatrimonio from '../../components/RichiestaMatrimonio.astro';
 import { CONTATTI } from '../../data/contatti';
-import { CATEGORIE } from '../../data/matrimoni';
+import { categorie as categorieIn } from '../../data/matrimoni';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const M = '/img/matrimoni/';
 const N = '-ristorante-passone-montevecchia';
 const HERO = `${M}aperitivo-terrazzo-nel-parco-hero${N}.webp`;
 
 const ragioni = [
-  { icona: 'luogo', titolo: 'Sale e giardini nel parco', testo: 'Ricevimento in sala o all’aperto, con l’aperitivo sui terrazzini e nei giardini del Passone.' },
-  { icona: 'coperto', titolo: 'Un menù su misura', testo: 'Menù su misura e prova menù, con attenzione ad allergie, bambini e scelte vegetariane.' },
-  { icona: 'persone', titolo: 'Un solo referente', testo: 'La nostra responsabile dei matrimoni vi segue dal primo incontro all’ultimo brindisi.' },
-  { icona: 'calendario', titolo: 'Ospiti a pochi passi', testo: 'Suite nuziale e appartamenti per gli ospiti al Residence La Corte del Passone.' },
+  { icona: 'luogo', titolo: t('Sale e giardini nel parco', 'Rooms and gardens in the park'), testo: t('Ricevimento in sala o all’aperto, con l’aperitivo sui terrazzini e nei giardini del Passone.', 'Reception indoors or outdoors, with the aperitif on the terraces and in the Passone gardens.') },
+  { icona: 'coperto', titolo: t('Un menù su misura', 'A tailored menu'), testo: t('Menù su misura e prova menù, con attenzione ad allergie, bambini e scelte vegetariane.', 'Tailored menus and a menu tasting, taking care of allergies, children and vegetarian choices.') },
+  { icona: 'persone', titolo: t('Un solo referente', 'A single point of contact'), testo: t('La nostra responsabile dei matrimoni vi segue dal primo incontro all’ultimo brindisi.', 'Our wedding manager looks after you from the first meeting to the final toast.') },
+  { icona: 'calendario', titolo: t('Ospiti a pochi passi', 'Guests close by'), testo: t('Suite nuziale e appartamenti per gli ospiti al Residence La Corte del Passone.', 'A bridal suite and apartments for guests at the Residence La Corte del Passone.') },
 ];
 
-const categorie = CATEGORIE.map((c) => ({ ...c, quattro: c.voci.length > 6 }));
+const categorie = categorieIn(lg).map((c) => ({ ...c, quattro: c.voci.length > 6 }));
 
 const passi = [
-  ['Primo incontro', 'Visitiamo insieme sale e giardini e fissiamo la data.'],
-  ['Prova menù', 'Assaggiate le proposte e scegliete vini e dolci.'],
-  ['Allestimento', 'Definiamo fiori, tavoli, tableau e confettata.'],
-  ['Il grande giorno', 'Pensate solo a festeggiare: al resto pensiamo noi.'],
+  [t('Primo incontro', 'First meeting'), t('Visitiamo insieme sale e giardini e fissiamo la data.', 'We visit the rooms and gardens together and set the date.')],
+  [t('Prova menù', 'Menu tasting'), t('Assaggiate le proposte e scegliete vini e dolci.', 'Taste our proposals and choose wines and desserts.')],
+  [t('Allestimento', 'Styling'), t('Definiamo fiori, tavoli, tableau e confettata.', 'We decide on flowers, tables, seating plan and sugared almonds.')],
+  [t('Il grande giorno', 'The big day'), t('Pensate solo a festeggiare: al resto pensiamo noi.', 'Just think about celebrating: we take care of the rest.')],
 ];
 ---
 <Layout
-  title="Matrimoni · Ristorante Passone · Montevecchia, Parco del Curone"
-  description="Il matrimonio al Ristorante Passone di Montevecchia: sale e giardini nel Parco del Curone, menù su misura, allestimenti e ospiti a pochi passi. Fissa un appuntamento."
+  title={t("Matrimoni · Ristorante Passone · Montevecchia, Parco del Curone", "Weddings · Ristorante Passone · Montevecchia, Curone Park")}
+  description={t("Il matrimonio al Ristorante Passone di Montevecchia: sale e giardini nel Parco del Curone, menù su misura, allestimenti e ospiti a pochi passi. Fissa un appuntamento.", "Your wedding at Ristorante Passone in Montevecchia: rooms and gardens in the Curone Park, tailored menus, styling and guest accommodation nearby. Book an appointment.")}
   preloadImage={HERO}
 >
   <Testata />
@@ -41,31 +43,31 @@ const passi = [
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Matrimoni</li></ol></nav>
-        <p class="occhiello">Matrimoni</p>
-        <h1>Il matrimonio al Ristorante Passone</h1>
-        <p class="t-lead">L’ambientazione ideale per il vostro giorno speciale, nel cuore del Parco del Curone.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Matrimoni", "Weddings")}</li></ol></nav>
+        <p class="occhiello">{t("Matrimoni", "Weddings")}</p>
+        <h1>{t("Il matrimonio al Ristorante Passone", "Your wedding at Ristorante Passone")}</h1>
+        <p class="t-lead">{t("L’ambientazione ideale per il vostro giorno speciale, nel cuore del Parco del Curone.", "The ideal setting for your special day, in the heart of the Curone Park.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">Fissa un appuntamento</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">{t("Fissa un appuntamento", "Book an appointment")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
         <source media="(max-width: 900px)" srcset={`${M}aperitivo-terrazzo-nel-parco-hero-mobile${N}.webp`} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="Aperitivo sul terrazzo del Passone, fra gli alberi del parco" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("Aperitivo sul terrazzo del Passone, fra gli alberi del parco", "Aperitif on the Passone terrace, among the trees of the park")} fetchpriority="high" />
         {/* Da sostituire con una foto più caratteristica del matrimonio (15/12/2026) */}
         <span class="etichetta-placeholder">Placeholder da cambiare</span>
       </picture>
     </section>
 
     <section class="matrimoni-intro">
-      <p class="t-lead">Il matrimonio al Ristorante Passone si trasforma in un sogno realizzato. Nel cuore del Parco del Curone, curiamo l’allestimento di ogni matrimonio con eleganza e attenzione, garantendo una cucina eccellente e un’atmosfera incantevole che rende ogni momento indimenticabile.</p>
+      <p class="t-lead">{t("Il matrimonio al Ristorante Passone si trasforma in un sogno realizzato. Nel cuore del Parco del Curone, curiamo l’allestimento di ogni matrimonio con eleganza e attenzione, garantendo una cucina eccellente e un’atmosfera incantevole che rende ogni momento indimenticabile.", "A wedding at Ristorante Passone becomes a dream come true. In the heart of the Curone Park, we style every wedding with elegance and care, with excellent cooking and an enchanting atmosphere that makes every moment unforgettable.")}</p>
     </section>
 
     <section class="matrimoni-sezione matrimoni-ragioni" aria-labelledby="ragioni-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Perché il Passone</p>
-        <h2 id="ragioni-titolo">Quattro buone ragioni</h2>
+        <p class="occhiello">{t("Perché il Passone", "Why the Passone")}</p>
+        <h2 id="ragioni-titolo">{t("Quattro buone ragioni", "Four good reasons")}</h2>
       </div>
       <ul class="ragioni">
         {ragioni.map((r) => (
@@ -81,7 +83,7 @@ const passi = [
     {categorie.map((c) => (
       <section class="matrimoni-sezione matrimoni-categoria" id={c.id} aria-labelledby={`${c.id}-titolo`}>
         <div class="matrimoni-sezione__testa">
-          <p class="occhiello">Servizi per il matrimonio</p>
+          <p class="occhiello">{t("Servizi per il matrimonio", "Wedding services")}</p>
           <h2 id={`${c.id}-titolo`}>{c.titolo}</h2>
           <a class="link-freccia" href={c.href}>Vedi la pagina {c.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
         </div>
@@ -95,8 +97,8 @@ const passi = [
 
     <section class="matrimoni-sezione matrimoni-passi sezione--cerimonie" aria-labelledby="passi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Come funziona</p>
-        <h2 id="passi-titolo">Dal primo incontro al brindisi</h2>
+        <p class="occhiello">{t("Come funziona", "How it works")}</p>
+        <h2 id="passi-titolo">{t("Dal primo incontro al brindisi", "From the first meeting to the toast")}</h2>
       </div>
       <ol class="passi">
         {passi.map(([t, d], i) => (

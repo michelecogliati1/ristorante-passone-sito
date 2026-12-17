@@ -2,19 +2,21 @@
 // Matrimoni · Angolo liquori — Figma v2, 197:7313 (desktop) e 197:7695 (mobile). Nessuna modifica al frame.
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import FasceServizio from '../../../components/FasceServizio.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="cibi-e-bevande" slug="angolo-liquori"
-  title="Angolo liquori per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Amari, grappe, rum, whisky e cognac: l’angolo liquori per chiudere la festa del vostro matrimonio al Ristorante Passone."
-  h1="Angolo liquori"
-  lead="La nostra selezione di liquori pregiati per gli ospiti"
-  intro="Per chiudere la festa, un angolo dedicato a liquori e distillati."
-  hero="angolo-liquori" heroAlt="Bottiglie di whisky sugli scaffali dell’angolo liquori"
-  nota="La selezione si definisce al primo appuntamento, insieme a vini e bevande."
+  title={t("Angolo liquori per il matrimonio · Ristorante Passone · Montevecchia", "Liqueur corner for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Amari, grappe, rum, whisky e cognac: l’angolo liquori per chiudere la festa del vostro matrimonio al Ristorante Passone.", "Amari, grappas, rum, whisky and cognac: the liqueur corner to round off your wedding celebration at Ristorante Passone.")}
+  h1={t("Angolo liquori", "Liqueur corner")}
+  lead={t("La nostra selezione di liquori pregiati per gli ospiti", "Our selection of fine liqueurs for your guests")}
+  intro={t("Per chiudere la festa, un angolo dedicato a liquori e distillati.", "To round off the celebration, a corner devoted to liqueurs and spirits.")}
+  hero="angolo-liquori" heroAlt={t("Bottiglie di whisky sugli scaffali dell’angolo liquori", "Bottles of whisky on the shelves of the liqueur corner")}
+  nota={t("La selezione si definisce al primo appuntamento, insieme a vini e bevande.", "The selection is agreed at our first meeting, together with wines and drinks.")}
 >
-  <FasceServizio id="liquori-titolo" titolo="La nostra selezione di liquori" voci={[
-    { titolo: 'Selezione classica', testo: 'Limoncello, Braulio, Montenegro, liquirizia, Amaro del Capo, Cynar e grappe.', foto: 'liquori-classica', alt: 'Bottiglie di grappa e distillati' },
-    { titolo: 'Selezione pregiata', testo: 'Rum invecchiati, whisky e cognac di alta gamma, per gli intenditori.', foto: 'liquori-pregiata', alt: 'Bottiglie di whisky invecchiati sugli scaffali' },
+  <FasceServizio id="liquori-titolo" titolo={t("La nostra selezione di liquori", "Our selection of liqueurs")} voci={[
+    { titolo: t('Selezione classica', 'Classic selection'), testo: t('Limoncello, Braulio, Montenegro, liquirizia, Amaro del Capo, Cynar e grappe.', 'Limoncello, Braulio, Montenegro, liquorice liqueur, Amaro del Capo, Cynar and grappas.'), foto: 'liquori-classica', alt: t('Bottiglie di grappa e distillati', 'Bottles of grappa and spirits') },
+    { titolo: t('Selezione pregiata', 'Fine selection'), testo: t('Rum invecchiati, whisky e cognac di alta gamma, per gli intenditori.', 'Aged rums, top-end whiskies and cognacs, for connoisseurs.'), foto: 'liquori-pregiata', alt: t('Bottiglie di whisky invecchiati sugli scaffali', 'Bottles of aged whisky on the shelves') },
   ]} />
 </SottopaginaMatrimonio>

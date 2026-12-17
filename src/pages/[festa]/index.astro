@@ -10,34 +10,36 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CONTATTI } from '../../data/contatti';
 import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
-import { FESTE_DATI, type Festa } from '../../data/feste';
+import { FESTE_DATI, festaIn, type Festa } from '../../data/feste';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 export function getStaticPaths() {
   return FESTE_DATI.map((festa) => ({ params: { festa: festa.slug }, props: { festa } }));
 }
-const { festa } = Astro.props as { festa: Festa };
+const festa = festaIn((Astro.props as { festa: Festa }).festa, lg);
 const F = '/img/feste/';
 const N = '-ristorante-passone-montevecchia';
 const HERO = festa.foto ? `${F}${festa.foto.file}${N}-hero.webp` : undefined;
 const conMenu = Boolean(festa.menu?.length);
 const descrizione = conMenu
-  ? `${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`
-  : `${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`;
+  ? t(`${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`, `${festa.titolo} at Ristorante Passone in Montevecchia: ${festa.quando}. The menu, prices and booking.`)
+  : t(`${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`, `${festa.titolo}: the menu is coming soon. Book your table at Ristorante Passone in Montevecchia.`);
 ---
 <Layout title={`${festa.titolo} · Ristorante Passone · Montevecchia`} description={descrizione} noindex={!conMenu} ogImage={HERO} ogImageAlt={festa.foto?.alt} preloadImage={HERO}>
-  <Testata cta={{ testo: 'Prenota', href: '#prenota' }} />
+  <Testata cta={{ testo: t('Prenota', 'Book'), href: '#prenota' }} />
   <main id="contenuto">
 
     <section class={`cene-hero sezione--cerimonie${HERO ? '' : ' festa-hero--senza-foto'}`} data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">{festa.nome}</li></ol></nav>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{festa.nome}</li></ol></nav>
         <p class="occhiello">{festa.occhiello}</p>
         <h1>{festa.titolo}</h1>
         {festa.quando && <p class="festa__quando">{festa.quando}</p>}
         <p class="t-lead">{festa.lead}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#prenota" data-traccia="prenota" data-posizione="hero">Prenota un tavolo</a>
-          <a class="btn btn--secondario" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="hero" data-telefono-link>Chiama {CONTATTI.telefono}</a>
+          <a class="btn" href="#prenota" data-traccia="prenota" data-posizione="hero">{t("Prenota un tavolo", "Book a table")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="hero" data-telefono-link>{t('Chiama', 'Call')} {CONTATTI.telefono}</a>
         </div>
       </div>
       {festa.foto && (
@@ -62,7 +64,7 @@ const descrizione = conMenu
             ))}
             {festa.bambini && (
               <li class="menu-serata__portata">
-                <p class="menu-serata__tipo occhiello">Menù bambini</p>
+                <p class="menu-serata__tipo occhiello">{t("Menù bambini", "Children’s menu")}</p>
                 <div>
                   {festa.bambini.piatti.map((v) => <p class="t-piatto menu-serata__piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-serata__allergeni"> ({v.allergeni.join(', ')})</span>}</p>)}
                   <p class="festa__inclusi">{festa.bambini.prezzo}{festa.bambini.nota && ` · ${festa.bambini.nota}`}</p>
@@ -70,10 +72,10 @@ const descrizione = conMenu
               </li>
             )}
           </ol>
-          <LegendaAllergeni numeri={[...festa.menu!, { titolo: '', piatti: festa.bambini?.piatti ?? [] }].flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
+          <LegendaAllergeni en={en} numeri={[...festa.menu!, { titolo: '', piatti: festa.bambini?.piatti ?? [] }].flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
         </div>
 
-        <section class="festa__prezzi" aria-label="Prezzi">
+        <section class="festa__prezzi" aria-label={t("Prezzi", "Prices")}>
           {festa.inclusi && <p class="festa__inclusi">{festa.inclusi.join(' · ')}</p>}
           <ul>
             {festa.prezzi?.map(([prezzo, cosa]) => <li><span class="festa__prezzo">{prezzo}</span> <span>{cosa}</span></li>)}
@@ -84,29 +86,29 @@ const descrizione = conMenu
 
     <section class="fascia-richiesta" id="prenota" aria-labelledby="prenota-titolo" data-richiesta>
       <div class="fascia-richiesta__testo">
-        <p class="occhiello">{festa.nome} al Passone</p>
-        <h2 id="prenota-titolo">Prenota il tuo tavolo</h2>
-        <p class="t-lead">Lasciaci i tuoi dati: ti confermiamo noi il tavolo, per telefono o per email. I posti sono limitati.</p>
+        <p class="occhiello">{festa.nome} {t('al Passone', 'at the Passone')}</p>
+        <h2 id="prenota-titolo">{t("Prenota il tuo tavolo", "Book your table")}</h2>
+        <p class="t-lead">{t("Lasciaci i tuoi dati: ti confermiamo noi il tavolo, per telefono o per email. I posti sono limitati.", "Leave us your details: we will confirm your table by phone or email. Places are limited.")}</p>
         <hr />
-        <p class="fascia-richiesta__parlarci">Preferisci parlarci?</p>
+        <p class="fascia-richiesta__parlarci">{t("Preferisci parlarci?", "Would you rather talk to us?")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn btn--chiaro" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="festa" data-telefono-link>Chiama {CONTATTI.telefono}</a>
-          <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="festa">Scrivici su WhatsApp</a>
+          <a class="btn btn--chiaro" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="festa" data-telefono-link>{t('Chiama', 'Call')} {CONTATTI.telefono}</a>
+          <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="festa">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
 
       <form class="modulo-richiesta" data-modulo-festa data-festa={festa.slug} data-data={festa.data ?? ''} novalidate>
-        <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
-        <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
+        <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+        <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t("Campi obbligatori", "Required fields")}</p>
         <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {festa.quando ?? festa.nome}</p>
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="f-persone">Adulti <span class="obbligatorio" aria-hidden="true">*</span></label>
+            <label for="f-persone">{t("Adulti", "Adults")} <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="2" required />
-            <p class="campo__errore" id="f-persone-errore">Scrivi quante persone (da 1 a 200).</p>
+            <p class="campo__errore" id="f-persone-errore">{t("Scrivi quante persone (da 1 a 200).", "Enter the number of people (from 1 to 200).")}</p>
           </div>
           <div class="campo">
-            <label for="f-bambini">Bambini <span class="campo__opz">(facoltativo)</span></label>
+            <label for="f-bambini">{t("Bambini", "Children")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
             <input id="f-bambini" name="bambini" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" />
           </div>
         </div>
@@ -120,44 +122,44 @@ const descrizione = conMenu
         )}
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="f-nome">Nome <span class="obbligatorio" aria-hidden="true">*</span></label>
+            <label for="f-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-nome" name="nome" autocomplete="given-name" required />
-            <p class="campo__errore" id="f-nome-errore">Scrivi il tuo nome.</p>
+            <p class="campo__errore" id="f-nome-errore">{t("Scrivi il tuo nome.", "Please enter your first name.")}</p>
           </div>
           <div class="campo">
-            <label for="f-cognome">Cognome <span class="obbligatorio" aria-hidden="true">*</span></label>
+            <label for="f-cognome">{t("Cognome", "Surname")} <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-cognome" name="cognome" autocomplete="family-name" required />
-            <p class="campo__errore" id="f-cognome-errore">Scrivi il tuo cognome.</p>
+            <p class="campo__errore" id="f-cognome-errore">{t("Scrivi il tuo cognome.", "Please enter your surname.")}</p>
           </div>
         </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
             <label for="f-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-email" name="email" type="email" autocomplete="email" required />
-            <p class="campo__errore" id="f-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
+            <p class="campo__errore" id="f-email-errore">{t("Scrivi un indirizzo email valido, es. nome@esempio.it.", "Please enter a valid email address, e.g. name@example.com.")}</p>
           </div>
           <div class="campo">
-            <label for="f-telefono">Telefono <span class="obbligatorio" aria-hidden="true">*</span></label>
+            <label for="f-telefono">{t("Telefono", "Phone")} <span class="obbligatorio" aria-hidden="true">*</span></label>
             <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" required />
-            <p class="campo__errore" id="f-telefono-errore">Scrivi un numero di telefono.</p>
+            <p class="campo__errore" id="f-telefono-errore">{t("Scrivi un numero di telefono.", "Please enter a phone number.")}</p>
           </div>
         </div>
         <div class="campo">
-          <label for="f-messaggio">Messaggio <span class="campo__opz">(facoltativo)</span></label>
-          <textarea id="f-messaggio" name="messaggio" rows="3" placeholder="Allergie, seggioloni, richieste particolari…"></textarea>
+          <label for="f-messaggio">{t("Messaggio", "Message")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
+          <textarea id="f-messaggio" name="messaggio" rows="3" placeholder={t("Allergie, seggioloni, richieste particolari…", "Allergies, high chairs, special requests…")}></textarea>
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione. <span class="obbligatorio" aria-hidden="true">*</span></span>
+          <span>{t("Ho letto l’", "I have read the")}<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">{t("informativa privacy", "privacy notice")}</a> {t("e acconsento al trattamento dei dati per gestire la prenotazione.", "and consent to the processing of my data in order to manage the booking.")} <span class="obbligatorio" aria-hidden="true">*</span></span>
         </label>
-        <p class="campo__errore" id="f-privacy-errore">Serve il consenso per poterti rispondere.</p>
-        <button class="btn" type="submit">Invia la richiesta</button>
+        <p class="campo__errore" id="f-privacy-errore">{t("Serve il consenso per poterti rispondere.", "We need your consent to be able to reply.")}</p>
+        <button class="btn" type="submit">{t("Invia la richiesta", "Send the request")}</button>
         <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
       </form>
     </section>
 
   </main>
-  <Piede cta={{ testo: 'Prenota', href: '#prenota' }} />
+  <Piede cta={{ testo: t('Prenota', 'Book'), href: '#prenota' }} />
 </Layout>
 
 <script is:inline>
@@ -179,10 +181,11 @@ const descrizione = conMenu
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { f[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
+    var EN = document.documentElement.lang === 'en-GB';
     var MESSAGGI = {
-      campi: 'Controlla i campi evidenziati e riprova.',
-      invio: 'La richiesta non è partita per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
-      'non-configurato': 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp.',
+      campi: EN ? 'Please check the highlighted fields and try again.' : 'Controlla i campi evidenziati e riprova.',
+      invio: EN ? 'Your request could not be sent because of a technical problem. Please try again shortly, or call us or message us on WhatsApp.' : 'La richiesta non è partita per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
+      'non-configurato': EN ? 'The form is not active yet. Call us or message us on WhatsApp.' : 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp.',
     };
     function mostra(t) { esito.textContent = t; esito.hidden = !t; }
     form.addEventListener('submit', function (e) {
@@ -195,18 +198,18 @@ const descrizione = conMenu
       if (primo) { primo.focus(); return; }
       // Bambini e sala nel messaggio: lo staff li legge nell'email, il server non ha campi apposta
       var righe = [];
-      if (f.bambini.value) righe.push('Bambini: ' + f.bambini.value);
-      if (f.scelta) righe.push('Sala: ' + f.scelta.value);
+      if (f.bambini.value) righe.push((EN ? 'Children: ' : 'Bambini: ') + f.bambini.value);
+      if (f.scelta) righe.push((EN ? 'Room: ' : 'Sala: ') + f.scelta.value);
       if (f.messaggio.value.trim()) righe.push(f.messaggio.value.trim());
       var data = form.dataset.data;
       var dati = {
         tipo: form.dataset.festa, 'sito-web': f['sito-web'].value,
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
         data: data, 'data-da-definire': !data, persone: +f.persone.value, 'persone-da-definire': false,
-        messaggio: righe.join('\n'), privacy: true, pagina: location.pathname,
+        messaggio: righe.join('\n'), privacy: true, pagina: location.pathname, lingua: EN ? 'en' : 'it',
       };
       var testo = bottone.textContent;
-      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = 'Invio in corso…';
+      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = EN ? 'Sending…' : 'Invio in corso…';
       fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {

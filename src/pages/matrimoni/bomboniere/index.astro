@@ -3,22 +3,24 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="bomboniere"
-  title="Bomboniere per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Bomboniere dal cuore di Montevecchia: piante aromatiche, il Passonino di nostra produzione, crema mani al rosmarino e riso Acquerello."
-  h1="Allestimento bomboniere per il vostro matrimonio"
-  lead="Ricordi autentici dal cuore di Montevecchia"
-  intro="Un ricordo di Montevecchia da portare a casa."
-  hero="bomboniere" heroAlt="Bomboniere confezionate con fiori e tulle"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Bomboniere per il matrimonio · Ristorante Passone · Montevecchia", "Wedding favours · Ristorante Passone · Montevecchia")}
+  description={t("Bomboniere dal cuore di Montevecchia: piante aromatiche, il Passonino di nostra produzione, crema mani al rosmarino e riso Acquerello.", "Wedding favours from the heart of Montevecchia: aromatic plants, our own Passonino wine, rosemary hand cream and Acquerello rice.")}
+  h1={t("Allestimento bomboniere per il vostro matrimonio", "Wedding favours for your big day")}
+  lead={t("Ricordi autentici dal cuore di Montevecchia", "Authentic keepsakes from the heart of Montevecchia")}
+  intro={t("Un ricordo di Montevecchia da portare a casa.", "A memento of Montevecchia to take home.")}
+  hero="bomboniere" heroAlt={t("Bomboniere confezionate con fiori e tulle", "Wedding favours wrapped with flowers and tulle")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Le nostre idee per le bomboniere del vostro matrimonio" voci={[
-    { titolo: 'Allestimento tavolo bomboniere', testo: 'Un tavolo delle bomboniere allestito come parte della scenografia.' },
-    { titolo: 'Piante aromatiche di Montevecchia', testo: 'Piante aromatiche coltivate sulle colline di Montevecchia.' },
-    { titolo: 'Bottiglia di Passonino di nostra produzione', testo: 'Il vino della nostra azienda agricola, il Passonino.' },
-    { titolo: 'Crema mani al rosmarino di Montevecchia', testo: 'Crema mani al rosmarino di Montevecchia, con ingredienti naturali.' },
-    { titolo: 'Riso Acquerello', testo: 'Riso Acquerello in confezione regalo, per chi ama cucinare.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Le nostre idee per le bomboniere del vostro matrimonio", "Our ideas for your wedding favours")} voci={[
+    { titolo: t('Allestimento tavolo bomboniere', 'Wedding favours table'), testo: t('Un tavolo delle bomboniere allestito come parte della scenografia.', 'A favours table styled as part of the scene.') },
+    { titolo: t('Piante aromatiche di Montevecchia', 'Aromatic plants from Montevecchia'), testo: t('Piante aromatiche coltivate sulle colline di Montevecchia.', 'Aromatic plants grown on the hills of Montevecchia.') },
+    { titolo: t('Bottiglia di Passonino di nostra produzione', 'A bottle of our own Passonino wine'), testo: t('Il vino della nostra azienda agricola, il Passonino.', 'The wine from our own farm, the Passonino.') },
+    { titolo: t('Crema mani al rosmarino di Montevecchia', 'Montevecchia rosemary hand cream'), testo: t('Crema mani al rosmarino di Montevecchia, con ingredienti naturali.', 'Montevecchia rosemary hand cream, made with natural ingredients.') },
+    { titolo: t('Riso Acquerello', 'Acquerello rice'), testo: t('Riso Acquerello in confezione regalo, per chi ama cucinare.', 'Acquerello rice in a gift box, for those who love to cook.') },
   ]} />
 </SottopaginaMatrimonio>

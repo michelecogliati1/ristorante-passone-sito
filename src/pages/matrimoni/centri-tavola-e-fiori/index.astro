@@ -3,22 +3,24 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="centri-tavola-e-fiori"
-  title="Centri tavola e fiori per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Erbe aromatiche di Montevecchia, candele, rose galleggianti e bouquet: i centri tavola del vostro matrimonio al Ristorante Passone."
-  h1="Centri tavola e fiori per il vostro matrimonio"
-  lead="Creazioni uniche per tavole incantate"
-  intro="Fiori, erbe aromatiche e candele: ogni tavola ha il suo centrotavola."
-  hero="centri-tavola-e-fiori" heroAlt="Centrotavola di rose rosse"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Centri tavola e fiori per il matrimonio · Ristorante Passone · Montevecchia", "Centrepieces and flowers for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Erbe aromatiche di Montevecchia, candele, rose galleggianti e bouquet: i centri tavola del vostro matrimonio al Ristorante Passone.", "Montevecchia herbs, candles, floating roses and bouquets: the centrepieces for your wedding at Ristorante Passone.")}
+  h1={t("Centri tavola e fiori per il vostro matrimonio", "Centrepieces and flowers for your wedding")}
+  lead={t("Creazioni uniche per tavole incantate", "Unique creations for enchanting tables")}
+  intro={t("Fiori, erbe aromatiche e candele: ogni tavola ha il suo centrotavola.", "Flowers, aromatic herbs and candles: every table has its own centrepiece.")}
+  hero="centri-tavola-e-fiori" heroAlt={t("Centrotavola di rose rosse", "Centrepiece of red roses")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Le nostre proposte di centri tavola" voci={[
-    { titolo: 'Piante aromatiche di Montevecchia', testo: 'Erbe aromatiche delle colline di Montevecchia, profumate e rustiche.' },
-    { titolo: 'Vasi con candele', testo: 'Luce soffusa e atmosfera romantica, per le cene.' },
-    { titolo: 'Rose galleggianti', testo: 'Petali di rosa sull’acqua, per un effetto delicato.' },
-    { titolo: 'Bouquet di fiori', testo: 'Composizioni di fiori nei colori del vostro matrimonio.' },
-    { titolo: 'Mille e un Evento, esperti in allestimenti floreali', testo: 'Collaboriamo con Mille e un Evento, fioriste specializzate in allestimenti nuziali.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Le nostre proposte di centri tavola", "Our centrepiece ideas")} voci={[
+    { titolo: t('Piante aromatiche di Montevecchia', 'Aromatic plants from Montevecchia'), testo: t('Erbe aromatiche delle colline di Montevecchia, profumate e rustiche.', 'Aromatic herbs from the hills of Montevecchia, fragrant and rustic.') },
+    { titolo: t('Vasi con candele', 'Vases with candles'), testo: t('Luce soffusa e atmosfera romantica, per le cene.', 'Soft light and a romantic atmosphere, for evening dinners.') },
+    { titolo: t('Rose galleggianti', 'Floating roses'), testo: t('Petali di rosa sull’acqua, per un effetto delicato.', 'Rose petals on water, for a delicate effect.') },
+    { titolo: t('Bouquet di fiori', 'Flower bouquets'), testo: t('Composizioni di fiori nei colori del vostro matrimonio.', 'Floral arrangements in the colours of your wedding.') },
+    { titolo: t('Mille e un Evento, esperti in allestimenti floreali', 'Mille e un Evento, floral styling specialists'), testo: t('Collaboriamo con Mille e un Evento, fioriste specializzate in allestimenti nuziali.', 'We work with Mille e un Evento, florists specialising in wedding styling.') },
   ]} />
 </SottopaginaMatrimonio>

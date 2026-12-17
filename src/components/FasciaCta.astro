@@ -3,11 +3,13 @@
 // Bottoni: Prenota e WhatsApp, oppure quelli passati nello slot «azioni».
 import { CONTATTI } from '../data/contatti';
 import { PRENOTA_HREF } from '../data/navigazione';
+import { lingua } from '../i18n/rotte';
 interface Props { occhiello?: string; titolo?: string; testo?: string }
+const { t, l } = lingua(Astro);
 const {
-  occhiello = 'Prenotazioni',
-  titolo = 'Ti aspettiamo al Passone',
-  testo = 'Chiamaci o scrivici su WhatsApp.',
+  occhiello = t('Prenotazioni', 'Bookings'),
+  titolo = t('Ti aspettiamo al Passone', 'We look forward to welcoming you'),
+  testo = t('Chiamaci o scrivici su WhatsApp.', 'Call us or message us on WhatsApp.'),
 } = Astro.props;
 ---
 <div class="fascia-cta sezione--scura">
@@ -17,8 +19,8 @@ const {
   <div class="fascia-cta__azioni">
     {Astro.slots.has('azioni') ? <slot name="azioni" /> : (
       <>
-        <a class="btn" href={PRENOTA_HREF}>Prenota un tavolo</a>
-        <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="fascia-cta">Scrivici su WhatsApp</a>
+        <a class="btn" href={l(PRENOTA_HREF)}>{t('Prenota un tavolo', 'Book a table')}</a>
+        <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="fascia-cta">{t('Scrivici su WhatsApp', 'Message us on WhatsApp')}</a>
       </>
     )}
   </div>

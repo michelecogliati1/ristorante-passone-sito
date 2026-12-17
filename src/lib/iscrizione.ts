@@ -26,10 +26,10 @@ import { CONTATTI } from '../data/contatti';
 
 /** Le preferenze sono gli attributi booleani già presenti in Brevo. Elenco chiuso. */
 export const PREFERENZE = [
-  { attributo: 'CENE_TEMA', etichetta: 'Cene a tema', nota: 'il menù e la data della prossima serata' },
-  { attributo: 'FESTE_NAZIONALI', etichetta: 'Feste', nota: 'Natale, Capodanno, San Valentino, Pasqua…' },
-  { attributo: 'IDEE_REGALO', etichetta: 'Idee regalo', nota: 'cesti, buoni e regali dal Passone' },
-  { attributo: 'PIATTI_FUORI_LISTA', etichetta: 'Piatti fuori lista', nota: 'i piatti di stagione, finché ci sono' },
+  { attributo: 'CENE_TEMA', etichetta: 'Cene a tema', nota: 'il menù e la data della prossima serata', etichettaEn: 'Themed dinners', notaEn: 'the menu and date of the next evening' },
+  { attributo: 'FESTE_NAZIONALI', etichetta: 'Feste', nota: 'Natale, Capodanno, San Valentino, Pasqua…', etichettaEn: 'Celebrations', notaEn: 'Christmas, New Year’s Eve, Valentine’s Day, Easter…' },
+  { attributo: 'IDEE_REGALO', etichetta: 'Idee regalo', nota: 'cesti, buoni e regali dal Passone', etichettaEn: 'Gift ideas', notaEn: 'hampers, vouchers and gifts from the Passone' },
+  { attributo: 'PIATTI_FUORI_LISTA', etichetta: 'Piatti fuori lista', nota: 'i piatti di stagione, finché ci sono', etichettaEn: 'Off-menu dishes', notaEn: 'seasonal dishes, while they last' },
 ] as const;
 export type Attributo = (typeof PREFERENZE)[number]['attributo'];
 
@@ -47,6 +47,8 @@ export interface Iscrizione {
   preferenze: Attributo[];
   fonte: string;
   creata: number; // ms
+  /** 'en' se l'iscrizione arriva dalle pagine inglesi: email in inglese (17/12/2026) */
+  lingua?: 'en';
 }
 
 /** Il link resta valido 7 giorni. */
@@ -138,9 +140,9 @@ const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** La pagina intera delle email: testata amaranto con logo e titolo, il corpo (righe <tr> già in HTML), il piede. */
-function paginaEmail(sito: string, titolo: string, righe: string): string {
+function paginaEmail(sito: string, titolo: string, righe: string, en = false): string {
   const fondo = (c: string) => `background-color:${c}`;
-  return `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  return `<!doctype html><html lang="${en ? 'en' : 'it'}" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>
 :root{color-scheme:light only;supported-color-schemes:light only}
@@ -154,7 +156,7 @@ body,.sfondo{background-color:#F8F5EF!important}
 <table role="presentation" class="carta" cellpadding="0" cellspacing="0" border="0" bgcolor="#FDFBF7" style="max-width:560px;width:100%;margin:0 auto;${fondo('#FDFBF7')};border:1px solid #D9CAAB">
 <tr><td class="amaranto" bgcolor="#66303A" style="${fondo('#66303A')};padding:32px 28px">
   <img src="${esc(sito)}/img/brand/logo-email.png" width="200" height="78" alt="Ristorante Passone" style="display:block;border:0">
-  <div class="champagne" style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">Le anteprime del Passone</div>
+  <div class="champagne" style="margin-top:18px;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#EADCB8">${en ? 'Passone previews' : 'Le anteprime del Passone'}</div>
   <div class="oro-luce" style="margin-top:6px;font:28px Georgia,serif;line-height:1.25;color:#E2CF9E">${esc(titolo)}</div>
 </td></tr>
 ${righe}
@@ -165,76 +167,100 @@ ${righe}
 </td></tr></table></body></html>`;
 }
 
+/** Le scelte nella lingua dell'iscrizione */
+const scelteDi = (i: Iscrizione) => PREFERENZE.filter((p) => i.preferenze.includes(p.attributo))
+  .map((p) => (i.lingua === 'en' ? { etichetta: p.etichettaEn, nota: p.notaEn } : { etichetta: p.etichetta, nota: p.nota }));
+const elencoHtml = (i: Iscrizione) => scelteDi(i)
+  .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`).join('');
+const firma = `Ristorante Passone · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`;
+
+// Chiara anche con il tema scuro: «color-scheme: light only» (Apple Mail e chi lo rispetta),
+// regole [data-ogsc]/[data-ogsb] per Outlook.com, colori ripetuti in bgcolor. Niente trucchi
+// con mix-blend-mode o fondi a gradiente: in Gmail rendono il testo bianco sul bianco.
+const RIGA = 'font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E';
+const RIGA_15 = 'font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E';
+const NOTA = 'font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b';
+const BOTTONE = 'display:inline-block;padding:15px 30px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none';
+
 export function emailConferma(i: Iscrizione, link: string, sito: string): { oggetto: string; html: string; testo: string } {
-  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
-  const elenco = scelte
-    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
-    .join('');
-  // Chiara anche con il tema scuro: «color-scheme: light only» (Apple Mail e chi lo rispetta),
-  // regole [data-ogsc]/[data-ogsb] per Outlook.com, colori ripetuti in bgcolor. Niente trucchi
-  // con mix-blend-mode o fondi a gradiente: in Gmail rendono il testo bianco sul bianco. Le app di
-  // Gmail possono ancora scurire tutta l'email, ma testo e fondo restano leggibili insieme.
-  const fondo = (c: string) => `background-color:${c}`;
-  const testo_ = (t: string) => t;
-  const html = paginaEmail(sito, 'Conferma la tua iscrizione', `<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  ${testo_(`Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.`)}
+  const en = i.lingua === 'en';
+  const T = en ? {
+    titolo: 'Confirm your subscription',
+    ciao: `Hello ${esc(i.nome)}, thank you for subscribing. Just one more step: tap the button below to confirm this address is yours.`,
+    bottone: 'Confirm my subscription',
+    riceverai: 'You will receive by email and WhatsApp:',
+    nota: 'The link is valid for 7 days. If you did not ask to subscribe, please ignore this email: without confirmation we will not write to you.',
+    oggetto: 'Confirm your subscription to the Passone previews',
+    testo: [`Hello ${i.nome}, thank you for subscribing to the Ristorante Passone previews.`, '', 'To confirm, open this link (valid for 7 days):', link, '',
+      'You will receive: ' + scelteDi(i).map((p) => p.etichetta).join(', ') + '.', 'If you did not ask to subscribe, please ignore this email.'],
+  } : {
+    titolo: 'Conferma la tua iscrizione',
+    ciao: `Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.`,
+    bottone: 'Confermo l’iscrizione',
+    riceverai: 'Riceverai per email e su WhatsApp:',
+    nota: 'Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.',
+    oggetto: 'Conferma la tua iscrizione alle anteprime del Passone',
+    testo: [`Ciao ${i.nome}, grazie dell’iscrizione alle anteprime del Ristorante Passone.`, '', 'Per confermare apri questo link (vale 7 giorni):', link, '',
+      'Riceverai: ' + scelteDi(i).map((p) => p.etichetta).join(', ') + '.', 'Se non hai chiesto tu l’iscrizione, ignora questa email.'],
+  };
+  const html = paginaEmail(sito, T.titolo, `<tr><td class="inchiostro" style="padding:28px 28px 8px;${RIGA}">
+  ${T.ciao}
 </td></tr>
 <tr><td style="padding:16px 28px 8px">
-  <a href="${esc(link)}" class="bottone" style="display:inline-block;padding:15px 30px;border-radius:999px;${fondo('#8A6C36')};color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none">Confermo l’iscrizione</a>
+  <a href="${esc(link)}" class="bottone" style="${BOTTONE}">${T.bottone}</a>
 </td></tr>
-<tr><td class="inchiostro" style="padding:16px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  ${testo_(`Riceverai per email e su WhatsApp:<ul style="margin:10px 0 0;padding-left:20px">${elenco}</ul>`)}
+<tr><td class="inchiostro" style="padding:16px 28px 0;${RIGA_15}">
+  ${T.riceverai}<ul style="margin:10px 0 0;padding-left:20px">${elencoHtml(i)}</ul>
 </td></tr>
-<tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
-  ${testo_('Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.')}
+<tr><td class="tenue" style="padding:20px 28px;${NOTA}">
+  ${T.nota}
 </td></tr>
-`);
-  const testo = [
-    `Ciao ${i.nome}, grazie dell’iscrizione alle anteprime del Ristorante Passone.`,
-    '',
-    'Per confermare apri questo link (vale 7 giorni):',
-    link,
-    '',
-    'Riceverai: ' + scelte.map((p) => p.etichetta).join(', ') + '.',
-    'Se non hai chiesto tu l’iscrizione, ignora questa email.',
-    '',
-    `Ristorante Passone · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`,
-  ].join('\n');
-  return { oggetto: 'Conferma la tua iscrizione alle anteprime del Passone', html, testo };
+`, en);
+  return { oggetto: T.oggetto, html, testo: [...T.testo, '', firma].join('\n') };
 }
 
 /** Dopo il clic nel link: l'iscrizione è fatta. La manda /api/conferma-iscrizione/. */
 export function emailBenvenuto(i: Iscrizione, sito: string): { oggetto: string; html: string; testo: string } {
-  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
-  const elenco = scelte
-    .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#5b524b">· ${esc(p.nota)}</span></li>`)
-    .join('');
-  const html = paginaEmail(sito, 'Iscrizione confermata', `<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  Ciao ${esc(i.nome)}, da oggi sei nella lista delle anteprime del Passone. Ti scriviamo noi, per email e su WhatsApp, appena c’è qualcosa di nuovo:
+  const en = i.lingua === 'en';
+  const cene = `${sito}${en ? '/en-gb/themed-dinners/' : '/cene-a-tema/'}`;
+  const tel = `<a href="${esc(CONTATTI.telefonoHref)}" style="color:#2E241E;font-weight:600">${esc(CONTATTI.telefono)}</a>`;
+  const wa = `<a href="${esc(CONTATTI.whatsappHref)}" style="color:#2E241E;font-weight:600">WhatsApp</a>`;
+  const T = en ? {
+    titolo: 'Subscription confirmed',
+    ciao: `Hello ${esc(i.nome)}, from today you are on the Passone previews list. We will write to you, by email and WhatsApp, as soon as there is something new:`,
+    bottone: 'See the themed dinners',
+    prenota: `To book, call us on ${tel} or message us on ${wa}.`,
+    nota: 'You can unsubscribe whenever you like: reply to this email or use the link at the bottom of our messages.',
+    oggetto: 'Subscription confirmed: the Passone previews',
+    testo: [`Hello ${i.nome}, from today you are on the Ristorante Passone previews list.`, '',
+      'You will receive by email and WhatsApp: ' + scelteDi(i).map((p) => p.etichetta).join(', ') + '.', `Themed dinners: ${cene}`,
+      `To book: ${CONTATTI.telefono} or WhatsApp ${CONTATTI.whatsappHref}`, '', 'You can unsubscribe whenever you like: reply to this email or use the link at the bottom of our messages.'],
+  } : {
+    titolo: 'Iscrizione confermata',
+    ciao: `Ciao ${esc(i.nome)}, da oggi sei nella lista delle anteprime del Passone. Ti scriviamo noi, per email e su WhatsApp, appena c’è qualcosa di nuovo:`,
+    bottone: 'Guarda le cene a tema',
+    prenota: `Per prenotare chiamaci al ${tel} o scrivici su ${wa}.`,
+    nota: 'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.',
+    oggetto: 'Iscrizione confermata: le anteprime del Passone',
+    testo: [`Ciao ${i.nome}, da oggi sei nella lista delle anteprime del Ristorante Passone.`, '',
+      'Riceverai per email e su WhatsApp: ' + scelteDi(i).map((p) => p.etichetta).join(', ') + '.', `Le cene a tema: ${cene}`,
+      `Per prenotare: ${CONTATTI.telefono} o WhatsApp ${CONTATTI.whatsappHref}`, '', 'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.'],
+  };
+  const html = paginaEmail(sito, T.titolo, `<tr><td class="inchiostro" style="padding:28px 28px 8px;${RIGA}">
+  ${T.ciao}
 </td></tr>
-<tr><td class="inchiostro" style="padding:8px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  <ul style="margin:0;padding-left:20px">${elenco}</ul>
+<tr><td class="inchiostro" style="padding:8px 28px 0;${RIGA_15}">
+  <ul style="margin:0;padding-left:20px">${elencoHtml(i)}</ul>
 </td></tr>
 <tr><td style="padding:20px 28px 8px">
-  <a href="${esc(sito)}/cene-a-tema/" class="bottone" style="display:inline-block;padding:15px 30px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 16px Helvetica,Arial,sans-serif;text-decoration:none">Guarda le cene a tema</a>
+  <a href="${esc(cene)}" class="bottone" style="${BOTTONE}">${T.bottone}</a>
 </td></tr>
-<tr><td class="inchiostro" style="padding:16px 28px 0;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
-  Per prenotare chiamaci al <a href="${esc(CONTATTI.telefonoHref)}" style="color:#2E241E;font-weight:600">${esc(CONTATTI.telefono)}</a> o scrivici su <a href="${esc(CONTATTI.whatsappHref)}" style="color:#2E241E;font-weight:600">WhatsApp</a>.
+<tr><td class="inchiostro" style="padding:16px 28px 0;${RIGA_15}">
+  ${T.prenota}
 </td></tr>
-<tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#5b524b">
-  Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.
+<tr><td class="tenue" style="padding:20px 28px;${NOTA}">
+  ${T.nota}
 </td></tr>
-`);
-  const testo = [
-    `Ciao ${i.nome}, da oggi sei nella lista delle anteprime del Ristorante Passone.`,
-    '',
-    'Riceverai per email e su WhatsApp: ' + scelte.map((p) => p.etichetta).join(', ') + '.',
-    `Le cene a tema: ${sito}/cene-a-tema/`,
-    `Per prenotare: ${CONTATTI.telefono} o WhatsApp ${CONTATTI.whatsappHref}`,
-    '',
-    'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.',
-    '',
-    `Ristorante Passone · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`,
-  ].join('\n');
-  return { oggetto: 'Iscrizione confermata: le anteprime del Passone', html, testo };
+`, en);
+  return { oggetto: T.oggetto, html, testo: [...T.testo, '', firma].join('\n') };
 }

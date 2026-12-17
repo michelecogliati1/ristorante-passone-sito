@@ -5,26 +5,29 @@
 // (src/components/PopupAnteprime.astro, nel Layout); senza popup, porta a /cene-a-tema/#anteprime.
 import { iubendaAttiva } from '../data/iubenda';
 import { CONTATTI } from '../data/contatti';
-import { PIEDE, PIEDE_EN, PRENOTA_HREF, PRENOTA_HREF_EN } from '../data/navigazione';
-import { linguaDi } from '../i18n/rotte';
+import { navigazione } from '../data/navigazione';
+import { linguaDi, nellaLingua, percorsoDi } from '../i18n/rotte';
 // Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
 // e il link alle preferenze del banner cookie di quel sito.
 interface Props { base?: string; cta?: { testo: string; href: string }; preferenzeCookie?: boolean }
-const en = !Astro.props.base && linguaDi(Astro.url.pathname) === 'en';
-const { base = '', cta = en ? { testo: 'Book a table', href: PRENOTA_HREF_EN } : { testo: 'Prenota', href: PRENOTA_HREF }, preferenzeCookie = false } = Astro.props;
-const GRUPPI = en ? PIEDE_EN : PIEDE;
+const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
+const en = lingua === 'en';
+const N = navigazione(lingua);
+const l = nellaLingua(lingua);
+const { base = '', cta = en ? { testo: 'Book', href: N.PRENOTA } : { testo: 'Prenota', href: N.PRENOTA }, preferenzeCookie = false } = Astro.props;
+const GRUPPI = N.PIEDE;
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
 ---
 <footer class="piede">
-  {!en && <div class="piede__anteprime">
+  <div class="piede__anteprime">
     <div>
-      <p class="occhiello">Le anteprime del Passone</p>
-      <h2 class="piede__anteprime-titolo">Il menù delle cene a tema, prima di tutti</h2>
-      <p>Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.</p>
+      <p class="occhiello">{en ? 'Passone previews' : 'Le anteprime del Passone'}</p>
+      <h2 class="piede__anteprime-titolo">{en ? 'Themed dinner menus, before anyone else' : 'Il menù delle cene a tema, prima di tutti'}</h2>
+      <p>{en ? 'Themed dinners, celebrations, gift ideas and off-menu dishes: choose what you receive, by email and WhatsApp.' : 'Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.'}</p>
     </div>
-    <a class="btn btn--chiaro" href={u("/cene-a-tema/#anteprime")} data-apri-anteprime>Ricevi le anteprime</a>
-  </div>}
-  {!en && <div class="piede__filetto piede__filetto--anteprime"></div>}
+    <a class="btn btn--chiaro" href={u(l("/cene-a-tema/") + "#anteprime")} data-apri-anteprime>{en ? 'Get the previews' : 'Ricevi le anteprime'}</a>
+  </div>
+  <div class="piede__filetto piede__filetto--anteprime"></div>
   <div class="piede__colonne">
     <div class="piede__marchio">
       <img src="/img/brand/logo-esteso-oro.svg" width="194" height="76" alt="Ristorante Passone" loading="lazy" />
@@ -54,12 +57,12 @@ const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
       <p>{CONTATTI.legale}</p>
       <p>{CONTATTI.via}, {CONTATTI.citta}</p>
       <p class="piede__link-legali">
-        <a href={u(CONTATTI.privacy)}>Privacy policy</a>
-        <a href={u(CONTATTI.cookie)}>Cookie policy</a>
-        <a href={u(CONTATTI.termini)}>{en ? 'Terms and conditions' : 'Termini e condizioni'}</a>
-        <a href={u("/sitemap/")}>{en ? 'Site map' : 'Mappa del sito'}</a>
+        <a href={u(l(CONTATTI.privacy))}>Privacy policy</a>
+        <a href={u(l(CONTATTI.cookie))}>Cookie policy</a>
+        <a href={u(l(CONTATTI.termini))}>{en ? 'Terms and conditions' : 'Termini e condizioni'}</a>
+        <a href={u(l("/sitemap/"))}>{en ? 'Site map' : 'Mappa del sito'}</a>
         {/* Pannello delle preferenze iubenda: la classe la riconosce la Cookie Solution (come la Corte) */}
-        {!preferenzeCookie && iubendaAttiva() && <a href="#" class="iubenda-cs-preferences-link">Preferenze privacy</a>}
+        {!preferenzeCookie && iubendaAttiva() && <a href="#" class="iubenda-cs-preferences-link">{en ? 'Privacy preferences' : 'Preferenze privacy'}</a>}
         {preferenzeCookie && <button type="button" class="piede__preferenze" data-apri-consenso>Preferenze cookie</button>}
       </p>
     </div>

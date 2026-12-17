@@ -4,34 +4,36 @@
 // primavera-estate la sfogliatina, vegetariano la foto che era del vegano; vegano e allergie hanno
 // un segnaposto «Foto da trovare»; porzioni ridotte, bambini e degustazione piatti diversi.
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const M = '/img/matrimoni/';
 const N = '-ristorante-passone-montevecchia.webp';
 const GRUPPI = [
-  { id: 'principale', titolo: 'Menù principale', sotto: 'Tre punti di partenza, da cucire su di voi.', grandi: false, menu: [
-    { titolo: 'Menù autunno-inverno', testo: 'Zucca, funghi, castagne e brasati: i sapori caldi della stagione fredda.', voci: ['Primi della tradizione brianzola', 'Carni e selvaggina', 'Rossi strutturati in abbinamento'], foto: 'menu-autunno-inverno-radicchio', alt: 'Radicchio di stagione nel piatto del Passone' },
-    { titolo: 'Menù primavera-estate', testo: 'Erbe, verdure dell’orto e pesce: un pranzo leggero, anche all’aperto.', voci: ['Antipasti freschi', 'Primi con verdure di stagione', 'Bollicine e bianchi'], foto: 'menu-primavera-estate', alt: 'Sfogliatina con verdure di stagione e salsa bianca' },
-    { titolo: 'Menù rinfresco', testo: 'Al posto del pranzo servito, un buffet a isole: gli ospiti si muovono, assaggiano, brindano.', voci: ['Isole salate e dolci', 'In giardino o in sala', 'Perfetto per le cerimonie in giornata'], foto: 'menu-rinfresco', alt: 'Gli ospiti si servono al buffet del rinfresco' },
+  { id: 'principale', titolo: t('Menù principale', 'Main menus'), sotto: t('Tre punti di partenza, da cucire su di voi.', 'Three starting points, tailored to you.'), grandi: false, menu: [
+    { titolo: t('Menù autunno-inverno', 'Autumn–winter menu'), testo: t('Zucca, funghi, castagne e brasati: i sapori caldi della stagione fredda.', 'Pumpkin, mushrooms, chestnuts and braised meats: the warm flavours of the cold season.'), voci: [t('Primi della tradizione brianzola', 'Traditional Brianza first courses'), t('Carni e selvaggina', 'Meat and game'), t('Rossi strutturati in abbinamento', 'Full-bodied reds to match')], foto: 'menu-autunno-inverno-radicchio', alt: t('Radicchio di stagione nel piatto del Passone', 'Seasonal radicchio on a Passone plate') },
+    { titolo: t('Menù primavera-estate', 'Spring–summer menu'), testo: t('Erbe, verdure dell’orto e pesce: un pranzo leggero, anche all’aperto.', 'Herbs, garden vegetables and fish: a light lunch, outdoors too.'), voci: [t('Antipasti freschi', 'Fresh starters'), t('Primi con verdure di stagione', 'First courses with seasonal vegetables'), t('Bollicine e bianchi', 'Sparkling and white wines')], foto: 'menu-primavera-estate', alt: t('Sfogliatina con verdure di stagione e salsa bianca', 'Puff pastry with seasonal vegetables and white sauce') },
+    { titolo: t('Menù rinfresco', 'Buffet reception menu'), testo: t('Al posto del pranzo servito, un buffet a isole: gli ospiti si muovono, assaggiano, brindano.', 'Instead of a served lunch, a buffet in stations: guests move around, taste and toast.'), voci: [t('Isole salate e dolci', 'Savoury and sweet stations'), t('In giardino o in sala', 'In the garden or indoors'), t('Perfetto per le cerimonie in giornata', 'Perfect for daytime ceremonies')], foto: 'menu-rinfresco', alt: t('Gli ospiti si servono al buffet del rinfresco', 'Guests helping themselves at the buffet reception') },
   ] },
-  { id: 'esigenze', titolo: 'Menù per esigenze particolari', sotto: 'Nessun invitato resta con il piatto a metà.', grandi: false, menu: [
-    { titolo: 'Menù vegetariano', testo: 'Un menù completo, non un ripiego: dall’antipasto al dolce.', voci: ['Per tutti o solo per alcuni ospiti'], foto: 'menu-vegetariano', alt: 'Piatto vegetariano con verdure, servito nel piatto del Passone' },
-    { titolo: 'Menù vegano', testo: 'Piatti pensati da zero, senza ingredienti di origine animale.', voci: ['Anche il dolce'], foto: 'menu-vegano', alt: 'Foto da trovare: menù vegano' },
-    { titolo: 'Menù per allergie e intolleranze', testo: 'Ce le segnalate una volta: la cucina prepara un piatto dedicato a ogni invitato.', voci: ['Celiachia, lattosio, frutta a guscio e altre'], foto: 'menu-allergie-e-intolleranze', alt: 'Foto da trovare: menù per allergie e intolleranze' },
+  { id: 'esigenze', titolo: t('Menù per esigenze particolari', 'Menus for special requirements'), sotto: t('Nessun invitato resta con il piatto a metà.', 'No guest is left with half a plate.'), grandi: false, menu: [
+    { titolo: t('Menù vegetariano', 'Vegetarian menu'), testo: t('Un menù completo, non un ripiego: dall’antipasto al dolce.', 'A complete menu, not an afterthought: from starter to dessert.'), voci: [t('Per tutti o solo per alcuni ospiti', 'For everyone or just some guests')], foto: 'menu-vegetariano', alt: t('Piatto vegetariano con verdure, servito nel piatto del Passone', 'A vegetarian dish with vegetables, served on a Passone plate') },
+    { titolo: t('Menù vegano', 'Vegan menu'), testo: t('Piatti pensati da zero, senza ingredienti di origine animale.', 'Dishes designed from scratch, with no ingredients of animal origin.'), voci: [t('Anche il dolce', 'Dessert included')], foto: 'menu-vegano', alt: 'Foto da trovare: menù vegano' },
+    { titolo: t('Menù per allergie e intolleranze', 'Menu for allergies and intolerances'), testo: t('Ce le segnalate una volta: la cucina prepara un piatto dedicato a ogni invitato.', 'Tell us once: the kitchen prepares a dedicated dish for every guest.'), voci: [t('Celiachia, lattosio, frutta a guscio e altre', 'Coeliac disease, lactose, tree nuts and more')], foto: 'menu-allergie-e-intolleranze', alt: 'Foto da trovare: menù per allergie e intolleranze' },
   ] },
-  { id: 'bambini', titolo: 'Menù per bambini', sotto: 'Per i più piccoli, due possibilità.', grandi: true, menu: [
-    { titolo: 'Menù principale con porzioni ridotte', testo: 'Lo stesso menù dei grandi, in porzioni a misura di bambino.', voci: ['Fino a 10 anni'], foto: 'menu-porzioni-ridotte', alt: 'Un piatto di gnocchi con le verdure' },
-    { titolo: 'Menù personalizzato per bambini', testo: 'Piatti semplici e amati dai più piccoli, serviti per primi.', voci: ['Pasta, cotoletta, patatine, gelato'], foto: 'menu-bambini', alt: 'Un piatto di spaghetti', avviso: 'Placeholder da cambiare' },
+  { id: 'bambini', titolo: t('Menù per bambini', 'Children’s menus'), sotto: t('Per i più piccoli, due possibilità.', 'Two options for the little ones.'), grandi: true, menu: [
+    { titolo: t('Menù principale con porzioni ridotte', 'Main menu in smaller portions'), testo: t('Lo stesso menù dei grandi, in porzioni a misura di bambino.', 'The same menu as the grown-ups, in child-sized portions.'), voci: [t('Fino a 10 anni', 'Up to 10 years old')], foto: 'menu-porzioni-ridotte', alt: t('Un piatto di gnocchi con le verdure', 'A plate of gnocchi with vegetables') },
+    { titolo: t('Menù personalizzato per bambini', 'Tailored children’s menu'), testo: t('Piatti semplici e amati dai più piccoli, serviti per primi.', 'Simple dishes children love, served first.'), voci: [t('Pasta, cotoletta, patatine, gelato', 'Pasta, breaded cutlet, chips, ice cream')], foto: 'menu-bambini', alt: t('Un piatto di spaghetti', 'A plate of spaghetti'), avviso: 'Placeholder da cambiare' },
   ] },
 ];
 ---
 <SottopaginaMatrimonio
   categoria="cibi-e-bevande" slug="menu-personalizzati"
-  title="Menù personalizzato per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Menù di stagione, rinfresco, menù vegetariano, vegano, per allergie e per i bambini, con la prova menù: il menù del vostro matrimonio al Ristorante Passone."
-  h1="Menù personalizzato per il vostro matrimonio"
-  lead="Sapori di stagione, scelti e assaggiati insieme."
-  intro="Il vostro menù, cucito su misura. Partiamo dalla stagione, lo assaggiate alla prova menù e lo adattiamo a ogni invitato: bambini, vegetariani, allergie."
-  hero="menu-personalizzati-piatto" heroAlt="Un secondo di carne con la polenta nel piatto del Passone, sulla tavola apparecchiata vista dall’alto"
+  title={t("Menù personalizzato per il matrimonio · Ristorante Passone · Montevecchia", "Tailored wedding menu · Ristorante Passone · Montevecchia")}
+  description={t("Menù di stagione, rinfresco, menù vegetariano, vegano, per allergie e per i bambini, con la prova menù: il menù del vostro matrimonio al Ristorante Passone.", "Seasonal menus, buffet receptions, vegetarian and vegan menus, menus for allergies and for children, with a menu tasting: the menu for your wedding at Ristorante Passone.")}
+  h1={t("Menù personalizzato per il vostro matrimonio", "A tailored menu for your wedding")}
+  lead={t("Sapori di stagione, scelti e assaggiati insieme.", "Seasonal flavours, chosen and tasted together.")}
+  intro={t("Il vostro menù, cucito su misura. Partiamo dalla stagione, lo assaggiate alla prova menù e lo adattiamo a ogni invitato: bambini, vegetariani, allergie.", "Your menu, made to measure. We start from the season, you taste it at the menu tasting and we adapt it to every guest: children, vegetarians, allergies.")}
+  hero="menu-personalizzati-piatto" heroAlt={t("Un secondo di carne con la polenta nel piatto del Passone, sulla tavola apparecchiata vista dall’alto", "A meat main course with polenta on a Passone plate, on the laid table seen from above")}
 >
   {GRUPPI.map((g) => (
     <section class="matrimoni-sezione" aria-labelledby={`${g.id}-titolo`}>
@@ -56,24 +58,24 @@ const GRUPPI = [
   ))}
 
   <section class="menu-fascia menu-fascia--lino" aria-labelledby="degustazione-titolo">
-    <img class="menu-fascia__foto" src={`${M}menu-degustazione${N}`} alt="Un tris di assaggi nel piatto del Passone" width="900" height="840" loading="lazy" decoding="async" />
+    <img class="menu-fascia__foto" src={`${M}menu-degustazione${N}`} alt={t("Un tris di assaggi nel piatto del Passone", "A trio of tasters on a Passone plate")} width="900" height="840" loading="lazy" decoding="async" />
     <div class="menu-fascia__testo">
-      <p class="occhiello">Matrimoni · Menù</p>
-      <h2 id="degustazione-titolo">Menù degustazione</h2>
-      <p>Prima di scegliere, assaggiate. Organizziamo la prova menù con la nostra responsabile dei matrimoni.</p>
-      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="degustazione">Prenota la prova menù</a>
+      <p class="occhiello">{t("Matrimoni · Menù", "Weddings · Menu")}</p>
+      <h2 id="degustazione-titolo">{t("Menù degustazione", "Tasting menu")}</h2>
+      <p>{t("Prima di scegliere, assaggiate. Organizziamo la prova menù con la nostra responsabile dei matrimoni.", "Taste before you choose. We arrange the menu tasting with our wedding manager.")}</p>
+      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="degustazione">{t("Prenota la prova menù", "Book the menu tasting")}</a>
     </div>
   </section>
 
   <section class="menu-fascia" aria-labelledby="stampa-titolo">
     <div class="menu-fascia__testo">
-      <p class="occhiello">Matrimoni · Menù</p>
-      <h2 id="stampa-titolo">Stampa menù personalizzati</h2>
-      <p>Un menù stampato per ogni tavolo, coordinato con tableau, segnaposto e partecipazioni.</p>
-      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="stampa">Chiedi un esempio</a>
+      <p class="occhiello">{t("Matrimoni · Menù", "Weddings · Menu")}</p>
+      <h2 id="stampa-titolo">{t("Stampa menù personalizzati", "Personalised printed menus")}</h2>
+      <p>{t("Un menù stampato per ogni tavolo, coordinato con tableau, segnaposto e partecipazioni.", "A printed menu for every table, matched to the seating plan, place cards and invitations.")}</p>
+      <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="stampa">{t("Chiedi un esempio", "Ask for a sample")}</a>
     </div>
     <div class="menu-fascia__cornice">
-      <img class="menu-fascia__foto" src={`${M}menu-stampa${N}`} alt="Menù stampato con i nomi degli sposi, sul tovagliolo accanto alle posate" width="900" height="778" loading="lazy" decoding="async" />
+      <img class="menu-fascia__foto" src={`${M}menu-stampa${N}`} alt={t("Menù stampato con i nomi degli sposi, sul tovagliolo accanto alle posate", "A printed menu with the couple’s names, on the napkin beside the cutlery")} width="900" height="778" loading="lazy" decoding="async" />
       <span class="etichetta-placeholder">Placeholder da cambiare</span>
     </div>
   </section>

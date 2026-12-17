@@ -3,8 +3,10 @@
 // foto verticali, scorre di una foto per clic; su mobile si scorre col dito, niente frecce.
 // Stesso disegno della galleria in homepage. Più gallerie nella stessa pagina non si danno noia.
 import { fotoChiSiamo, type Foto } from '../data/chi-siamo';
+import { lingua } from '../i18n/rotte';
 interface Props { foto: Foto[]; occhiello?: string; titolo?: string; id?: string }
-const { foto, occhiello = 'Galleria', titolo = 'Uno sguardo al Passone', id = 'titolo-galleria' } = Astro.props;
+const { en, t } = lingua(Astro);
+const { foto, occhiello = t('Galleria', 'Gallery'), titolo = t('Uno sguardo al Passone', 'A glimpse of the Passone'), id = 'titolo-galleria' } = Astro.props;
 ---
 <section class="galleria sezione--cerimonie" aria-labelledby={id} data-galleria-blocco>
   <div class="galleria__testa">
@@ -13,15 +15,15 @@ const { foto, occhiello = 'Galleria', titolo = 'Uno sguardo al Passone', id = 't
       <h2 id={id}>{titolo}</h2>
     </div>
     <div class="frecce">
-      <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-      <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+      <button class="freccia-tonda" type="button" data-galleria="-1" aria-label={t('Foto precedente', 'Previous photo')}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+      <button class="freccia-tonda" type="button" data-galleria="1" aria-label={t('Foto successiva', 'Next photo')}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
     </div>
   </div>
   <div class="galleria__corpo">
     <ul class="galleria__traccia" data-galleria-traccia>
       {foto.map((f) => (
         <li class="galleria__voce">
-          <img src={fotoChiSiamo(f.file)} width="420" height="560" alt={f.alt} loading="lazy" decoding="async" />
+          <img src={fotoChiSiamo(f.file)} width="420" height="560" alt={en ? f.altEn ?? f.alt : f.alt} loading="lazy" decoding="async" />
           {f.avviso && <span class="etichetta-placeholder">{f.avviso}</span>}
         </li>
       ))}

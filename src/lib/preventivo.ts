@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import { CONTATTI } from '../data/contatti';
 import { chiamaBrevo, variabile } from './iscrizione';
+import { percorsoEn } from '../i18n/rotte';
 
 interface DatiTipo {
   etichetta: string; oggetto: string; occhiello: string; titolo: string; intro: string; grazie: string;
@@ -109,6 +110,46 @@ export const TIPI = {
   'santo-stefano': festa('Santo Stefano'),
 } satisfies Record<string, DatiTipo>;
 export type Tipo = keyof typeof TIPI;
+
+// ─── Inglese (17/12/2026): la conferma al cliente nella lingua della pagina. L'email allo staff resta
+// in italiano, con la riga «Lingua: inglese» per rispondere in inglese.
+interface TestiEn { etichetta: string; occhiello: string; titolo: string; intro: string; data: string; voce?: string }
+const evEn = (etichetta: string, nome: string): TestiEn => ({
+  etichetta, occhiello: 'Events at the Passone', titolo: 'We have received your request',
+  intro: `thank you: your quote request for ${nome} has arrived. We will send you a proposal with the most suitable menu and room as soon as possible.`,
+  data: 'Approximate date',
+});
+const contEn = (etichetta: string, intro: string): TestiEn => ({
+  etichetta, occhiello: 'Ristorante Passone', titolo: 'We have received your message', intro, data: 'Approximate date', voce: 'Reason',
+});
+const festaEn = (nome: string): TestiEn => ({
+  ...contEn(`Booking · ${nome}`, `thank you: your request for ${nome} has arrived. We will confirm your table by phone or email: until we reply, the booking is not yet confirmed.`),
+  voce: 'Occasion', data: 'Date',
+});
+const TIPI_EN: Record<Tipo, TestiEn> = {
+  matrimonio: { etichetta: 'Wedding', occhiello: 'Weddings at the Passone', titolo: 'We have received your request',
+    intro: 'thank you: your wedding appointment request has arrived. We will be in touch shortly to arrange your visit to the rooms and gardens.', data: 'Wedding date' },
+  comunione: evEn('First Communion', 'the First Communion'),
+  cresima: evEn('Confirmation', 'the Confirmation'),
+  battesimo: evEn('Christening', 'the christening'),
+  anniversario: evEn('Anniversary', 'the anniversary'),
+  laurea: evEn('Graduation', 'the graduation party'),
+  compleanno: evEn('Birthday', 'the birthday'),
+  aziendale: evEn('Meeting or corporate dinner', 'the meeting or corporate dinner'),
+  evento: evEn('Other event', 'your event'),
+  tavolo: contEn('Booking a table', 'thank you: your table request has arrived. We will confirm your booking by phone or email: until we reply, the table is not yet confirmed. For tonight or tomorrow, it is best to call us.'),
+  informazioni: contEn('Information', 'thank you: your message has arrived. We will reply as soon as possible.'),
+  natale: festaEn('Christmas lunch'),
+  capodanno: festaEn('the New Year’s Eve dinner'),
+  'san-valentino': festaEn('Valentine’s Day'),
+  'festa-della-donna': festaEn('Women’s Day'),
+  pasqua: festaEn('Easter lunch'),
+  'festa-della-mamma': festaEn('Mother’s Day'),
+  ferragosto: festaEn('Ferragosto'),
+  'santo-stefano': festaEn('St Stephen’s Day'),
+};
+/** Pagina di ringraziamento nella lingua del modulo */
+export const paginaGrazie = (tipo: Tipo, lingua: 'it' | 'en') => lingua === 'en' ? percorsoEn(TIPI[tipo].grazie) : TIPI[tipo].grazie;
 export function leggiTipo(v: unknown): Tipo | null {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(TIPI, v) ? (v as Tipo) : null;
 }
@@ -124,6 +165,7 @@ export interface Richiesta {
   momento: string;   // «Pranzo», «Cena» o '' (solo eventi)
   messaggio: string;
   pagina: string;    // percorso da cui arriva, per lo staff
+  lingua?: 'it' | 'en';
 }
 
 /** Messaggio libero: tiene gli a capo, toglie i caratteri di controllo. */
@@ -184,7 +226,19 @@ const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const a_capo = (v: string) => esc(v).replace(/\n/g, '<br>');
 
-function righe(r: Richiesta): [string, string][] {
+function righe(r: Richiesta, cliente = false): [string, string][] {
+  if (cliente && r.lingua === 'en') {
+    const e = TIPI_EN[r.tipo];
+    return [
+      ['Name', `${r.nome} ${r.cognome}`],
+      ['Email', r.email],
+      ['Phone', r.telefono],
+      ...(r.tipo === 'matrimonio' ? [] : [[e.voce ?? 'Event', e.etichetta] as [string, string]]),
+      [e.data, r.data || 'not decided yet'],
+      ...(r.momento ? [['Lunch or dinner', r.momento === 'Pranzo' ? 'Lunch' : 'Dinner'] as [string, string]] : []),
+      ['Expected guests', r.persone ? String(r.persone) : 'not decided yet'],
+    ];
+  }
   return [
     ['Nome', `${r.nome} ${r.cognome}`],
     ['Email', r.email],
@@ -193,18 +247,19 @@ function righe(r: Richiesta): [string, string][] {
     [TIPI[r.tipo].data, r.data || 'ancora da definire'],
     ...(r.momento ? [['Pranzo o cena', r.momento] as [string, string]] : []),
     ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],
+    ...(r.lingua === 'en' ? [['Lingua', 'inglese (rispondi in inglese)'] as [string, string]] : []),
   ];
 }
-function tabella(r: Richiesta): string {
-  return righe(r).map(([k, v]) =>
+function tabella(r: Richiesta, cliente = false): string {
+  return righe(r, cliente).map(([k, v]) =>
     `<tr><td class="tenue" style="padding:6px 14px 6px 0;font:14px Helvetica,Arial,sans-serif;color:#5b524b;white-space:nowrap;vertical-align:top">${k}</td>` +
     `<td class="inchiostro" style="padding:6px 0;font:600 15px Helvetica,Arial,sans-serif;color:#2E241E">${esc(v)}</td></tr>`).join('');
 }
 
 /** Guscio comune: chiaro anche col tema scuro, colori del Ristorante, Georgia e Helvetica. */
-function guscio(sito: string, occhiello: string, titolo: string, corpo: string): string {
+function guscio(sito: string, occhiello: string, titolo: string, corpo: string, lingua = 'it'): string {
   const f = (c: string) => `background-color:${c}`;
-  return `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  return `<!doctype html><html lang="${lingua}" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>
 :root{color-scheme:light only;supported-color-schemes:light only}
@@ -250,6 +305,7 @@ ${r.messaggio ? `<tr><td class="inchiostro" style="padding:8px 28px 20px;font:15
 }
 
 export function emailCliente(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
+  if (r.lingua === 'en') return emailClienteEn(r, sito);
   const t = TIPI[r.tipo];
   const corpo = `
 <tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
@@ -266,4 +322,23 @@ ${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15
     ...(r.messaggio ? ['', 'Il tuo messaggio:', r.messaggio] : []), '',
     `Telefono ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
   return { oggetto: `${t.titolo} · Ristorante Passone`, html: guscio(sito, t.occhiello, t.titolo, corpo), testo };
+}
+
+function emailClienteEn(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
+  const t = TIPI_EN[r.tipo];
+  const corpo = `
+<tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
+  Dear ${esc(r.nome)}, ${esc(t.intro)}
+</td></tr>
+<tr><td style="padding:12px 28px"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${tabella(r, true)}</table></td></tr>
+${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E"><div class="tenue" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b524b;margin-bottom:6px">Your message</div>${a_capo(r.messaggio)}</td></tr>` : ''}
+<tr><td class="inchiostro" style="padding:16px 28px 8px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">Would you rather talk to us now?</td></tr>
+<tr><td style="padding:8px 28px 24px">
+  <a href="${esc(CONTATTI.telefonoHref)}" class="bottone" style="display:inline-block;margin:0 8px 8px 0;padding:13px 24px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Call ${esc(CONTATTI.telefono)}</a>
+  <a href="${esc(CONTATTI.whatsappHref)}" style="display:inline-block;margin:0 0 8px;padding:12px 23px;border-radius:999px;border:1px solid #8A6C36;color:#6E5329;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Message us on WhatsApp</a>
+</td></tr>`;
+  const testo = [`Dear ${r.nome}, ${t.intro}`, '', ...righe(r, true).map(([k, v]) => `${k}: ${v}`),
+    ...(r.messaggio ? ['', 'Your message:', r.messaggio] : []), '',
+    `Phone ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
+  return { oggetto: `${t.titolo} · Ristorante Passone`, html: guscio(sito, t.occhiello, t.titolo, corpo, 'en'), testo };
 }

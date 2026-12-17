@@ -3,18 +3,20 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="confettata"
-  title="Allestimento della confettata per il matrimonio · Ristorante Passone · Montevecchia"
-  description="La confettata del vostro matrimonio: vasi, alzatine e sacchettini nel vostro stile, confetti classici e gusti nuovi, anche senza glutine e vegani."
-  h1="Allestimento confettata matrimonio"
-  lead="Dolcezza e stile in ogni dettaglio"
-  intro="Il buffet dei confetti, allestito e servito per i vostri ospiti."
-  hero="confettata-calle" heroAlt="La confettata con i vasi di confetti e le calle"
+  title={t("Allestimento della confettata per il matrimonio · Ristorante Passone · Montevecchia", "Sugared almond table for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("La confettata del vostro matrimonio: vasi, alzatine e sacchettini nel vostro stile, confetti classici e gusti nuovi, anche senza glutine e vegani.", "The sugared almond table for your wedding: jars, stands and little bags in your style, classic confetti and new flavours, including gluten-free and vegan.")}
+  h1={t("Allestimento confettata matrimonio", "Sugared almond table for your wedding")}
+  lead={t("Dolcezza e stile in ogni dettaglio", "Sweetness and style in every detail")}
+  intro={t("Il buffet dei confetti, allestito e servito per i vostri ospiti.", "The sugared almond buffet, set up and served for your guests.")}
+  hero="confettata-calle" heroAlt={t("La confettata con i vasi di confetti e le calle", "The sugared almond table with jars of confetti and calla lilies")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Le nostre idee per la confettata" voci={[
-    { titolo: 'Presentazione e decorazione', testo: 'Vasi, alzatine e sacchettini nello stile del vostro matrimonio.' },
-    { titolo: 'Selezione dei confetti', testo: 'Dai classici alla mandorla ai gusti nuovi, anche senza glutine e vegani.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Le nostre idee per la confettata", "Our ideas for the sugared almond table")} voci={[
+    { titolo: t('Presentazione e decorazione', 'Presentation and decoration'), testo: t('Vasi, alzatine e sacchettini nello stile del vostro matrimonio.', 'Jars, stands and little bags in the style of your wedding.') },
+    { titolo: t('Selezione dei confetti', 'Choice of sugared almonds'), testo: t('Dai classici alla mandorla ai gusti nuovi, anche senza glutine e vegani.', 'From classic almond confetti to new flavours, including gluten-free and vegan.') },
   ]} />
 </SottopaginaMatrimonio>

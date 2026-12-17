@@ -2,6 +2,8 @@
 // È la fonte unica: testata, mega menù, menù mobile, piede, mappa del sito e
 // pagine «in costruzione» leggono tutti da qui, così gli URL restano allineati.
 
+import { percorsoEn, type Lingua } from '../i18n/rotte';
+
 export interface Voce { etichetta: string; href: string; esterno?: boolean }
 export interface Gruppo { titolo: string; href?: string; voci: Voce[] }
 
@@ -150,36 +152,6 @@ export const PIEDE: Gruppo[] = [
   },
 ];
 
-// ─── Inglese (17/12/2026): le pagine sotto /en-gb/, registro in src/i18n/rotte.ts ───
-// Testata senza mega menù: una pagina per argomento. «Book» porta ai contatti inglesi.
-export const PRENOTA_HREF_EN = '/en-gb/contacts/';
-export const NAV_EN: VoceNav[] = [
-  { etichetta: 'Menu', href: '/en-gb/menu/' },
-  { etichetta: 'Weddings', href: '/en-gb/weddings/' },
-  { etichetta: 'Events', href: '/en-gb/events/' },
-  { etichetta: 'About us', href: '/en-gb/about-us/' },
-  { etichetta: 'Contacts', href: '/en-gb/contacts/' },
-];
-export const PIEDE_EN: Gruppo[] = [
-  {
-    titolo: 'The restaurant',
-    voci: [
-      { etichetta: 'About us', href: '/en-gb/about-us/' },
-      { etichetta: 'À la carte menu', href: '/en-gb/menu/' },
-      { etichetta: 'Contacts', href: '/en-gb/contacts/' },
-    ],
-  },
-  {
-    titolo: 'Weddings and events',
-    voci: [
-      { etichetta: 'Weddings', href: '/en-gb/weddings/' },
-      { etichetta: 'Private events', href: '/en-gb/events/' },
-      { etichetta: 'Pizzeria TRE', href: 'https://www.ristorantepizzeriatre.it/', esterno: true },
-      { etichetta: 'Residence La Corte del Passone', href: 'https://www.residencepassone.it/en-gb/', esterno: true },
-    ],
-  },
-];
-
 // ─── Feste dell'anno: indirizzi fissi, senza l'anno, così banner e popup del foglio
 // (scheda «Sito · Banner e popup») e la skill /cena-tema li conoscono già. Ogni anno si
 // aggiorna la pagina, l'indirizzo resta. Non sono nei menù: ci si arriva da banner e popup.
@@ -220,3 +192,105 @@ export const PAGINE: Pagina[] = [
 export const COSTRUITE: string[] = ['/cene-a-tema/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/', '/matrimoni/allestimento-sala/', '/matrimoni/allestimento-giardino/', '/matrimoni/tavolo-degli-sposi/', '/matrimoni/centri-tavola-e-fiori/', '/matrimoni/tabellone-segnaposti/', '/matrimoni/confettata/', '/matrimoni/bomboniere/', '/matrimoni/wedding-planner/', '/matrimoni/musica-e-ballo/', '/matrimoni/servizio-fotografico/', '/matrimoni/animatore-per-bambini/', '/matrimoni/suite-nuziale/', '/matrimoni/alloggio-ospiti/', '/eventi/', '/eventi/comunioni/', '/eventi/cresime/', '/eventi/battesimi/', '/eventi/anniversari/', '/eventi/lauree/', '/eventi/compleanni/', '/eventi/meeting-e-cene-aziendali/', '/contatti/', '/chi-siamo/', ...CHI_SIAMO.voci.map((v) => v.href), ...SALE.map((v) => v.href)];
 
 export const titoloDi = (href: string) => PAGINE.find((p) => p.href === href)?.titolo ?? '';
+
+// ─── Inglese (17/12/2026): stessa alberatura, etichette tradotte e indirizzi /en-gb/ ───
+// Gli indirizzi si traducono da soli (src/i18n/rotte.ts); qui solo le etichette, per indirizzo
+// italiano (voci) o per titolo italiano (gruppi senza pagina).
+const ETICHETTE_EN: Record<string, string> = {
+  '/': 'Home page',
+  '/menu-alla-carta/': 'À la carte menu',
+  '/cene-a-tema/': 'Themed dinners',
+  '/contatti/': 'Contacts',
+  '/chi-siamo/': 'About us',
+  '/chi-siamo/il-ristorante/': 'The restaurant',
+  '/chi-siamo/la-storia/': 'Our story',
+  '/chi-siamo/le-sale/': 'Our rooms',
+  '/chi-siamo/la-cucina/': 'The kitchen',
+  '/chi-siamo/la-cantina/': 'The wine cellar',
+  '/chi-siamo/il-parco-e-i-giardini/': 'The park and gardens',
+  '/chi-siamo/i-dintorni/': 'The surroundings',
+  '/chi-siamo/le-sale/sala-zodiaco/': 'Zodiac Room',
+  '/chi-siamo/le-sale/sala-quattro-stagioni/': 'Four Seasons Room',
+  '/chi-siamo/le-sale/sala-torce/': 'Torch Room',
+  '/chi-siamo/le-sale/sala-ovale/': 'Oval Room',
+  '/chi-siamo/le-sale/i-terrazzini/': 'The terraces',
+  '/chi-siamo/le-sale/il-portico/': 'The portico',
+  '/chi-siamo/le-sale/sala-conferenze/': 'Conference room',
+  '/chi-siamo/le-sale/sala-fumatori/': 'Smoking room',
+  '/matrimoni/': 'Weddings',
+  '/matrimoni/cibi-e-bevande/': 'Food and drinks',
+  '/matrimoni/menu-personalizzati/': 'Tailored menus',
+  '/matrimoni/gran-buffet-di-aperitivi/': 'Aperitif buffet',
+  '/matrimoni/torte-nuziali/': 'Wedding cakes',
+  '/matrimoni/buffet-di-dolci/': 'Dessert buffet',
+  '/matrimoni/vini-e-bevande/': 'Wines and drinks',
+  '/matrimoni/angolo-liquori/': 'Liqueur corner',
+  '/matrimoni/allestimento/': 'Styling',
+  '/matrimoni/allestimento-sala/': 'Room styling',
+  '/matrimoni/allestimento-giardino/': 'Garden styling',
+  '/matrimoni/tavolo-degli-sposi/': 'Top table',
+  '/matrimoni/centri-tavola-e-fiori/': 'Centrepieces and flowers',
+  '/matrimoni/tabellone-segnaposti/': 'Seating plan',
+  '/matrimoni/confettata/': 'Sugared almond table',
+  '/matrimoni/bomboniere/': 'Wedding favours',
+  '/matrimoni/wedding-planner/': 'Wedding planner',
+  '/matrimoni/intrattenimento/': 'Entertainment',
+  '/matrimoni/musica-e-ballo/': 'Music and dancing',
+  '/matrimoni/servizio-fotografico/': 'Photography',
+  '/matrimoni/animatore-per-bambini/': 'Children’s entertainer',
+  '/matrimoni/pernottamento/': 'Accommodation',
+  '/matrimoni/suite-nuziale/': 'Bridal suite',
+  '/matrimoni/alloggio-ospiti/': 'Guest accommodation',
+  '/eventi/': 'Events',
+  '/eventi/battesimi/': 'Christenings',
+  '/eventi/comunioni/': 'First Communions',
+  '/eventi/cresime/': 'Confirmations',
+  '/eventi/anniversari/': 'Anniversaries',
+  '/eventi/lauree/': 'Graduations',
+  '/eventi/compleanni/': 'Birthdays',
+  '/eventi/meeting-e-cene-aziendali/': 'Meetings and corporate dinners',
+  '/passonino/': 'Agriturismo Passonino',
+  '/san-valentino/': 'Valentine’s Day',
+  '/festa-della-donna/': 'International Women’s Day',
+  '/pasqua/': 'Easter',
+  '/festa-della-mamma/': 'Mother’s Day',
+  '/ferragosto/': 'Ferragosto',
+  '/natale/': 'Christmas',
+  '/santo-stefano/': 'St Stephen’s Day',
+  '/capodanno/': 'New Year’s Eve',
+  // gruppi senza pagina
+  Cerimonie: 'Ceremonies', Ricorrenze: 'Celebrations', Aziende: 'Corporate',
+  'Il Ristorante': 'The restaurant', 'Menù e strutture': 'Menus and venues', 'Matrimoni ed eventi': 'Weddings and events',
+  'Menù': 'Menu',
+};
+/** Il sito della Corte ha la sua versione inglese */
+const ESTERNI_EN: Record<string, string> = { 'https://www.residencepassone.it/': 'https://www.residencepassone.it/en-gb/' };
+
+export const etichettaIn = (lingua: Lingua, v: Voce) => (lingua === 'en' ? ETICHETTE_EN[v.href] ?? ETICHETTE_EN[v.etichetta] ?? v.etichetta : v.etichetta);
+const voceIn = (lingua: Lingua) => <V extends Voce>(v: V): V => lingua === 'it' ? v
+  : { ...v, etichetta: etichettaIn(lingua, v), href: v.esterno ? ESTERNI_EN[v.href] ?? v.href : percorsoEn(v.href) };
+const gruppoIn = (lingua: Lingua) => (g: Gruppo): Gruppo => lingua === 'it' ? g : {
+  titolo: (g.href ? ETICHETTE_EN[g.href] : ETICHETTE_EN[g.titolo]) ?? g.titolo,
+  href: g.href ? percorsoEn(g.href) : undefined,
+  voci: g.voci.map(voceIn(lingua)),
+};
+
+/** L'alberatura nella lingua della pagina: testata, mega menù, piede e mappa del sito */
+export function navigazione(lingua: Lingua) {
+  const v = voceIn(lingua);
+  const g = gruppoIn(lingua);
+  return {
+    NAV: NAV_PRINCIPALE.map((x) => ({ ...v(x), etichetta: lingua === 'en' && x.etichetta === 'Menù' ? 'Menu' : etichettaIn(lingua, x) })),
+    MATRIMONI: MATRIMONI.map(g),
+    EVENTI: EVENTI.map(g),
+    CHI_SIAMO: g(CHI_SIAMO),
+    SALE: SALE.map(v),
+    STRUTTURE: STRUTTURE.map(v),
+    PIEDE: PIEDE.map(g),
+    FESTE: FESTE.map(v),
+    PRENOTA: lingua === 'en' ? percorsoEn(PRENOTA_HREF) : PRENOTA_HREF,
+  };
+}
+
+/** Titolo di una pagina nella lingua data, dall'indirizzo italiano */
+export const titoloIn = (lingua: Lingua, hrefIt: string) => (lingua === 'en' ? ETICHETTE_EN[hrefIt] ?? titoloDi(hrefIt) : titoloDi(hrefIt));

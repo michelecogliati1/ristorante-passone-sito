@@ -3,24 +3,26 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="allestimento-giardino"
-  title="Allestimento del giardino per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Matrimonio all’aperto nei giardini del Passone: tavoli nel verde, gazebo, luci per la sera e un piano B se piove."
-  h1="Allestimento del giardino"
-  lead="Magia nuziale nel cuore della natura"
-  intro="Un matrimonio all’aperto, nei giardini del Passone."
-  hero="allestimento-giardino-parco" heroAlt="Tavoli apparecchiati sotto gli ombrelloni nel giardino del Passone"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Allestimento del giardino per il matrimonio · Ristorante Passone · Montevecchia", "Garden styling for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Matrimonio all’aperto nei giardini del Passone: tavoli nel verde, gazebo, luci per la sera e un piano B se piove.", "An outdoor wedding in the Passone gardens: tables among the greenery, gazebos, lights for the evening and a plan B if it rains.")}
+  h1={t("Allestimento del giardino", "Garden styling")}
+  lead={t("Magia nuziale nel cuore della natura", "Wedding magic in the heart of nature")}
+  intro={t("Un matrimonio all’aperto, nei giardini del Passone.", "An outdoor wedding, in the Passone gardens.")}
+  hero="allestimento-giardino-parco" heroAlt={t("Tavoli apparecchiati sotto gli ombrelloni nel giardino del Passone", "Tables laid under parasols in the Passone garden")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="I nostri allestimenti personalizzati" voci={[
-    { titolo: 'Tema e stile giardino', testo: 'Romantico, rustico-chic o bohémien, in armonia con il verde.' },
-    { titolo: 'Disposizione di tavoli e sedie', testo: 'Tavoli e sedie disposti per valorizzare il paesaggio.' },
-    { titolo: 'Tendoni e gazebo nuziali', testo: 'Tendoni e gazebo eleganti, per il sole e per gli imprevisti.' },
-    { titolo: 'Decorazioni per il matrimonio all’aperto', testo: 'Luci a filo e lanterne per la sera.' },
-    { titolo: 'Zona buffet nel giardino', testo: 'Un angolo buffet comodo da raggiungere, immerso nel verde.' },
-    { titolo: 'Sicurezza e accesso per tutti', testo: 'Percorsi sicuri e accessibili a tutti gli ospiti.' },
-    { titolo: 'Piano B per il maltempo', testo: 'Se piove, la festa continua al coperto, senza interruzioni.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("I nostri allestimenti personalizzati", "Our tailored styling")} voci={[
+    { titolo: t('Tema e stile giardino', 'Garden theme and style'), testo: t('Romantico, rustico-chic o bohémien, in armonia con il verde.', 'Romantic, rustic-chic or boho, in harmony with the greenery.') },
+    { titolo: t('Disposizione di tavoli e sedie', 'Table and chair layout'), testo: t('Tavoli e sedie disposti per valorizzare il paesaggio.', 'Tables and chairs arranged to make the most of the landscape.') },
+    { titolo: t('Tendoni e gazebo nuziali', 'Wedding marquees and gazebos'), testo: t('Tendoni e gazebo eleganti, per il sole e per gli imprevisti.', 'Elegant marquees and gazebos, for sunshine and for the unexpected.') },
+    { titolo: t('Decorazioni per il matrimonio all’aperto', 'Decorations for an outdoor wedding'), testo: t('Luci a filo e lanterne per la sera.', 'Festoon lights and lanterns for the evening.') },
+    { titolo: t('Zona buffet nel giardino', 'Buffet area in the garden'), testo: t('Un angolo buffet comodo da raggiungere, immerso nel verde.', 'A buffet corner that is easy to reach, surrounded by greenery.') },
+    { titolo: t('Sicurezza e accesso per tutti', 'Safety and access for everyone'), testo: t('Percorsi sicuri e accessibili a tutti gli ospiti.', 'Safe paths, accessible to every guest.') },
+    { titolo: t('Piano B per il maltempo', 'Plan B for bad weather'), testo: t('Se piove, la festa continua al coperto, senza interruzioni.', 'If it rains, the party carries on indoors without a pause.') },
   ]} />
 </SottopaginaMatrimonio>

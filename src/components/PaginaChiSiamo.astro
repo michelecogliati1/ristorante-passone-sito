@@ -13,10 +13,12 @@ import CardServizio from './CardServizio.astro';
 import Galleria from './Galleria.astro';
 import BarraPrenotaTavolo from './BarraPrenotaTavolo.astro';
 import { PRENOTA_HREF } from '../data/navigazione';
-import { CAPITOLI, fotoChiSiamo, type Foto } from '../data/chi-siamo';
+import { capitoli, fotoChiSiamo, type Foto } from '../data/chi-siamo';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props {
-  /** briciole tra Home e la pagina, es. [['Chi siamo', '/chi-siamo/']] */
+  /** briciole tra Home e la pagina, es. [[t('Chi siamo', 'About us'), '/chi-siamo/']] */
   briciole: [string, string][];
   breve: string;               // nome nelle briciole e nel titolo della scheda
   titolo: string;              // H1
@@ -36,7 +38,7 @@ interface Props {
 }
 const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleria, capitolo, scopri = true, altreSale } = Astro.props;
 const HERO = fotoChiSiamo(hero.file);
-const altri = CAPITOLI.filter((c) => c.slug !== capitolo).slice(0, 6);
+const altri = capitoli(lg).filter((c) => c.slug !== capitolo).slice(0, 6);
 const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 ---
 <Layout title={`${breve} · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
@@ -45,17 +47,17 @@ const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol>
-          <li><a href="/">Home</a></li>
-          {briciole.map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol>
+          <li><a href={l("/")}>Home</a></li>
+          {briciole.map(([x, h]) => <li><a href={h}>{x}</a></li>)}
           <li aria-current="page">{breve}</li>
         </ol></nav>
-        <p class="occhiello">Chi siamo</p>
+        <p class="occhiello">{t("Chi siamo", "About us")}</p>
         <h1>{titolo}</h1>
         <p class="t-lead">{sottotitolo}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href={PRENOTA_HREF} data-traccia="cta_prenota" data-posizione="hero">Prenota un tavolo</a>
-          <a class="btn btn--secondario" href="/menu-alla-carta/">Scopri il menù</a>
+          <a class="btn" href={l(PRENOTA_HREF)} data-traccia="cta_prenota" data-posizione="hero">{t("Prenota un tavolo", "Book a table")}</a>
+          <a class="btn btn--secondario" href={l("/menu-alla-carta/")}>{t("Scopri il menù", "See the menu")}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
@@ -82,11 +84,11 @@ const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
     {altreSale && (
       <section class="matrimoni-sezione chi-scopri" aria-labelledby="altre-sale-titolo">
         <div class="matrimoni-sezione__testa">
-          <p class="occhiello">Le sale</p>
-          <h2 id="altre-sale-titolo">Le altre sale</h2>
+          <p class="occhiello">{t("Le sale", "Our rooms")}</p>
+          <h2 id="altre-sale-titolo">{t("Le altre sale", "Our other rooms")}</h2>
         </div>
         <div class="griglia-card griglia-card--quattro">
-          {altreSale.map((c) => <CardServizio href={c.href} occhiello="Le sale" titolo={c.titolo} foto={c.foto} alt={c.alt} />)}
+          {altreSale.map((c) => <CardServizio href={c.href} occhiello={t("Le sale", "Our rooms")} titolo={c.titolo} foto={c.foto} alt={c.alt} />)}
         </div>
       </section>
     )}
@@ -94,11 +96,11 @@ const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
     {scopri && (
       <section class="matrimoni-sezione chi-scopri" aria-labelledby="scopri-titolo">
         <div class="matrimoni-sezione__testa">
-          <p class="occhiello">Chi siamo</p>
-          <h2 id="scopri-titolo">Scopri il Passone</h2>
+          <p class="occhiello">{t("Chi siamo", "About us")}</p>
+          <h2 id="scopri-titolo">{t("Scopri il Passone", "Discover the Passone")}</h2>
         </div>
         <div class="griglia-card">
-          {altri.map((c) => <CardServizio href={c.href} occhiello="Chi siamo" titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
+          {altri.map((c) => <CardServizio href={c.href} occhiello={t("Chi siamo", "About us")} titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
         </div>
       </section>
     )}

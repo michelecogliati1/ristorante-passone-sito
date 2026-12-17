@@ -8,113 +8,115 @@ import CardServizio from '../components/CardServizio.astro';
 import BarraPrenotaTavolo from '../components/BarraPrenotaTavolo.astro';
 import { CONTATTI } from '../data/contatti';
 import { PRENOTA_HREF } from '../data/navigazione';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const H = '/img/homepage/';
 const N = '-ristorante-passone-montevecchia';
 
 const servizi = [
-  { href: '/menu-alla-carta/', titolo: 'Menù alla carta', testo: 'Piatti stagionali che cambiano ogni mese.', foto: `${H}coniglio-al-caffe${N}-card.webp`, alt: 'Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone' },
-  { href: '/cene-a-tema/', titolo: 'Cene a tema', testo: 'Cinque portate e cinque vini, una sera al mese.', foto: `${H}castagne${N}-card.webp`, alt: 'Castagne nel riccio' },
-  { href: '/matrimoni/', titolo: 'Matrimoni', testo: 'Sale, giardini e una cucina costruita con voi.', foto: `${H}calici-aperitivo${N}-card.webp`, alt: 'Calici pronti per l’aperitivo di nozze' },
-  { href: '/eventi/', titolo: 'Feste di famiglia', testo: 'Battesimi, comunioni, cresime e compleanni, con menù su misura.', foto: `${H}buffet-di-dolci${N}-card.webp`, alt: 'Alzata di cupcake per una festa' },
-  { href: '/eventi/meeting-e-cene-aziendali/', titolo: 'Meeting e cene aziendali', testo: 'Sale attrezzate e menù per il tuo team.', foto: `${H}sala-meeting${N}-card.webp`, alt: 'Sala con volta in mattoni allestita per una riunione' },
-  { href: 'https://www.residencepassone.it/', titolo: 'Residence La Corte del Passone', testo: 'Appartamenti nel verde, a pochi passi.', foto: `${H}residence-la-corte-del-passone${N}-card.webp`, alt: 'Il cortile del Residence La Corte del Passone' },
+  { href: l('/menu-alla-carta/'), titolo: t('Menù alla carta', 'À la carte menu'), testo: t('Piatti stagionali che cambiano ogni mese.', 'Seasonal dishes that change every month.'), foto: `${H}coniglio-al-caffe${N}-card.webp`, alt: t('Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone', 'Rabbit with coffee and rustic polenta, on a laid table at the Passone') },
+  { href: l('/cene-a-tema/'), titolo: t('Cene a tema', 'Themed dinners'), testo: t('Cinque portate e cinque vini, una sera al mese.', 'Five courses and five wines, one evening a month.'), foto: `${H}castagne${N}-card.webp`, alt: t('Castagne nel riccio', 'Chestnuts in their husks') },
+  { href: l('/matrimoni/'), titolo: t('Matrimoni', 'Weddings'), testo: t('Sale, giardini e una cucina costruita con voi.', 'Rooms, gardens and a menu built with you.'), foto: `${H}calici-aperitivo${N}-card.webp`, alt: t('Calici pronti per l’aperitivo di nozze', 'Glasses ready for the wedding aperitif') },
+  { href: l('/eventi/'), titolo: t('Feste di famiglia', 'Family celebrations'), testo: t('Battesimi, comunioni, cresime e compleanni, con menù su misura.', 'Christenings, First Communions, Confirmations and birthdays, with tailored menus.'), foto: `${H}buffet-di-dolci${N}-card.webp`, alt: t('Alzata di cupcake per una festa', 'A cupcake stand for a party') },
+  { href: l('/eventi/meeting-e-cene-aziendali/'), titolo: t('Meeting e cene aziendali', 'Meetings and corporate dinners'), testo: t('Sale attrezzate e menù per il tuo team.', 'Equipped rooms and menus for your team.'), foto: `${H}sala-meeting${N}-card.webp`, alt: t('Sala con volta in mattoni allestita per una riunione', 'A room with a brick vault set up for a meeting') },
+  { href: t('https://www.residencepassone.it/', 'https://www.residencepassone.it/en-gb/'), titolo: 'Residence La Corte del Passone', testo: t('Appartamenti nel verde, a pochi passi.', 'Apartments among the greenery, a short walk away.'), foto: `${H}residence-la-corte-del-passone${N}-card.webp`, alt: t('Il cortile del Residence La Corte del Passone', 'The courtyard of the Residence La Corte del Passone') },
 ];
 
 const galleria = [
-  ['galleria-1-esterno', 'L’esterno del Ristorante Passone'],
-  ['galleria-2-giardino-ombrelloni', 'Tavoli in giardino sotto gli ombrelloni'],
-  ['galleria-3-tavolo-apparecchiato', 'Tavolo rotondo apparecchiato con sedie rosse'],
-  ['galleria-4-sala-veranda', 'La sala veranda apparecchiata'],
+  ['galleria-1-esterno', t('L’esterno del Ristorante Passone', 'The outside of Ristorante Passone')],
+  ['galleria-2-giardino-ombrelloni', t('Tavoli in giardino sotto gli ombrelloni', 'Garden tables under parasols')],
+  ['galleria-3-tavolo-apparecchiato', t('Tavolo rotondo apparecchiato con sedie rosse', 'A round table laid with red chairs')],
+  ['galleria-4-sala-veranda', t('La sala veranda apparecchiata', 'The veranda room laid for a meal')],
   // 5–8 dalla cartella FOTO\Le Sale (17/12/2026), al posto dei segnaposto «Foto da costruire»
-  ['galleria-5-ingresso-scalone', 'L’ingresso con il bancone e lo scalone verso la sala delle Torce'],
-  ['galleria-6-giardino-fontana', 'I tavoli del giardino accanto alla fontana, sotto gli alberi'],
-  ['galleria-7-sala-ovale', 'La sala Ovale con il tavolo apparecchiato e le sedie rosse'],
-  ['galleria-8-salotto-camino', 'Il salotto con il camino e le poltrone'],
+  ['galleria-5-ingresso-scalone', t('L’ingresso con il bancone e lo scalone verso la sala delle Torce', 'The entrance with the counter and the staircase to the Torch Room')],
+  ['galleria-6-giardino-fontana', t('I tavoli del giardino accanto alla fontana, sotto gli alberi', 'Garden tables beside the fountain, beneath the trees')],
+  ['galleria-7-sala-ovale', t('La sala Ovale con il tavolo apparecchiato e le sedie rosse', 'The Oval Room with its laid table and red chairs')],
+  ['galleria-8-salotto-camino', t('Il salotto con il camino e le poltrone', 'The lounge with the fireplace and armchairs')],
 ];
 ---
 <Layout
-  title="Ristorante Passone · Montevecchia · Cucina brianzola dal 1953"
-  description="Ristorante Passone a Montevecchia, nel Parco del Curone: pranzi e cene, serate a tema, matrimoni ed eventi a mezz’ora da Milano. Cucina brianzola dal 1953."
+  title={t("Ristorante Passone · Montevecchia · Cucina brianzola dal 1953", "Ristorante Passone · Montevecchia · Brianza cooking since 1953")}
+  description={t("Ristorante Passone a Montevecchia, nel Parco del Curone: pranzi e cene, serate a tema, matrimoni ed eventi a mezz’ora da Milano. Cucina brianzola dal 1953.", "Ristorante Passone in Montevecchia, in the Curone Park: lunch and dinner, themed evenings, weddings and events half an hour from Milan. Brianza cooking since 1953.")}
   preloadImage={`${H}sala-ingresso${N}-hero.webp`}
 >
   <Testata />
   <main id="contenuto">
 
     <section class="hero-home" data-hero>
-      <img class="hero-home__foto" src={`${H}sala-ingresso${N}-hero.webp`} width="900" height="600" alt="L’ingresso del Ristorante Passone con la scala e il bancone" fetchpriority="high" />
+      <img class="hero-home__foto" src={`${H}sala-ingresso${N}-hero.webp`} width="900" height="600" alt={t("L’ingresso del Ristorante Passone con la scala e il bancone", "The entrance of Ristorante Passone with the staircase and the counter")} fetchpriority="high" />
       <div class="hero-home__testo">
-        <p class="occhiello">Montevecchia · Dal 1953</p>
-        <h1>Ristorante Passone, a Montevecchia: tavola, feste e ospitalità nel Parco del Curone</h1>
-        <p class="t-lead">Pranzi e cene, serate a tema, matrimoni ed eventi sul versante più soleggiato della collina di Montevecchia, a mezz’ora da Milano.</p>
+        <p class="occhiello">{t("Montevecchia · Dal 1953", "Montevecchia · Since 1953")}</p>
+        <h1>{t("Ristorante Passone, a Montevecchia: tavola, feste e ospitalità nel Parco del Curone", "Ristorante Passone, in Montevecchia: food, celebrations and hospitality in the Curone Park")}</h1>
+        <p class="t-lead">{t("Pranzi e cene, serate a tema, matrimoni ed eventi sul versante più soleggiato della collina di Montevecchia, a mezz’ora da Milano.", "Lunch and dinner, themed evenings, weddings and events on the sunniest slope of the hill of Montevecchia, half an hour from Milan.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn btn--chiaro" href={PRENOTA_HREF}>Prenota un tavolo</a>
-          <a class="btn btn--secondario-scuro" href="/menu-alla-carta/">Scopri il menù</a>
+          <a class="btn btn--chiaro" href={l(PRENOTA_HREF)}>{t("Prenota un tavolo", "Book a table")}</a>
+          <a class="btn btn--secondario-scuro" href={l("/menu-alla-carta/")}>{t("Scopri il menù", "See the menu")}</a>
         </div>
       </div>
     </section>
-    <section class="info-utili" aria-label="Informazioni utili">
+    <section class="info-utili" aria-label={t("Informazioni utili", "Useful information")}>
       <div class="info-utili__voce">
         <img src="/img/icone/orari.svg" width="22" height="22" alt="" />
-        <div><p class="occhiello">Orari</p><p>Pranzo 12.00–14.30 · Cena 19.30–22.00 · Chiuso il mercoledì</p></div>
+        <div><p class="occhiello">{t("Orari", "Opening hours")}</p><p>{t("Pranzo 12.00–14.30 · Cena 19.30–22.00 · Chiuso il mercoledì", "Lunch 12.00–14.30 · Dinner 19.30–22.00 · Closed on Wednesdays")}</p></div>
       </div>
       <div class="info-utili__voce">
         <img src="/img/icone/luogo.svg" width="22" height="22" alt="" />
-        <div><p class="occhiello">Dove siamo</p><p>{CONTATTI.via}, Montevecchia (LC) · <a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="info-utili">Indicazioni</a></p></div>
+        <div><p class="occhiello">{t("Dove siamo", "Where we are")}</p><p>{CONTATTI.via}, Montevecchia (LC) · <a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="info-utili">{t("Indicazioni", "Directions")}</a></p></div>
       </div>
       <div class="info-utili__voce">
         <img src="/img/icone/telefono-22.svg" width="22" height="22" alt="" />
-        <div><p class="occhiello">Prenotazioni</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="info-utili">{CONTATTI.telefono}</a> · anche su <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="info-utili">WhatsApp</a></p></div>
+        <div><p class="occhiello">{t("Prenotazioni", "Bookings")}</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="info-utili">{CONTATTI.telefono}</a> {t("· anche su", "· also on")} <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="info-utili">WhatsApp</a></p></div>
       </div>
     </section>
 
     <section class="proposte" aria-labelledby="titolo-proposte">
-      <p class="occhiello">Le nostre proposte</p>
-      <h2 id="titolo-proposte">I nostri servizi</h2>
+      <p class="occhiello">{t("Le nostre proposte", "What we offer")}</p>
+      <h2 id="titolo-proposte">{t("I nostri servizi", "Our services")}</h2>
       <div class="griglia-card" data-scorrevole>
-        {servizi.map((s) => <CardServizio occhiello="Al Passone" {...s} />)}
+        {servizi.map((s) => <CardServizio occhiello={t("Al Passone", "At the Passone")} {...s} />)}
       </div>
     </section>
 
     <section class="alternanza sezione--cerimonie">
       <div class="alternanza__testo">
-        <p class="occhiello">Menù alla carta</p>
-        <h2>La cucina di stagione, alla carta</h2>
-        <p class="t-lead">Piatti della tradizione brianzola e proposte più ricercate, con un menù che cambia seguendo le stagioni. A pranzo e a cena, tutti i giorni tranne il mercoledì.</p>
-        <a class="btn" href="/menu-alla-carta/">Scopri il menù</a>
+        <p class="occhiello">{t("Menù alla carta", "À la carte menu")}</p>
+        <h2>{t("La cucina di stagione, alla carta", "Seasonal cooking, à la carte")}</h2>
+        <p class="t-lead">{t("Piatti della tradizione brianzola e proposte più ricercate, con un menù che cambia seguendo le stagioni. A pranzo e a cena, tutti i giorni tranne il mercoledì.", "Traditional Brianza dishes and more refined ideas, with a menu that follows the seasons. Lunch and dinner, every day except Wednesday.")}</p>
+        <a class="btn" href={l("/menu-alla-carta/")}>{t("Scopri il menù", "See the menu")}</a>
       </div>
-      <img class="alternanza__foto" src={`${H}coniglio-al-caffe${N}-menu-alla-carta.webp`} width="694" height="600" alt="Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone" loading="lazy" decoding="async" />
+      <img class="alternanza__foto" src={`${H}coniglio-al-caffe${N}-menu-alla-carta.webp`} width="694" height="600" alt={t("Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone", "Rabbit with coffee and rustic polenta, on a laid table at the Passone")} loading="lazy" decoding="async" />
     </section>
 
     <section class="alternanza alternanza--rovescia">
-      <img class="alternanza__foto alternanza__foto--stretta" src={`${H}torta-nuziale${N}-matrimoni.webp`} width="825" height="770" alt="Torta nuziale a tre piani con girasoli" loading="lazy" decoding="async" />
+      <img class="alternanza__foto alternanza__foto--stretta" src={`${H}torta-nuziale${N}-matrimoni.webp`} width="825" height="770" alt={t("Torta nuziale a tre piani con girasoli", "A three-tier wedding cake with sunflowers")} loading="lazy" decoding="async" />
       <div class="alternanza__testo">
-        <p class="occhiello">Matrimoni ed eventi</p>
-        <h2>Il vostro matrimonio, nel verde del Parco</h2>
-        <p class="t-lead">Sale luminose, giardini e terrazzini per l’aperitivo, una cucina costruita con voi. Organizziamo anche comunioni, battesimi, anniversari e cene aziendali.</p>
-        <a class="btn" href="/matrimoni/">Scopri i matrimoni</a>
+        <p class="occhiello">{t("Matrimoni ed eventi", "Weddings and events")}</p>
+        <h2>{t("Il vostro matrimonio, nel verde del Parco", "Your wedding, among the greenery of the Park")}</h2>
+        <p class="t-lead">{t("Sale luminose, giardini e terrazzini per l’aperitivo, una cucina costruita con voi. Organizziamo anche comunioni, battesimi, anniversari e cene aziendali.", "Bright rooms, gardens and terraces for the aperitif, and a menu built with you. We also organise First Communions, christenings, anniversaries and corporate dinners.")}</p>
+        <a class="btn" href={l("/matrimoni/")}>{t("Scopri i matrimoni", "Discover weddings")}</a>
       </div>
     </section>
 
     <section class="alternanza sezione--scura">
       <div class="alternanza__testo">
-        <p class="occhiello">Cene a tema · Una sera al mese</p>
-        <h2>Serate a tema al Passone</h2>
-        <p class="t-lead">Ogni mese una serata diversa, costruita attorno a un territorio o a un ingrediente di stagione: ogni portata con il suo vino. Si prenota online in un minuto.</p>
-        <a class="btn" href="/cene-a-tema/">Scopri le cene a tema</a>
+        <p class="occhiello">{t("Cene a tema · Una sera al mese", "Themed dinners · One evening a month")}</p>
+        <h2>{t("Serate a tema al Passone", "Themed evenings at the Passone")}</h2>
+        <p class="t-lead">{t("Ogni mese una serata diversa, costruita attorno a un territorio o a un ingrediente di stagione: ogni portata con il suo vino. Si prenota online in un minuto.", "Every month a different evening, built around a region or a seasonal ingredient: each course with its own wine. Book online in a minute.")}</p>
+        <a class="btn" href={l("/cene-a-tema/")}>{t("Scopri le cene a tema", "Discover the themed dinners")}</a>
       </div>
-      <img class="alternanza__foto" src={`${H}castagne${N}-cene-a-tema.webp`} width="1296" height="1120" alt="Castagne nel riccio, sul ramo" loading="lazy" decoding="async" />
+      <img class="alternanza__foto" src={`${H}castagne${N}-cene-a-tema.webp`} width="1296" height="1120" alt={t("Castagne nel riccio, sul ramo", "Chestnuts in their husks, on the branch")} loading="lazy" decoding="async" />
     </section>
 
     <section class="galleria" aria-labelledby="titolo-galleria">
       <div class="galleria__testa">
         <div class="galleria__intestazione galleria__intestazione--sinistra">
-          <p class="occhiello">Il Passone</p>
-          <h2 id="titolo-galleria">Sale, giardini, tavole apparecchiate</h2>
+          <p class="occhiello">{t("Il Passone", "The Passone")}</p>
+          <h2 id="titolo-galleria">{t("Sale, giardini, tavole apparecchiate", "Rooms, gardens, laid tables")}</h2>
         </div>
         <div class="frecce">
-          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-          <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label={t("Foto precedente", "Previous photo")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="1" aria-label={t("Foto successiva", "Next photo")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
         </div>
       </div>
       <div class="galleria__corpo">

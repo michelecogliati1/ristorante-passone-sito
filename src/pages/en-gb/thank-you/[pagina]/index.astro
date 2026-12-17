@@ -1,0 +1,13 @@
+---
+// Ringraziamenti dei preventivi in inglese: /en-gb/thank-you/enquiry-first-communion/… — mostra
+// /grazie/preventivo-comunione/… (rewrite). Le altre pagine di /en-gb/thank-you/ sono file fissi.
+import { TIPI } from '../../../../lib/preventivo';
+import { percorsoEn } from '../../../../i18n/rotte';
+
+export function getStaticPaths() {
+  return (Object.keys(TIPI) as (keyof typeof TIPI)[])
+    .filter((t) => t !== 'matrimonio' && TIPI[t].grazie === `/grazie/preventivo-${t}/`)
+    .map((t) => ({ params: { pagina: percorsoEn(TIPI[t].grazie).split('/').filter(Boolean).pop() }, props: { it: TIPI[t].grazie } }));
+}
+return Astro.rewrite(Astro.props.it);
+---

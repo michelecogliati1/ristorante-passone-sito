@@ -3,21 +3,23 @@
 // Foto nuove del 15/12/2026: hero col brindisi e «Gran buffet in sala» (Eugenio Luti, servizio del Passone).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import FasceServizio from '../../../components/FasceServizio.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="cibi-e-bevande" slug="gran-buffet-di-aperitivi"
-  title="Gran buffet di aperitivi per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Isole di fritti, lievitati, formaggi e salumi: il gran buffet di aperitivi del vostro matrimonio, in giardino, in sala o sui terrazzini del Ristorante Passone."
-  h1="Gran buffet di aperitivi per il vostro matrimonio"
-  lead="Isola per isola: personalizziamo il vostro aperitivo ideale"
-  intro="Il matrimonio comincia con un brindisi: isole di fritti, formaggi e salumi, in giardino o in sala."
-  hero="gran-buffet-di-aperitivi" heroAlt="Il prosecco versato nei calici accanto ai finger food dell’aperitivo"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Gran buffet di aperitivi per il matrimonio · Ristorante Passone · Montevecchia", "Grand aperitif buffet for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Isole di fritti, lievitati, formaggi e salumi: il gran buffet di aperitivi del vostro matrimonio, in giardino, in sala o sui terrazzini del Ristorante Passone.", "Stations of fried bites, breads, cheeses and cured meats: the grand aperitif buffet for your wedding, in the garden, in the dining room or on the terraces of Ristorante Passone.")}
+  h1={t("Gran buffet di aperitivi per il vostro matrimonio", "A grand aperitif buffet for your wedding")}
+  lead={t("Isola per isola: personalizziamo il vostro aperitivo ideale", "Station by station: we tailor your ideal aperitif")}
+  intro={t("Il matrimonio comincia con un brindisi: isole di fritti, formaggi e salumi, in giardino o in sala.", "Your wedding begins with a toast: stations of fried bites, cheeses and cured meats, in the garden or indoors.")}
+  hero="gran-buffet-di-aperitivi" heroAlt={t("Il prosecco versato nei calici accanto ai finger food dell’aperitivo", "Prosecco poured into glasses beside the aperitif finger food")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <FasceServizio id="buffet-titolo" titolo="Il nostro buffet di aperitivi per il vostro matrimonio" voci={[
-    { titolo: 'Gran buffet di aperitivi ad isole', testo: 'Isole tematiche per ogni gusto: fritture croccanti, lievitati, formaggi e salumi selezionati.', foto: 'aperitivi-isole', alt: 'Gli ospiti si servono alle isole del buffet degli aperitivi' },
-    { titolo: 'Gran buffet nei giardini del Passone', testo: 'Nei mesi caldi l’aperitivo si serve in giardino, nel verde del Parco del Curone.', foto: 'aperitivi-giardini', alt: 'Il buffet dell’aperitivo apparecchiato in giardino, sotto gli alberi' },
-    { titolo: 'Gran buffet in sala', testo: 'Con il freddo o la pioggia ci spostiamo nelle sale, calde e accoglienti.', foto: 'aperitivi-sala', alt: 'Il secchiello con lo champagne sul tavolo apparecchiato in sala' },
-    { titolo: 'Gran buffet sui terrazzini', testo: 'Fino a 40 ospiti, con vista sulla valle: l’aperitivo più riservato.', foto: 'aperitivi-terrazzini', alt: 'I tavoli apparecchiati sul terrazzino, all’ombra degli ombrelloni' },
+  <FasceServizio id="buffet-titolo" titolo={t("Il nostro buffet di aperitivi per il vostro matrimonio", "Our aperitif buffet for your wedding")} voci={[
+    { titolo: t('Gran buffet di aperitivi ad isole', 'A grand aperitif buffet in stations'), testo: t('Isole tematiche per ogni gusto: fritture croccanti, lievitati, formaggi e salumi selezionati.', 'Themed stations for every taste: crisp fried bites, breads and pastries, selected cheeses and cured meats.'), foto: 'aperitivi-isole', alt: t('Gli ospiti si servono alle isole del buffet degli aperitivi', 'Guests helping themselves at the aperitif buffet stations') },
+    { titolo: t('Gran buffet nei giardini del Passone', 'A grand buffet in the Passone gardens'), testo: t('Nei mesi caldi l’aperitivo si serve in giardino, nel verde del Parco del Curone.', 'In the warmer months the aperitif is served in the garden, among the greenery of the Curone Park.'), foto: 'aperitivi-giardini', alt: t('Il buffet dell’aperitivo apparecchiato in giardino, sotto gli alberi', 'The aperitif buffet laid in the garden, under the trees') },
+    { titolo: t('Gran buffet in sala', 'A grand buffet indoors'), testo: t('Con il freddo o la pioggia ci spostiamo nelle sale, calde e accoglienti.', 'When it is cold or raining we move into the dining rooms, warm and welcoming.'), foto: 'aperitivi-sala', alt: t('Il secchiello con lo champagne sul tavolo apparecchiato in sala', 'The champagne bucket on a table laid in the dining room') },
+    { titolo: t('Gran buffet sui terrazzini', 'A grand buffet on the terraces'), testo: t('Fino a 40 ospiti, con vista sulla valle: l’aperitivo più riservato.', 'Up to 40 guests, with a view over the valley: the most intimate aperitif.'), foto: 'aperitivi-terrazzini', alt: t('I tavoli apparecchiati sul terrazzino, all’ombra degli ombrelloni', 'Tables laid on the terrace, in the shade of the parasols') },
   ]} />
 </SottopaginaMatrimonio>

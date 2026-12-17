@@ -4,41 +4,43 @@
 // («soppravvive»): qui è ricomposta.
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
 import { fotoChiSiamo } from '../../../data/chi-siamo';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-cancello-giardino', alt: 'Il cancello del giardino tra le siepi' },
-  { file: 'galleria-prato-alberi', alt: 'Il prato del parco tra gli alberi' },
-  { file: 'galleria-rose', alt: 'Le rose del roseto' },
-  { file: 'galleria-giardino-all-italiana', alt: 'Il giardino all’italiana con le siepi basse' },
-  { file: 'galleria-tavoli-nel-bosco', alt: 'Tavoli apparecchiati all’ombra degli alberi' },
-  { file: 'galleria-giochi-d-acqua', alt: 'I giochi d’acqua della sorgente' },
-  { file: 'galleria-prato-del-parco', alt: 'Il prato del parco al sole' },
-  { file: 'galleria-statua', alt: 'Una statua tra il verde del giardino' },
-  { file: 'galleria-parco-scalinata', alt: 'Il prato del parco con la scalinata' },
-  { file: 'galleria-insegna-giochi', alt: 'L’insegna dell’area giochi' },
-  { file: 'galleria-area-giochi', alt: 'L’area giochi per i bambini' },
-  { file: 'galleria-viale-parcheggio', alt: 'Il viale alberato verso il parcheggio' },
+  { file: 'galleria-cancello-giardino', alt: t('Il cancello del giardino tra le siepi', 'The garden gate between the hedges') },
+  { file: 'galleria-prato-alberi', alt: t('Il prato del parco tra gli alberi', 'The park lawn among the trees') },
+  { file: 'galleria-rose', alt: t('Le rose del roseto', 'Roses in the rose garden') },
+  { file: 'galleria-giardino-all-italiana', alt: t('Il giardino all’italiana con le siepi basse', 'The Italian garden with its low hedges') },
+  { file: 'galleria-tavoli-nel-bosco', alt: t('Tavoli apparecchiati all’ombra degli alberi', 'Tables laid in the shade of the trees') },
+  { file: 'galleria-giochi-d-acqua', alt: t('I giochi d’acqua della sorgente', 'The spring’s water features') },
+  { file: 'galleria-prato-del-parco', alt: t('Il prato del parco al sole', 'The park lawn in the sunshine') },
+  { file: 'galleria-statua', alt: t('Una statua tra il verde del giardino', 'A statue among the greenery of the garden') },
+  { file: 'galleria-parco-scalinata', alt: t('Il prato del parco con la scalinata', 'The park lawn with the flight of steps') },
+  { file: 'galleria-insegna-giochi', alt: t('L’insegna dell’area giochi', 'The play area sign') },
+  { file: 'galleria-area-giochi', alt: t('L’area giochi per i bambini', 'The children’s play area') },
+  { file: 'galleria-viale-parcheggio', alt: t('Il viale alberato verso il parcheggio', 'The tree-lined avenue towards the car park') },
 ];
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="Il parco e i giardini"
-  titolo="Il Parco e i giardini del Ristorante Passone"
-  sottotitolo="Un’oasi di pace tra natura e storia"
-  descrizione="Il parco e i giardini del Ristorante Passone di Montevecchia: il roseto, i giochi d’acqua della sorgente, l’area giochi per i bambini e il parcheggio nel verde."
-  hero={{ file: 'il-parco-e-i-giardini-hero', alt: 'Il giardino all’italiana del Passone' }}
-  introTitolo="Un parco da passeggiare, anche dopo il tramonto."
-  introTesto="Il roseto, i giochi d’acqua della sorgente, uno spazio giochi per i bambini e il parcheggio nel verde con accesso diretto al ristorante."
-  numeri={[['Roseto', 'e giochi d’acqua'], ['Area giochi', 'per i bambini'], ['Parcheggio', 'nel verde']]}
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("Il parco e i giardini", "The park and gardens")}
+  titolo={t("Il Parco e i giardini del Ristorante Passone", "The park and gardens of Ristorante Passone")}
+  sottotitolo={t("Un’oasi di pace tra natura e storia", "An oasis of peace between nature and history")}
+  descrizione={t("Il parco e i giardini del Ristorante Passone di Montevecchia: il roseto, i giochi d’acqua della sorgente, l’area giochi per i bambini e il parcheggio nel verde.", "The park and gardens of Ristorante Passone in Montevecchia: the rose garden, the spring’s water features, the children’s play area and parking among the greenery.")}
+  hero={{ file: 'il-parco-e-i-giardini-hero', alt: t('Il giardino all’italiana del Passone', 'The Italian garden of the Passone') }}
+  introTitolo={t("Un parco da passeggiare, anche dopo il tramonto.", "A park to stroll through, even after sunset.")}
+  introTesto={t("Il roseto, i giochi d’acqua della sorgente, uno spazio giochi per i bambini e il parcheggio nel verde con accesso diretto al ristorante.", "The rose garden, the spring’s water features, a play area for children and parking among the greenery with direct access to the restaurant.")}
+  numeri={[[t('Roseto', 'Rose garden'), t('e giochi d’acqua', 'and water features')], [t('Area giochi', 'Play area'), t('per i bambini', 'for children')], [t('Parcheggio', 'Parking'), t('nel verde', 'among the greenery')]]}
   galleria={galleria}
   capitolo="il-parco-e-i-giardini"
 >
   <section class="alternanza chi-approfondimento" aria-labelledby="spirito-titolo">
-    <img class="alternanza__foto" src={fotoChiSiamo('parco-spirito-contadino')} width="698" height="600" alt="Il prato e le aiuole fiorite del parco" loading="lazy" decoding="async" />
+    <img class="alternanza__foto" src={fotoChiSiamo('parco-spirito-contadino')} width="698" height="600" alt={t("Il prato e le aiuole fiorite del parco", "The lawn and flower beds of the park")} loading="lazy" decoding="async" />
     <div class="alternanza__testo">
       <p class="occhiello">01</p>
-      <h2 class="t-h3" id="spirito-titolo">Lo spirito contadino delle colline brianzole</h2>
-      <p class="t-lead">Qui sopravvivono l’ospitalità tradizionale e un rapporto intenso con una natura che spesso offre spettacoli emozionanti.</p>
+      <h2 class="t-h3" id="spirito-titolo">{t("Lo spirito contadino delle colline brianzole", "The farming spirit of the Brianza hills")}</h2>
+      <p class="t-lead">{t("Qui sopravvivono l’ospitalità tradizionale e un rapporto intenso con una natura che spesso offre spettacoli emozionanti.", "Here, traditional hospitality lives on, together with a close bond with nature, which often puts on a breathtaking show.")}</p>
     </div>
   </section>
 </PaginaChiSiamo>

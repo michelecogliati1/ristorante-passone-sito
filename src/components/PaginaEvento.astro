@@ -13,6 +13,8 @@ import RichiestaEvento from './RichiestaEvento.astro';
 import { CONTATTI } from '../data/contatti';
 import { INFO, fotoEvento } from '../data/eventi';
 import type { MenuEvento as Menu } from '../lib/menu-eventi';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props {
   slug: string;
@@ -27,22 +29,22 @@ interface Props {
   barra: string;
 }
 const { slug, titolo, breve, lead, intro, descrizione, hero, menu, barra } = Astro.props;
-const info = INFO[slug];
+const info = { ...INFO[slug], ...(en ? INFO[slug].en : {}) };
 const HERO = fotoEvento(hero.file, 'hero');
 ---
-<Layout title={`${breve} · Eventi · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
+<Layout title={`${breve} · ${t('Eventi', 'Events')} · Ristorante Passone · Montevecchia`} description={descrizione} preloadImage={HERO}>
   <Testata />
   <main id="contenuto">
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/eventi/">Eventi</a></li><li aria-current="page">{breve}</li></ol></nav>
-        <p class="occhiello">Eventi e cerimonie</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li><a href={l("/eventi/")}>{t("Eventi", "Events")}</a></li><li aria-current="page">{breve}</li></ol></nav>
+        <p class="occhiello">{t("Eventi e cerimonie", "Events and ceremonies")}</p>
         <h1>{titolo}</h1>
         <p class="t-lead">{lead}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">Richiedi un preventivo</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">{t("Richiedi un preventivo", "Request a quote")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">

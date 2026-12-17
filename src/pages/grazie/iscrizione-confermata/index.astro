@@ -6,46 +6,48 @@ import Layout from '../../../layouts/Layout.astro';
 import Testata from '../../../components/Testata.astro';
 import Piede from '../../../components/Piede.astro';
 import { CONTATTI } from '../../../data/contatti';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
-<Layout title="Iscrizione confermata · Ristorante Passone" description="Conferma dell'iscrizione alle anteprime del Ristorante Passone." noindex>
+<Layout title={t("Iscrizione confermata · Ristorante Passone", "Sign-up confirmed · Ristorante Passone")} description={t("Conferma dell'iscrizione alle anteprime del Ristorante Passone.", "Confirmation of your sign-up to the Ristorante Passone previews.")} noindex>
   <Testata />
   <main id="contenuto">
     <section class="grazie" data-conferma>
-      <p class="occhiello">Iscrizione alle anteprime</p>
+      <p class="occhiello">{t("Iscrizione alle anteprime", "Previews sign-up")}</p>
 
       <div data-stato="attesa">
-        <h1>Un attimo…</h1>
-        <p class="t-lead">Stiamo confermando la tua iscrizione.</p>
+        <h1>{t("Un attimo…", "Just a moment…")}</h1>
+        <p class="t-lead">{t("Stiamo confermando la tua iscrizione.", "We are confirming your sign-up.")}</p>
       </div>
 
       <div data-stato="ok" hidden>
-        <h1>Iscrizione confermata</h1>
-        <p class="t-lead">Grazie. Da adesso ti scriviamo noi per email e su WhatsApp quando c’è una novità: il menù della prossima cena a tema, le feste, i regali.</p>
-        <p>Per non perderci, salva il nostro numero WhatsApp <strong>{CONTATTI.whatsapp}</strong> in rubrica.</p>
+        <h1>{t("Iscrizione confermata", "Sign-up confirmed")}</h1>
+        <p class="t-lead">{t("Grazie. Da adesso ti scriviamo noi per email e su WhatsApp quando c’è una novità: il menù della prossima cena a tema, le feste, i regali.", "Thank you. From now on we will write to you by email and on WhatsApp whenever there is news: the next themed dinner’s menu, celebrations, gifts.")}</p>
+        <p>{t("Per non perderci, salva il nostro numero WhatsApp", "To stay in touch, save our WhatsApp number")} <strong>{CONTATTI.whatsapp}</strong> {t("in rubrica.", "in your contacts.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="/cene-a-tema/">Scopri le cene a tema</a>
-          <a class="btn btn--secondario" href="/">Vai al sito</a>
+          <a class="btn" href={l("/cene-a-tema/")}>{t("Scopri le cene a tema", "Discover the themed dinners")}</a>
+          <a class="btn btn--secondario" href={l("/")}>{t("Vai al sito", "Go to the website")}</a>
         </div>
       </div>
 
       <div data-stato="scaduto" hidden>
-        <h1>Il link è scaduto</h1>
-        <p class="t-lead">Il link di conferma vale 7 giorni. Iscriviti di nuovo: ti mandiamo subito un’email nuova.</p>
-        <div class="gruppo-bottoni"><a class="btn" href="/cene-a-tema/#anteprime">Iscriviti di nuovo</a></div>
+        <h1>{t("Il link è scaduto", "The link has expired")}</h1>
+        <p class="t-lead">{t("Il link di conferma vale 7 giorni. Iscriviti di nuovo: ti mandiamo subito un’email nuova.", "The confirmation link is valid for 7 days. Sign up again: we will send you a new email straight away.")}</p>
+        <div class="gruppo-bottoni"><a class="btn" href={l("/cene-a-tema/#anteprime")}>{t("Iscriviti di nuovo", "Sign up again")}</a></div>
       </div>
 
       <div data-stato="non-valido" hidden>
-        <h1>Questo link non funziona</h1>
-        <p class="t-lead">Forse è stato copiato a metà. Apri di nuovo l’email e tocca il pulsante, oppure iscriviti di nuovo. Se avevi già confermato, sei già iscritto.</p>
-        <div class="gruppo-bottoni"><a class="btn" href="/cene-a-tema/#anteprime">Iscriviti di nuovo</a></div>
+        <h1>{t("Questo link non funziona", "This link does not work")}</h1>
+        <p class="t-lead">{t("Forse è stato copiato a metà. Apri di nuovo l’email e tocca il pulsante, oppure iscriviti di nuovo. Se avevi già confermato, sei già iscritto.", "Perhaps it was only partly copied. Open the email again and tap the button, or sign up again. If you had already confirmed, you are already signed up.")}</p>
+        <div class="gruppo-bottoni"><a class="btn" href={l("/cene-a-tema/#anteprime")}>{t("Iscriviti di nuovo", "Sign up again")}</a></div>
       </div>
 
       <div data-stato="errore" hidden>
-        <h1>Non siamo riusciti a confermare</h1>
-        <p class="t-lead">È un problema nostro, non tuo. Riprova tra qualche minuto dallo stesso link, oppure scrivici e ti iscriviamo noi.</p>
+        <h1>{t("Non siamo riusciti a confermare", "We could not confirm")}</h1>
+        <p class="t-lead">{t("È un problema nostro, non tuo. Riprova tra qualche minuto dallo stesso link, oppure scrivici e ti iscriviamo noi.", "The problem is ours, not yours. Try again from the same link in a few minutes, or write to us and we will sign you up.")}</p>
         <div class="gruppo-bottoni">
-          <button class="btn" type="button" data-riprova>Riprova</button>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+          <button class="btn" type="button" data-riprova>{t("Riprova", "Try again")}</button>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
     </section>

@@ -8,16 +8,18 @@ import Piede from '../../../components/Piede.astro';
 import CardServizio from '../../../components/CardServizio.astro';
 import AltreCategorie from '../../../components/AltreCategorie.astro';
 import RichiestaMatrimonio from '../../../components/RichiestaMatrimonio.astro';
-import { CATEGORIE } from '../../../data/matrimoni';
+import { categorie } from '../../../data/matrimoni';
 import { CONTATTI } from '../../../data/contatti';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
-const C = CATEGORIE.find((c) => c.id === 'cibi-e-bevande')!;
+const C = categorie(lg).find((c) => c.id === 'cibi-e-bevande')!;
 const M = '/img/matrimoni/';
 const HERO = `${M}cibi-e-bevande-hero-ristorante-passone-montevecchia.webp`;
 ---
 <Layout
-  title="Cibi e bevande per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Menù su misura, gran buffet di aperitivi, torta nuziale, buffet di dolci, vini e angolo liquori per il vostro matrimonio al Ristorante Passone, nel Parco del Curone."
+  title={t("Cibi e bevande per il matrimonio · Ristorante Passone · Montevecchia", "Food and drinks for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Menù su misura, gran buffet di aperitivi, torta nuziale, buffet di dolci, vini e angolo liquori per il vostro matrimonio al Ristorante Passone, nel Parco del Curone.", "Tailored menus, a grand aperitif buffet, wedding cake, dessert buffet, wines and a liqueur corner for your wedding at Ristorante Passone, in the Curone Park.")}
   preloadImage={HERO}
 >
   <Testata />
@@ -25,33 +27,33 @@ const HERO = `${M}cibi-e-bevande-hero-ristorante-passone-montevecchia.webp`;
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/matrimoni/">Matrimoni</a></li><li aria-current="page">Cibi e bevande</li></ol></nav>
-        <p class="occhiello">Matrimoni · {C.voci.length} servizi</p>
-        <h1>Cibi e bevande</h1>
-        <p class="t-lead">Dal benvenuto al brindisi: menù, buffet, torta e vini pensati con voi.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li><a href={l("/matrimoni/")}>{t("Matrimoni", "Weddings")}</a></li><li aria-current="page">{t("Cibi e bevande", "Food and drinks")}</li></ol></nav>
+        <p class="occhiello">{t('Matrimoni', 'Weddings')} · {C.voci.length} {t('servizi', 'services')}</p>
+        <h1>{t("Cibi e bevande", "Food and drinks")}</h1>
+        <p class="t-lead">{t("Dal benvenuto al brindisi: menù, buffet, torta e vini pensati con voi.", "From the welcome to the toast: menus, buffets, cake and wines designed with you.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">Fissa un appuntamento</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">{t("Fissa un appuntamento", "Book an appointment")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
       <picture>
         <source media="(max-width: 900px)" srcset={`${M}cibi-e-bevande-hero-mobile-ristorante-passone-montevecchia.webp`} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="Il vino bianco e il rosso della casa con porcini, salumi e pomodorini" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("Il vino bianco e il rosso della casa con porcini, salumi e pomodorini", "The house white and red wine with porcini mushrooms, cured meats and cherry tomatoes")} fetchpriority="high" />
       </picture>
     </section>
 
     <section class="matrimoni-intro">
-      <p class="t-lead">La cucina del Passone costruisce con voi ogni momento del ricevimento: l’aperitivo in giardino, il menù servito al tavolo, il buffet dei dolci e la torta, con i vini della nostra cantina. Tutto si assaggia prima, durante la prova menù.</p>
+      <p class="t-lead">{t("La cucina del Passone costruisce con voi ogni momento del ricevimento: l’aperitivo in giardino, il menù servito al tavolo, il buffet dei dolci e la torta, con i vini della nostra cantina. Tutto si assaggia prima, durante la prova menù.", "The Passone kitchen builds every moment of the reception with you: the aperitif in the garden, the menu served at the table, the dessert buffet and the cake, with wines from our cellar. You taste everything beforehand, at the menu tasting.")}</p>
     </section>
 
     <section class="matrimoni-sezione matrimoni-categoria" aria-labelledby="servizi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">I servizi</p>
-        <h2 id="servizi-titolo">Cosa portiamo in tavola</h2>
+        <p class="occhiello">{t("I servizi", "The services")}</p>
+        <h2 id="servizi-titolo">{t("Cosa portiamo in tavola", "What we bring to the table")}</h2>
       </div>
       <div class="griglia-card">
         {C.voci.map((v) => (
-          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={`Scopri ${v.etichetta.toLowerCase()}`} />
+          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={t(`Scopri ${v.etichetta.toLowerCase()}`, `Discover ${v.etichetta.toLowerCase()}`)} />
         ))}
       </div>
     </section>

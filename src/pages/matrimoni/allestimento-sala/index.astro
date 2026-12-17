@@ -3,24 +3,26 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="allestimento-sala"
-  title="Allestimento della sala per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Tema, tavoli, tovagliato, mise en place e decorazioni: l’allestimento della sala per il vostro matrimonio al Ristorante Passone di Montevecchia."
-  h1="Allestimento della sala per il vostro matrimonio"
-  lead="Armonia ed eleganza in ogni angolo della sala"
-  intro="Tavoli, fiori e mise en place: la sala si veste del vostro stile."
-  hero="allestimento-sala" heroAlt="Sala apparecchiata per un ricevimento di nozze"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Allestimento della sala per il matrimonio · Ristorante Passone · Montevecchia", "Room styling for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Tema, tavoli, tovagliato, mise en place e decorazioni: l’allestimento della sala per il vostro matrimonio al Ristorante Passone di Montevecchia.", "Theme, tables, linen, place settings and decorations: styling the dining room for your wedding at Ristorante Passone in Montevecchia.")}
+  h1={t("Allestimento della sala per il vostro matrimonio", "Styling the dining room for your wedding")}
+  lead={t("Armonia ed eleganza in ogni angolo della sala", "Harmony and elegance in every corner of the room")}
+  intro={t("Tavoli, fiori e mise en place: la sala si veste del vostro stile.", "Tables, flowers and place settings: the room dresses in your style.")}
+  hero="allestimento-sala" heroAlt={t("Sala apparecchiata per un ricevimento di nozze", "Dining room laid for a wedding reception")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta di allestimento della sala" voci={[
-    { titolo: 'Tema e stile nuziale', testo: 'Classico, moderno o rustico: il tema guida ogni scelta.' },
-    { titolo: 'Disposizione di tavoli e sedie', testo: 'Tavoli rotondi o imperiali, disposti per stare comodi e chiacchierare.' },
-    { titolo: 'Allestimento tavolo torta nuziale', testo: 'Un tavolo scenografico per la torta, coordinato con il tema.' },
-    { titolo: 'Decorazioni della sala', testo: 'Fiori e centrotavola nei colori che scegliete voi.' },
-    { titolo: 'Tovagliato e biancheria', testo: 'Tovaglie a scelta e i sottopiatti esclusivi del Passone.' },
-    { titolo: 'Stoviglie, posate e bicchieri', testo: 'Piatti, posate e bicchieri secondo il galateo e il menù.' },
-    { titolo: 'Buffet e bevande', testo: 'Angoli buffet e bar allestiti con cura.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("La nostra proposta di allestimento della sala", "Our proposal for styling the room")} voci={[
+    { titolo: t('Tema e stile nuziale', 'Wedding theme and style'), testo: t('Classico, moderno o rustico: il tema guida ogni scelta.', 'Classic, modern or rustic: the theme guides every choice.') },
+    { titolo: t('Disposizione di tavoli e sedie', 'Table and chair layout'), testo: t('Tavoli rotondi o imperiali, disposti per stare comodi e chiacchierare.', 'Round or banquet tables, arranged so guests are comfortable and can chat.') },
+    { titolo: t('Allestimento tavolo torta nuziale', 'Wedding cake table'), testo: t('Un tavolo scenografico per la torta, coordinato con il tema.', 'A showpiece table for the cake, matched to your theme.') },
+    { titolo: t('Decorazioni della sala', 'Room decorations'), testo: t('Fiori e centrotavola nei colori che scegliete voi.', 'Flowers and centrepieces in the colours you choose.') },
+    { titolo: t('Tovagliato e biancheria', 'Table linen'), testo: t('Tovaglie a scelta e i sottopiatti esclusivi del Passone.', 'Tablecloths of your choice and the Passone’s own charger plates.') },
+    { titolo: t('Stoviglie, posate e bicchieri', 'Crockery, cutlery and glasses'), testo: t('Piatti, posate e bicchieri secondo il galateo e il menù.', 'Plates, cutlery and glasses laid according to etiquette and the menu.') },
+    { titolo: t('Buffet e bevande', 'Buffets and drinks'), testo: t('Angoli buffet e bar allestiti con cura.', 'Buffet corners and bars set up with care.') },
   ]} />
 </SottopaginaMatrimonio>

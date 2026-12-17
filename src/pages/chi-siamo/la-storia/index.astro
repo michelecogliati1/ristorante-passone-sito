@@ -2,32 +2,34 @@
 // La storia — Figma v2, «La storia — Desktop» 199:17669 e «— Mobile» 199:18049.
 // Al posto dei numeri, la linea del tempo in quattro tappe.
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const tappe = [
-  ['1953', 'Franco ed Elvira rilevano la trattoria: vino di casa, formaggini e salumi.'],
-  ['Il piatto strano', 'Il coniglio al caffè: la trattoria diventa ristorante.'],
-  ['Anni ’80', 'I giovani Cogliati inventano le cene a tema. Arrivano giornali e guide.'],
-  ['Oggi', 'La terza generazione: Valter e Fabrizio in sala, lo chef Guido e Pierangela in cucina.'],
+  ['1953', t('Franco ed Elvira rilevano la trattoria: vino di casa, formaggini e salumi.', 'Franco and Elvira take over the trattoria: house wine, fresh cheeses and cured meats.')],
+  [t('Il piatto strano', 'The unusual dish'), t('Il coniglio al caffè: la trattoria diventa ristorante.', 'Rabbit with coffee: the trattoria becomes a restaurant.')],
+  [t('Anni ’80', 'The 1980s'), t('I giovani Cogliati inventano le cene a tema. Arrivano giornali e guide.', 'The young Cogliatis invent the themed dinners. Newspapers and guides take notice.')],
+  [t('Oggi', 'Today'), t('La terza generazione: Valter e Fabrizio in sala, lo chef Guido e Pierangela in cucina.', 'The third generation: Valter and Fabrizio front of house, chef Guido and Pierangela in the kitchen.')],
 ];
 const galleria = [
-  { file: 'galleria-trattoria-1953', alt: 'La trattoria in una foto d’epoca in bianco e nero' },
-  { file: 'galleria-famiglia-brigata', alt: 'La famiglia e la brigata in una foto storica' },
-  { file: 'galleria-bancone-storico', alt: 'Il bancone storico in bianco e nero' },
-  { file: 'galleria-montevecchia-dall-alto', alt: 'Montevecchia dall’alto in una foto d’epoca' },
+  { file: 'galleria-trattoria-1953', alt: t('La trattoria in una foto d’epoca in bianco e nero', 'The trattoria in a black-and-white period photo') },
+  { file: 'galleria-famiglia-brigata', alt: t('La famiglia e la brigata in una foto storica', 'The family and the kitchen team in a historic photo') },
+  { file: 'galleria-bancone-storico', alt: t('Il bancone storico in bianco e nero', 'The historic counter in black and white') },
+  { file: 'galleria-montevecchia-dall-alto', alt: t('Montevecchia dall’alto in una foto d’epoca', 'Montevecchia from above in a period photo') },
 ];
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="La storia"
-  titolo="Decenni di passione dal 1953"
-  sottotitolo="Tradizione familiare, cucina innovativa"
-  descrizione="La storia del Ristorante Passone dal 1953: Nonno Franco e Nonna Elvira, il coniglio al caffè, le prime cene a tema e la terza generazione della famiglia Cogliati."
-  hero={{ file: 'la-storia-hero', alt: 'La trattoria del Passone in una foto d’epoca' }}
-  introTitolo="Dalla trattoria del 1953 al ristorante di oggi, sempre la stessa famiglia."
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("La storia", "Our story")}
+  titolo={t("Decenni di passione dal 1953", "Decades of passion since 1953")}
+  sottotitolo={t("Tradizione familiare, cucina innovativa", "Family tradition, innovative cooking")}
+  descrizione={t("La storia del Ristorante Passone dal 1953: Nonno Franco e Nonna Elvira, il coniglio al caffè, le prime cene a tema e la terza generazione della famiglia Cogliati.", "The story of Ristorante Passone since 1953: Grandpa Franco and Grandma Elvira, rabbit with coffee, the first themed dinners and the third generation of the Cogliati family.")}
+  hero={{ file: 'la-storia-hero', alt: t('La trattoria del Passone in una foto d’epoca', 'The Passone trattoria in a period photo') }}
+  introTitolo={t("Dalla trattoria del 1953 al ristorante di oggi, sempre la stessa famiglia.", "From the 1953 trattoria to today’s restaurant, always the same family.")}
   galleria={galleria}
   capitolo="la-storia"
 >
-  <section class="linea-tempo" aria-label="La storia in quattro tappe">
+  <section class="linea-tempo" aria-label={t("La storia in quattro tappe", "Our story in four steps")}>
     <ol>
       {tappe.map(([t, s]) => <li><h3 class="linea-tempo__titolo">{t}</h3><p>{s}</p></li>)}
     </ol>

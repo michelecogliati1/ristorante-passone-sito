@@ -8,10 +8,14 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
-import { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE } from '../../data/navigazione';
+import { navigazione } from '../../data/navigazione';
 import { CONTATTI } from '../../data/contatti';
-import { NAV_EN } from '../../data/navigazione';
-import { leggiSito, mese } from '../../lib/cene';
+import { leggiSito, mese, inLingua } from '../../lib/cene';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
+// Una mappa per lingua (17/12/2026): /sitemap/ solo le pagine italiane, /en-gb/sitemap/ solo le
+// inglesi. La sitemap XML le ha tutte, con gli hreflang.
+const { CHI_SIAMO, SALE, MATRIMONI, EVENTI, STRUTTURE } = navigazione(lg);
 
 type Riga = { titolo: string; href: string; livello?: number; esterno?: boolean };
 
@@ -21,44 +25,42 @@ Astro.response.headers.set('Cache-Control', d.ok
   : 'public, max-age=0, s-maxage=60');
 const serate: Riga[] = d.passate
   .filter((p) => p.slug && p.menu.length > 0)
-  .map((p) => ({ titolo: p.data ? `${p.nome} · ${mese(p.data).toLowerCase()}` : p.nome, href: `/cene-a-tema/${p.slug}/` }));
+  .map((p) => inLingua(p, lg))
+  .map((p) => ({ titolo: p.data ? `${p.nome} · ${(en ? mese(p.data, lg) : mese(p.data).toLowerCase())}` : p.nome, href: l(`/cene-a-tema/${p.slug}/`) }));
 
 const colonne: { titolo: string; righe: Riga[] }[][] = [
   [
-    { titolo: 'Il ristorante', righe: [
-      { titolo: 'Homepage', href: '/' },
-      { titolo: 'Menù alla carta', href: '/menu-alla-carta/' },
-      { titolo: 'Cene a tema', href: '/cene-a-tema/' },
-      { titolo: 'Contatti', href: '/contatti/' },
+    { titolo: t('Il ristorante', 'The restaurant'), righe: [
+      { titolo: t('Homepage', 'Home page'), href: l('/') },
+      { titolo: t('Menù alla carta', 'À la carte menu'), href: l('/menu-alla-carta/') },
+      { titolo: t('Cene a tema', 'Themed dinners'), href: l('/cene-a-tema/') },
+      { titolo: t('Contatti', 'Contacts'), href: l('/contatti/') },
     ] },
-    { titolo: 'Eventi', righe: [
-      { titolo: 'Eventi', href: '/eventi/' },
+    { titolo: t('Eventi', 'Events'), righe: [
+      { titolo: t('Eventi', 'Events'), href: l('/eventi/') },
       ...EVENTI.flatMap((g) => g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 1 }))),
     ] },
-    // Pagine inglesi (src/i18n/rotte.ts): compaiono qui da sole. Le feste dell'anno no: sono fuori
-    // dall'alberatura (solo banner e popup) e stanno soltanto nella sitemap XML.
-    { titolo: 'English', righe: [{ titolo: 'Home page', href: '/en-gb/' }, ...NAV_EN.map((v) => ({ titolo: v.etichetta, href: v.href }))] },
-    { titolo: 'Strutture', righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href, esterno: v.esterno })) },
-    { titolo: 'Informazioni', righe: [
-      { titolo: 'Privacy policy', href: CONTATTI.privacy },
-      { titolo: 'Cookie policy', href: CONTATTI.cookie },
-      { titolo: 'Termini e condizioni', href: CONTATTI.termini },
-      { titolo: 'Mappa del sito', href: '/sitemap/' },
+    { titolo: t('Strutture', 'Places to stay'), righe: STRUTTURE.map((v) => ({ titolo: v.etichetta, href: v.href, esterno: v.esterno })) },
+    { titolo: t('Informazioni', 'Information'), righe: [
+      { titolo: 'Privacy policy', href: l(CONTATTI.privacy) },
+      { titolo: 'Cookie policy', href: l(CONTATTI.cookie) },
+      { titolo: t('Termini e condizioni', 'Terms and conditions'), href: l(CONTATTI.termini) },
+      { titolo: t('Mappa del sito', 'Sitemap'), href: l('/sitemap/') },
     ] },
   ],
   [
-    { titolo: 'Chi siamo', righe: [
-      { titolo: 'Chi siamo', href: '/chi-siamo/' },
+    { titolo: CHI_SIAMO.titolo, righe: [
+      { titolo: CHI_SIAMO.titolo, href: l('/chi-siamo/') },
       ...CHI_SIAMO.voci.flatMap((v) => [
         { titolo: v.etichetta, href: v.href, livello: 1 },
-        ...(v.href === '/chi-siamo/le-sale/' ? SALE.map((s) => ({ titolo: s.etichetta, href: s.href, livello: 2 })) : []),
+        ...(v.href === l('/chi-siamo/le-sale/') ? SALE.map((s) => ({ titolo: s.etichetta, href: s.href, livello: 2 })) : []),
       ]),
     ] },
-    ...(serate.length > 0 ? [{ titolo: 'Cene a tema · serate passate', righe: serate }] : []),
+    ...(serate.length > 0 ? [{ titolo: t('Cene a tema · serate passate', 'Themed dinners · past evenings'), righe: serate }] : []),
   ],
   [
-    { titolo: 'Matrimoni', righe: [
-      { titolo: 'Matrimoni', href: '/matrimoni/' },
+    { titolo: t('Matrimoni', 'Weddings'), righe: [
+      { titolo: t('Matrimoni', 'Weddings'), href: l('/matrimoni/') },
       ...MATRIMONI.slice(0, 2).flatMap((g) => [
         { titolo: g.titolo, href: g.href!, livello: 1 },
         ...g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 2 })),
@@ -66,23 +68,23 @@ const colonne: { titolo: string; righe: Riga[] }[][] = [
     ] },
   ],
   [
-    { titolo: 'Matrimoni', righe: MATRIMONI.slice(2).flatMap((g) => [
+    { titolo: t('Matrimoni', 'Weddings'), righe: MATRIMONI.slice(2).flatMap((g) => [
       { titolo: g.titolo, href: g.href!, livello: 1 },
       ...g.voci.map((v) => ({ titolo: v.etichetta, href: v.href, livello: 2 })),
     ]) },
   ],
 ];
-const mostra = (h: string) => (h.startsWith('http') ? h.replace(/^https?:\/\//, '').replace(/\/$/, '') + ' · link esterno' : h);
+const mostra = (h: string) => (h.startsWith('http') ? h.replace(/^https?:\/\//, '').replace(/\/$/, '') + t(' · link esterno', ' · external link') : h);
 ---
-<Layout title="Mappa del sito · Ristorante Passone" description="Tutte le pagine del sito del Ristorante Passone di Montevecchia, nello stesso ordine del menù.">
+<Layout title={t("Mappa del sito · Ristorante Passone", "Sitemap · Ristorante Passone")} description={t("Tutte le pagine del sito del Ristorante Passone di Montevecchia, nello stesso ordine del menù.", "All the pages of the Ristorante Passone website in Montevecchia, in the same order as the menu.")}>
   <Testata />
   <main id="contenuto">
     <section class="testa-pagina sezione--cerimonie">
       <div class="contenuto-largo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Mappa del sito</li></ol></nav>
-        <p class="occhiello">Mappa del sito</p>
-        <h1>Tutte le pagine del sito</h1>
-        <p class="t-lead">Ogni pagina del Ristorante Passone con il suo indirizzo, nello stesso ordine del menù.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Mappa del sito", "Sitemap")}</li></ol></nav>
+        <p class="occhiello">{t("Mappa del sito", "Sitemap")}</p>
+        <h1>{t("Tutte le pagine del sito", "All the pages of the website")}</h1>
+        <p class="t-lead">{t("Ogni pagina del Ristorante Passone con il suo indirizzo, nello stesso ordine del menù.", "Every page of Ristorante Passone with its address, in the same order as the menu.")}</p>
       </div>
     </section>
     <section class="mappa contenuto-largo">

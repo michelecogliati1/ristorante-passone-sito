@@ -5,20 +5,22 @@ export const prerender = false;
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import FestaEvento from '../../../components/FestaEvento.astro';
 import { leggiMenuEvento, cacheMenu } from '../../../lib/menu-eventi';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const { ok, menu } = await leggiMenuEvento('cresime');
 Astro.response.headers.set('Cache-Control', cacheMenu(ok));
 ---
 <PaginaEvento
   slug="cresime"
-  breve="Cresime"
-  titolo="La Cresima al Ristorante Passone"
-  lead="La Cresima, festeggiata in famiglia con un menù su misura"
-  intro="Dopo la celebrazione, un pranzo di famiglia attorno alla tavola. Scegliete uno dei nostri menù di stagione: lo adattiamo ai gusti di tutti, ragazzi e allergie compresi."
-  descrizione="La Cresima al Ristorante Passone di Montevecchia: menù di stagione su misura, tavolo delle bomboniere e torta della nostra pasticceria. Richiedi un preventivo."
-  hero={{ file: 'cresime', alt: 'Torta a piani con fiori e frutti rossi', avviso: 'Placeholder da cambiare' }}
-  menu={{ titolo: 'Il menù per la tua cresima', voci: menu }}
-  barra="La tua Cresima"
+  breve={t("Cresime", "Confirmations")}
+  titolo={t("La Cresima al Ristorante Passone", "Confirmation at Ristorante Passone")}
+  lead={t("La Cresima, festeggiata in famiglia con un menù su misura", "Confirmation, celebrated with family and a tailored menu")}
+  intro={t("Dopo la celebrazione, un pranzo di famiglia attorno alla tavola. Scegliete uno dei nostri menù di stagione: lo adattiamo ai gusti di tutti, ragazzi e allergie compresi.", "After the ceremony, a family lunch around the table. Choose one of our seasonal menus: we adapt it to everyone’s taste, young people and allergies included.")}
+  descrizione={t("La Cresima al Ristorante Passone di Montevecchia: menù di stagione su misura, tavolo delle bomboniere e torta della nostra pasticceria. Richiedi un preventivo.", "Confirmation at Ristorante Passone in Montevecchia: tailored seasonal menus, a favours table and a cake from our pastry kitchen. Request a quote.")}
+  hero={{ file: 'cresime', alt: t('Torta a piani con fiori e frutti rossi', 'A tiered cake with flowers and red berries'), avviso: 'Placeholder da cambiare' }}
+  menu={{ titolo: t('Il menù per la tua cresima', 'The menu for your Confirmation'), voci: menu }}
+  barra={t("La tua Cresima", "Your Confirmation")}
 >
-  <FestaEvento festa="delle cresime" bambini="Giardino per i più piccoli" />
+  <FestaEvento festa={t("delle cresime", "reserved for Confirmations")} bambini={t("Giardino per i più piccoli", "A garden for the little ones")} />
 </PaginaEvento>

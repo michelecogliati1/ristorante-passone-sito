@@ -4,29 +4,31 @@
 // riservata a una sola famiglia (queste feste cadono negli stessi fine settimana), ma la parte di
 // sala dedicata alla vostra la allestiamo su misura, con il tavolo delle bomboniere.
 import { fotoEvento } from '../data/eventi';
+import { lingua } from '../i18n/rotte';
+const { t } = lingua(Astro);
 
 interface Props { festa: string; bambini?: string }
-const { festa, bambini = 'Giardino per i bambini' } = Astro.props;
+const { festa, bambini = t('Giardino per i bambini', 'A garden for the children') } = Astro.props;
 const punti = [
-  { icona: 'persone', testo: 'La vostra parte di sala, allestita per voi' },
-  { icona: 'calendario', testo: 'Il tavolo delle bomboniere e dei confetti' },
-  { icona: 'coperto', testo: 'La torta della nostra pasticceria' },
+  { icona: 'persone', testo: t('La vostra parte di sala, allestita per voi', 'Your part of the room, styled for you') },
+  { icona: 'calendario', testo: t('Il tavolo delle bomboniere e dei confetti', 'The favours and sugared almond table') },
+  { icona: 'coperto', testo: t('La torta della nostra pasticceria', 'A cake from our pastry kitchen') },
   { icona: 'luogo', testo: bambini },
 ];
 ---
 <section class="eventi-festa" aria-labelledby="festa-titolo">
   <div class="eventi-festa__cornice">
-    <img class="eventi-festa__foto" src={fotoEvento('festa-sala', 'card')} width="842" height="470" alt="Tavolata apparecchiata per una festa in sala, sotto il grande dipinto" loading="lazy" decoding="async" />
+    <img class="eventi-festa__foto" src={fotoEvento('festa-sala', 'card')} width="842" height="470" alt={t("Tavolata apparecchiata per una festa in sala, sotto il grande dipinto", "A long table laid for a party in the dining room, beneath the large painting")} loading="lazy" decoding="async" />
   </div>
   <div class="eventi-festa__testo">
-    <p class="occhiello">La festa</p>
-    <h2 id="festa-titolo">Il vostro angolo di festa</h2>
-    <p>Nelle domeniche {festa} la sala accoglie più famiglie: la parte dedicata alla vostra la prepariamo su misura, con i tavoli vicini, i fiori e il tavolo delle bomboniere.</p>
+    <p class="occhiello">{t("La festa", "The party")}</p>
+    <h2 id="festa-titolo">{t("Il vostro angolo di festa", "Your own party corner")}</h2>
+    <p>{t(`Nelle domeniche ${festa} la sala accoglie più famiglie: la parte dedicata alla vostra la prepariamo su misura, con i tavoli vicini, i fiori e il tavolo delle bomboniere.`, `On the Sundays ${festa} the room welcomes several families: we prepare your family’s part just for you, with tables together, flowers and the favours table.`)}</p>
     <ul class="eventi-festa__punti">
       {punti.map((p) => (
         <li><img src={`/img/icone/${p.icona}.svg`} width="22" height="22" alt="" /> {p.testo}</li>
       ))}
     </ul>
-    <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="festa">Richiedi un preventivo</a>
+    <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="festa">{t("Richiedi un preventivo", "Request a quote")}</a>
   </div>
 </section>

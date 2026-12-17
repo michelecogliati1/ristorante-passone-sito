@@ -3,14 +3,16 @@
 // Stesso modulo di /cene-a-tema/#anteprime, stessi dati (nome, cognome, email, WhatsApp e
 // le preferenze), fonte «piede». Sulla pagina Cene a tema il bottone porta al modulo della pagina.
 import ModuloIscrizione from './ModuloIscrizione.astro';
+import { lingua } from '../i18n/rotte';
+const { t } = lingua(Astro);
 ---
 <dialog class="popup popup--anteprime" id="popup-anteprime" aria-labelledby="popup-anteprime-titolo" data-popup-anteprime>
   <div class="popup__testa">
-    <p class="occhiello">Le anteprime del Passone</p>
-    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">Chiudi</span></button>
+    <p class="occhiello">{t('Le anteprime del Passone', 'Passone previews')}</p>
+    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">{t('Chiudi', 'Close')}</span></button>
   </div>
-  <h2 class="t-h3" id="popup-anteprime-titolo">Il menù delle cene a tema, prima di tutti</h2>
-  <p class="popup__sotto">Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.</p>
+  <h2 class="t-h3" id="popup-anteprime-titolo">{t('Il menù delle cene a tema, prima di tutti', 'Themed dinner menus, before anyone else')}</h2>
+  <p class="popup__sotto">{t('Cene a tema, feste, idee regalo e piatti fuori lista: scegli tu cosa ricevere, via email e WhatsApp.', 'Themed dinners, celebrations, gift ideas and off-menu dishes: choose what you receive, by email and WhatsApp.')}</p>
   <ModuloIscrizione fonte="piede" id="modulo-piede" />
 </dialog>
 

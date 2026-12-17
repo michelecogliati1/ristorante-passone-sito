@@ -45,10 +45,10 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, errore: 'non-configurato' }, 503);
   }
 
-  const iscrizione: Iscrizione = { nome, cognome, email, whatsapp, preferenze, fonte: leggiFonte(d.fonte), creata: Date.now() };
+  const iscrizione: Iscrizione = { nome, cognome, email, whatsapp, preferenze, fonte: leggiFonte(d.fonte), creata: Date.now(), ...(d.lingua === 'en' ? { lingua: 'en' as const } : {}) };
   // L'indirizzo del sito è quello da cui arriva la richiesta: staging oggi, dominio vero dopo i DNS.
   const sito = new URL(request.url).origin;
-  const link = `${sito}/grazie/iscrizione-confermata/#t=${cifra(iscrizione)}`;
+  const link = `${sito}${iscrizione.lingua === 'en' ? '/en-gb/thank-you/previews-confirmed/' : '/grazie/iscrizione-confermata/'}#t=${cifra(iscrizione)}`;
   const m = emailConferma(iscrizione, link, sito);
 
   try {

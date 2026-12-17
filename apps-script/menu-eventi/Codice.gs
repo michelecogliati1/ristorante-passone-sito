@@ -1,6 +1,6 @@
 /**
  * ============================================
- * MENÙ DEGLI EVENTI · RISTORANTE PASSONE · v1.0
+ * MENÙ DEGLI EVENTI · RISTORANTE PASSONE · v1.1
  * ============================================
  *
  * Il foglio «Menù eventi · Sito Ristorante Passone» è la fonte degli esempi di menù
@@ -16,6 +16,8 @@
  *   Portata   «Antipasto», «Primi», «Secondo», «Dessert», «Caffè», «Vini»…
  *   Piatto    il piatto. Vuoto per una portata senza piatti (es. «Caffè»).
  *   Visibile  «no» per nascondere la riga senza cancellarla.
+ *   Menù (EN), Portata (EN), Piatto (EN)  testi del sito inglese /en-gb/ (v1.1, 17/12/2026),
+ *             facoltativi: vuoti, il sito inglese usa quelli italiani.
  * L'ordine delle righe è l'ordine sul sito. I testi entrano nel sito come testo.
  *
  * Il sito chiede i menù a questo script (web app) e tiene la pagina in cache 5 minuti:
@@ -77,7 +79,7 @@ function leggi_(scheda) {
   if (valori.length < 2) return [];
   const testa = valori[0].map(function (v) { return String(v).trim().toLowerCase(); });
   const col = {};
-  CONFIG.INTESTAZIONI.forEach(function (n) { col[n] = testa.indexOf(n.toLowerCase()); });
+  CONFIG.INTESTAZIONI.concat(['Menù (EN)', 'Portata (EN)', 'Piatto (EN)']).forEach(function (n) { col[n] = testa.indexOf(n.toLowerCase()); });
   const menu = [];
   const perNome = {};
   valori.slice(1).forEach(function (r) {
@@ -86,10 +88,10 @@ function leggi_(scheda) {
     const nome = v('Menù'); const portata = v('Portata');
     if (!nome || !portata) return;
     let m = perNome[nome];
-    if (!m) { m = perNome[nome] = { nome: nome, stagione: v('Stagione'), lettera: v('Lettera').slice(0, 1), portate: [] }; menu.push(m); }
+    if (!m) { m = perNome[nome] = { nome: nome, nomeEn: v('Menù (EN)'), stagione: v('Stagione'), lettera: v('Lettera').slice(0, 1), portate: [] }; menu.push(m); }
     let pt = m.portate.filter(function (x) { return x.titolo === portata; })[0];
-    if (!pt) { pt = { titolo: portata, piatti: [] }; m.portate.push(pt); }
-    if (v('Piatto')) pt.piatti.push(v('Piatto'));
+    if (!pt) { pt = { titolo: portata, titoloEn: v('Portata (EN)'), piatti: [], piattiEn: [] }; m.portate.push(pt); }
+    if (v('Piatto')) { pt.piatti.push(v('Piatto')); pt.piattiEn.push(v('Piatto (EN)')); }
   });
   return menu;
 }

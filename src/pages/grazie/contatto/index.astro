@@ -7,22 +7,24 @@ import Layout from '../../../layouts/Layout.astro';
 import Testata from '../../../components/Testata.astro';
 import Piede from '../../../components/Piede.astro';
 import { CONTATTI } from '../../../data/contatti';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
-<Layout title="Messaggio ricevuto · Ristorante Passone" description="Abbiamo ricevuto il tuo messaggio al Ristorante Passone." noindex>
+<Layout title={t("Messaggio ricevuto · Ristorante Passone", "Message received · Ristorante Passone")} description={t("Abbiamo ricevuto il tuo messaggio al Ristorante Passone.", "We have received your message at Ristorante Passone.")} noindex>
   <Testata />
   <main id="contenuto">
     <section class="grazie">
       <p class="occhiello">Ristorante Passone</p>
-      <h1>Abbiamo ricevuto il tuo messaggio</h1>
-      <p class="t-lead">Grazie! Ti rispondiamo al più presto. <span data-conferma>Ti abbiamo mandato anche un’email di riepilogo.</span></p>
+      <h1>{t("Abbiamo ricevuto il tuo messaggio", "We have received your message")}</h1>
+      <p class="t-lead">{t("Grazie! Ti rispondiamo al più presto.", "Thank you! We will reply as soon as possible.")} <span data-conferma>{t("Ti abbiamo mandato anche un’email di riepilogo.", "We have also sent you a summary by email.")}</span></p>
       <ul class="grazie__note">
-        <li data-tavolo hidden>Il tavolo non è ancora confermato: te lo confermiamo noi. Se è per stasera o domani chiamaci al {CONTATTI.telefono}.</li>
-        <li>Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
-        <li>Per qualsiasi cosa chiamaci al {CONTATTI.telefono} o scrivici su WhatsApp.</li>
+        <li data-tavolo hidden>{t('Il tavolo non è ancora confermato: te lo confermiamo noi. Se è per stasera o domani chiamaci al', 'Your table is not confirmed yet: we will confirm it. If it is for tonight or tomorrow, call us on')} {CONTATTI.telefono}.</li>
+        <li>{t("Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».", "Can’t find the email? Check your spam folder or the «Promotions» tab too.")}</li>
+        <li>{t("Per qualsiasi cosa chiamaci al", "For anything at all, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp.", "or message us on WhatsApp.")}</li>
       </ul>
       <div class="gruppo-bottoni">
-        <a class="btn" href="/">Torna alla home</a>
-        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">Scrivici su WhatsApp</a>
+        <a class="btn" href={l("/")}>{t("Torna alla home", "Back to the home page")}</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
       </div>
     </section>
   </main>

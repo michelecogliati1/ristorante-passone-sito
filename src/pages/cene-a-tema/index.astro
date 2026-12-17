@@ -15,29 +15,32 @@ import MenuSerata from '../../components/MenuSerata.astro';
 import PopupPrenota from '../../components/PopupPrenota.astro';
 import ModuloIscrizione from '../../components/ModuloIscrizione.astro';
 import { CONTATTI } from '../../data/contatti';
-import { CANTINE, cantinaDi, fotoDi, giorno, leggiSito, mese, ore, quando } from '../../lib/cene';
+import { CANTINE, cantinaDi, fotoDi, giorno, inLingua, leggiSito, mese, ore, prezzoEn, quando } from '../../lib/cene';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const d = await leggiSito();
-const serata = d.serate[0] ?? null;
-const passate = d.passate;
+const prima = d.serate[0] ? inLingua(d.serate[0], lg) : null;
+const serata = prima && en ? { ...prima, prezzo: prezzoEn(prima.prezzo) } : prima;
+const passate = d.passate.map((p) => inLingua(p, lg));
 Astro.response.headers.set('Cache-Control', d.ok
   ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
   : 'public, max-age=0, s-maxage=20');
 
 const cantina = serata ? cantinaDi(serata.nome + ' ' + serata.menu.map((m) => m.vino).join(' ')) : null;
-const cta = serata ? { testo: 'Prenota online', href: '#prenota' } : { testo: 'Ricevi le anteprime', href: '#anteprime' };
+const cta = serata ? { testo: t('Prenota online', 'Book online'), href: '#prenota' } : { testo: t('Ricevi le anteprime', 'Get the previews'), href: '#anteprime' };
 
 const N = '-ristorante-passone-montevecchia';
 const HERO = `/img/cene-a-tema/hero-bottiglie${N}.webp`;
 const giardino = [
-  'Il giardino con la scalinata e i cipressi',
-  'Il prato fiorito del giardino del Passone',
-  'Il giardino all’italiana con le aiuole di bosso',
-  'Tavoli all’aperto sotto gli alberi',
-  'Il viale del giardino',
-  'Il giardino d’estate',
-  'Il parco del Passone',
-  'Fiori e siepi del giardino',
+  t('Il giardino con la scalinata e i cipressi', 'The garden with the steps and cypress trees'),
+  t('Il prato fiorito del giardino del Passone', 'The flowering lawn of the Passone garden'),
+  t('Il giardino all’italiana con le aiuole di bosso', 'The Italian garden with its box hedge beds'),
+  t('Tavoli all’aperto sotto gli alberi', 'Outdoor tables beneath the trees'),
+  t('Il viale del giardino', 'The garden avenue'),
+  t('Il giardino d’estate', 'The garden in summer'),
+  t('Il parco del Passone', 'The Passone park'),
+  t('Fiori e siepi del giardino', 'Flowers and hedges in the garden'),
 ];
 
 // Dati strutturati della prossima serata: un evento con prezzo e luogo (Google)
@@ -52,12 +55,12 @@ const evento = serata && JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 <Layout
-  title={serata ? `Cene a tema al Passone · ${serata.nome} · Montevecchia` : 'Cene a tema al Passone · Montevecchia'}
+  title={serata ? `${t('Cene a tema al Passone', 'Themed dinners at the Passone')} · ${serata.nome} · Montevecchia` : t('Cene a tema al Passone · Montevecchia', 'Themed dinners at the Passone · Montevecchia')}
   description={serata
-    ? `${serata.nome}, ${quando(serata).toLowerCase()}: cinque portate, ognuna con il suo vino. Prenota online la cena a tema del Ristorante Passone a Montevecchia.`
-    : 'Una sera al mese, un tema: cinque portate, ognuna con il suo vino. Le cene a tema del Ristorante Passone a Montevecchia, nel Parco del Curone.'}
+    ? t(`${serata.nome}, ${quando(serata).toLowerCase()}: cinque portate, ognuna con il suo vino. Prenota online la cena a tema del Ristorante Passone a Montevecchia.`, `${serata.nome}, ${quando(serata, lg)}: five courses, each with its own wine. Book the Ristorante Passone themed dinner in Montevecchia online.`)
+    : t('Una sera al mese, un tema: cinque portate, ognuna con il suo vino. Le cene a tema del Ristorante Passone a Montevecchia, nel Parco del Curone.', 'One evening a month, one theme: five courses, each with its own wine. The themed dinners of Ristorante Passone in Montevecchia, in the Curone Park.')}
   ogImage={HERO}
-  ogImageAlt="Le bottiglie delle cantine delle cene a tema del Passone"
+  ogImageAlt={t("Le bottiglie delle cantine delle cene a tema del Passone", "Bottles from the wineries of the Passone themed dinners")}
   preloadImage={HERO}
 >
   {evento && <script type="application/ld+json" set:html={evento} />}
@@ -66,57 +69,57 @@ const evento = serata && JSON.stringify({
 
     <section class="cene-hero sezione--cerimonie">
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Cene a tema</li></ol></nav>
-        <p class="occhiello">Cene a tema · Il venerdì sera</p>
-        <h1>Cene a tema al Passone</h1>
-        <p class="t-lead">Incontri tematici per riscoprire i sapori della tradizione… e non solo. Cinque portate, ognuna con il suo vino.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Cene a tema", "Themed dinners")}</li></ol></nav>
+        <p class="occhiello">{t("Cene a tema · Il venerdì sera", "Themed dinners · Friday evenings")}</p>
+        <h1>{t("Cene a tema al Passone", "Themed dinners at the Passone")}</h1>
+        <p class="t-lead">{t("Incontri tematici per riscoprire i sapori della tradizione… e non solo. Cinque portate, ognuna con il suo vino.", "Themed gatherings to rediscover the flavours of tradition… and more. Five courses, each with its own wine.")}</p>
         <div class="gruppo-bottoni">
           {serata
-            ? <a class="btn" href="#menu">La prossima serata</a>
-            : <a class="btn" href="#anteprime">Ricevi le anteprime</a>}
-          {serata && <a class="btn btn--secondario" href="#anteprime">Ricevi le anteprime</a>}
+            ? <a class="btn" href="#menu">{t("La prossima serata", "The next evening")}</a>
+            : <a class="btn" href="#anteprime">{t("Ricevi le anteprime", "Get the previews")}</a>}
+          {serata && <a class="btn btn--secondario" href="#anteprime">{t("Ricevi le anteprime", "Get the previews")}</a>}
         </div>
       </div>
       <picture>
         <source media="(max-width: 900px)" srcset={`/img/cene-a-tema/hero-bottiglie${N}-mobile.webp`} width="1170" height="840" />
-        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt="Le bottiglie delle cantine delle cene a tema, sul tavolo del Passone" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt={t("Le bottiglie delle cantine delle cene a tema, sul tavolo del Passone", "The bottles from the themed dinner wineries, on a Passone table")} fetchpriority="high" />
       </picture>
     </section>
 
     <section class="cene-intro">
-      <p class="t-h2">Una sera al mese, un tema: cinque portate, ognuna con il suo vino.</p>
+      <p class="t-h2">{t("Una sera al mese, un tema: cinque portate, ognuna con il suo vino.", "One evening a month, one theme: five courses, each with its own wine.")}</p>
       <ul class="cene-punti">
-        <li><span class="cene-punti__icona"><img src="/img/icone/coperto.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">Cinque portate, cinque vini</h2><p>Un menù costruito sul tema della serata, con un vino in abbinamento a ogni portata.</p></div></li>
-        <li><span class="cene-punti__icona"><img src="/img/icone/calendario.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">Prenoti online in un minuto</h2><p>Scegli la serata, indica quante persone siete e ricevi subito la conferma via email.</p></div></li>
-        <li><span class="cene-punti__icona"><img src="/img/icone/persone.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">I vini, da portare a casa</h2><p>Dopo cena puoi acquistare i vini degustati a condizioni riservate agli ospiti della serata.</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/coperto.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("Cinque portate, cinque vini", "Five courses, five wines")}</h2><p>{t("Un menù costruito sul tema della serata, con un vino in abbinamento a ogni portata.", "A menu built around the theme of the evening, with a wine paired with each course.")}</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/calendario.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("Prenoti online in un minuto", "Book online in a minute")}</h2><p>{t("Scegli la serata, indica quante persone siete e ricevi subito la conferma via email.", "Choose the evening, tell us how many you are and receive the confirmation by email straight away.")}</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/persone.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("I vini, da portare a casa", "Wines to take home")}</h2><p>{t("Dopo cena puoi acquistare i vini degustati a condizioni riservate agli ospiti della serata.", "After dinner you can buy the wines you tasted, on terms reserved for the evening’s guests.")}</p></div></li>
       </ul>
     </section>
 
     {serata ? (
       <section class="cene-serata" id="menu" aria-labelledby="titolo-serata">
         <header class="cene-serata__testa">
-          <p class="occhiello">Menù della prossima serata</p>
+          <p class="occhiello">{t("Menù della prossima serata", "Menu of the next evening")}</p>
           <h2 id="titolo-serata">{serata.nome}</h2>
-          <p>{quando(serata)}</p>
+          <p>{quando(serata, lg)}</p>
           {serata.descrizione && <p class="t-lead cene-serata__descrizione">{serata.descrizione}</p>}
         </header>
         <div class="cene-serata__corpo">
           {serata.menu.length > 0
             ? <MenuSerata menu={serata.menu} />
-            : <div class="menu-serata"><p class="t-lead">Il menù è in preparazione: lo pubblichiamo appena la cucina lo chiude. Iscriviti alle anteprime per riceverlo prima di tutti.</p></div>}
-          <aside class="scheda-serata" aria-label="La serata">
-            <p class="occhiello">La serata</p>
+            : <div class="menu-serata"><p class="t-lead">{t("Il menù è in preparazione: lo pubblichiamo appena la cucina lo chiude. Iscriviti alle anteprime per riceverlo prima di tutti.", "The menu is being prepared: we will publish it as soon as the kitchen finalises it. Sign up for the previews to receive it before anyone else.")}</p></div>}
+          <aside class="scheda-serata" aria-label={t("La serata", "The evening")}>
+            <p class="occhiello">{t("La serata", "The evening")}</p>
             <ul class="scheda-serata__dati">
-              <li><img src="/img/icone/calendario.svg" width="20" height="20" alt="" />{giorno(serata.data)}</li>
-              {serata.ora && <li><img src="/img/icone/orari.svg" width="20" height="20" alt="" />{ore(serata.ora)}</li>}
+              <li><img src="/img/icone/calendario.svg" width="20" height="20" alt="" />{giorno(serata.data, lg)}</li>
+              {serata.ora && <li><img src="/img/icone/orari.svg" width="20" height="20" alt="" />{ore(serata.ora, lg)}</li>}
               {serata.prezzo && <li><img src="/img/icone/coperto.svg" width="20" height="20" alt="" />{serata.prezzo}</li>}
               <li data-posti-riga hidden><img src="/img/icone/persone.svg" width="20" height="20" alt="" /><span data-posti></span></li>
             </ul>
-            <a class="btn" href="#prenota">Prenota online</a>
-            <p class="t-small">Oppure chiamaci allo <a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="scheda-serata">{CONTATTI.telefono}</a>, tutti i giorni tranne il mercoledì.</p>
+            <a class="btn" href="#prenota">{t("Prenota online", "Book online")}</a>
+            <p class="t-small">{t("Oppure chiamaci allo", "Or call us on")} <a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="scheda-serata">{CONTATTI.telefono}</a>{t(", tutti i giorni tranne il mercoledì.", ", every day except Wednesday.")}</p>
             {cantina && (
               <div class="scheda-serata__vini">
-                <p class="occhiello">I vini della serata</p>
+                <p class="occhiello">{t("I vini della serata", "The evening’s wines")}</p>
                 {cantina.logo
                   ? <img class="logo-cantina" src={cantina.logo} width="200" height="80" alt={cantina.nome} loading="lazy" />
                   : <p class="logo-cantina logo-cantina--testo">{cantina.nome}</p>}
@@ -127,12 +130,12 @@ const evento = serata && JSON.stringify({
       </section>
     ) : (
       <section class="cene-serata cene-serata--vuota" id="menu" aria-labelledby="titolo-serata">
-        <p class="occhiello">La prossima serata</p>
-        <h2 id="titolo-serata">La prossima serata è in preparazione</h2>
-        <p class="t-lead">Stiamo scegliendo il tema e la cantina. Iscriviti alle anteprime: ti mandiamo il menù e la data appena sono pronti, prima che escano sui social.</p>
+        <p class="occhiello">{t("La prossima serata", "The next evening")}</p>
+        <h2 id="titolo-serata">{t("La prossima serata è in preparazione", "The next evening is being prepared")}</h2>
+        <p class="t-lead">{t("Stiamo scegliendo il tema e la cantina. Iscriviti alle anteprime: ti mandiamo il menù e la data appena sono pronti, prima che escano sui social.", "We are choosing the theme and the winery. Sign up for the previews: we will send you the menu and the date as soon as they are ready, before they appear on social media.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#anteprime">Ricevi le anteprime</a>
-          <a class="btn btn--secondario" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="cene-vuota">Chiama il {CONTATTI.telefono}</a>
+          <a class="btn" href="#anteprime">{t("Ricevi le anteprime", "Get the previews")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="cene-vuota">{t("Chiama il", "Call")} {CONTATTI.telefono}</a>
         </div>
       </section>
     )}
@@ -140,13 +143,13 @@ const evento = serata && JSON.stringify({
     <section class="galleria sezione--cerimonie" aria-labelledby="titolo-giardino" data-scorrevole data-inizio-barra>
       <div class="galleria__testa">
         <div class="galleria__intestazione galleria__intestazione--sinistra">
-          <p class="occhiello">D’estate</p>
-          <h2 id="titolo-giardino">Incontri sotto le stelle, nei nostri giardini</h2>
-          <p class="t-lead">Le cene a tema estive si spostano nei giardini del Passone, nel Parco Regionale di Montevecchia e della Valle del Curone.</p>
+          <p class="occhiello">{t("D’estate", "In summer")}</p>
+          <h2 id="titolo-giardino">{t("Incontri sotto le stelle, nei nostri giardini", "Gatherings under the stars, in our gardens")}</h2>
+          <p class="t-lead">{t("Le cene a tema estive si spostano nei giardini del Passone, nel Parco Regionale di Montevecchia e della Valle del Curone.", "In summer the themed dinners move into the Passone gardens, in the Montevecchia and Valle del Curone Regional Park.")}</p>
         </div>
         <div class="frecce">
-          <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-          <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-scorri="-1" aria-label={t("Foto precedente", "Previous photo")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-scorri="1" aria-label={t("Foto successiva", "Next photo")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
         </div>
       </div>
       <div class="galleria__corpo">
@@ -161,13 +164,13 @@ const evento = serata && JSON.stringify({
         <div class="cene-archivio__riquadro" data-scorrevole>
           <div class="cene-archivio__testa">
             <div>
-              <p class="occhiello">Archivio</p>
-              <h2 id="titolo-archivio">Le serate passate</h2>
+              <p class="occhiello">{t("Archivio", "Archive")}</p>
+              <h2 id="titolo-archivio">{t("Le serate passate", "Past evenings")}</h2>
             </div>
             {passate.length > 1 && (
               <div class="frecce">
-                <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Serate precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-                <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Serate successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+                <button class="freccia-tonda" type="button" data-scorri="-1" aria-label={t("Serate precedenti", "Previous evenings")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+                <button class="freccia-tonda" type="button" data-scorri="1" aria-label={t("Serate successive", "Next evenings")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
               </div>
             )}
           </div>
@@ -182,9 +185,9 @@ const evento = serata && JSON.stringify({
                     <img src={fotoDi(p)} width="382" height="220" alt="" loading="lazy" decoding="async" />
                     {p.avviso && <span class="etichetta-placeholder">{p.avviso}</span>}
                     <span class="card-serata__testo">
-                      <span class="occhiello">{p.data ? mese(p.data) : 'Cena a tema'}</span>
+                      <span class="occhiello">{p.data ? mese(p.data, lg) : t('Cena a tema', 'Themed dinner')}</span>
                       <span class="t-h4">{p.nome}</span>
-                      <span class="t-small">{c ? `Con i vini di ${c}` : 'Cinque portate, ognuna con il suo vino'}</span>
+                      <span class="t-small">{c ? t(`Con i vini di ${c}`, `With wines from ${c}`) : t('Cinque portate, ognuna con il suo vino', 'Five courses, each with its own wine')}</span>
                     </span>
                   </div>
                 </li>
@@ -197,26 +200,26 @@ const evento = serata && JSON.stringify({
 
     <section class="cene-cantine sezione--carta" aria-labelledby="titolo-cantine" data-scorrevole>
       <div class="cene-cantine__testa">
-        <p class="occhiello">Dopo cena</p>
-        <h2 id="titolo-cantine">Porta con te un ricordo della serata</h2>
-        <p class="t-lead">I vini degustati, delle cantine con cui collaboriamo, a condizioni riservate agli ospiti.</p>
+        <p class="occhiello">{t("Dopo cena", "After dinner")}</p>
+        <h2 id="titolo-cantine">{t("Porta con te un ricordo della serata", "Take home a memory of the evening")}</h2>
+        <p class="t-lead">{t("I vini degustati, delle cantine con cui collaboriamo, a condizioni riservate agli ospiti.", "The wines you tasted, from the wineries we work with, on terms reserved for our guests.")}</p>
       </div>
       <div class="cene-cantine__corpo">
-        <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Cantine precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+        <button class="freccia-tonda" type="button" data-scorri="-1" aria-label={t("Cantine precedenti", "Previous wineries")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
         <ul class="cene-cantine__traccia" data-traccia>
           {CANTINE.filter((c) => c.logo).map((c) => (
             <li><img class="logo-cantina" src={c.logo} width="200" height="80" alt={c.nome} loading="lazy" /></li>
           ))}
         </ul>
-        <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Cantine successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+        <button class="freccia-tonda" type="button" data-scorri="1" aria-label={t("Cantine successive", "Next wineries")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
       </div>
     </section>
 
     <section class="anteprime sezione" id="anteprime" aria-labelledby="anteprime-titolo">
       <div class="anteprime__testo">
-        <p class="occhiello">Anteprime</p>
-        <h2 id="anteprime-titolo">Ricevi le serate prima di tutti</h2>
-        <p class="t-lead">Ti mandiamo per email e su WhatsApp il menù e la data delle cene a tema appena sono pronti, con il link per prenotare. Niente pubblicità.</p>
+        <p class="occhiello">{t("Anteprime", "Previews")}</p>
+        <h2 id="anteprime-titolo">{t("Ricevi le serate prima di tutti", "Get the evenings before anyone else")}</h2>
+        <p class="t-lead">{t("Ti mandiamo per email e su WhatsApp il menù e la data delle cene a tema appena sono pronti, con il link per prenotare. Niente pubblicità.", "We send you the menu and date of the themed dinners by email and on WhatsApp as soon as they are ready, with the link to book. No advertising.")}</p>
       </div>
       <ModuloIscrizione fonte="cene-a-tema" id="modulo-anteprime" />
     </section>
@@ -226,9 +229,9 @@ const evento = serata && JSON.stringify({
     <div class="barra-prenota sezione--scura" data-barra-prenota hidden>
       <div class="barra-prenota__testo">
         <p class="barra-prenota__titolo">{serata.nome}</p>
-        <p class="t-small">{quando(serata)}</p>
+        <p class="t-small">{quando(serata, lg)}</p>
       </div>
-      <a class="btn btn--compatto" href="#prenota">Prenota online</a>
+      <a class="btn btn--compatto" href="#prenota">{t("Prenota online", "Book online")}</a>
     </div>
   )}
   <Piede cta={cta} />

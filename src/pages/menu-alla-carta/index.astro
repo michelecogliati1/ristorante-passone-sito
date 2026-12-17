@@ -15,9 +15,13 @@ import Piede from '../../components/Piede.astro';
 import BarraPrenotaTavolo from '../../components/BarraPrenotaTavolo.astro';
 import { PRENOTA_HREF } from '../../data/navigazione';
 import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
-import { leggiMenu } from '../../lib/menu';
+import { leggiMenu, portateIn } from '../../lib/menu';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
-const { ok, portate: PORTATE } = await leggiMenu('alla-carta');
+const { ok, portate } = await leggiMenu('alla-carta');
+// In inglese i piatti arrivano dalle colonne tradotte del foglio (GOOGLETRANSLATE), se no in italiano
+const PORTATE = portateIn(portate, lg);
 Astro.response.headers.set('Cache-Control', ok
   ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
   : 'public, max-age=0, s-maxage=20');
@@ -26,19 +30,19 @@ const M = '/img/menu-alla-carta/';
 const N = '-ristorante-passone-montevecchia';
 const HERO = `${M}coniglio-al-caffe${N}-hero.webp`;
 const galleria = [
-  ['galleria-1-coniglio-al-caffe', 'Coniglio al caffè con polenta rustica'],
-  ['galleria-2-sala-apparecchiata', 'La sala del Passone apparecchiata, con il soffitto a travi'],
-  ['galleria-3-sfoglia-con-verdure', 'Sfoglia dorata con verdure di stagione'],
-  ['galleria-4-cantina', 'La cantina dei vini del Passone'],
-  ['galleria-5-terrazza-sotto-il-tendone', 'Tavoli apparecchiati in terrazza sotto il tendone'],
-  ['galleria-6-spaghetti-allo-scoglio', 'Spaghetti allo scoglio con scampi'],
+  ['galleria-1-coniglio-al-caffe', t('Coniglio al caffè con polenta rustica', 'Rabbit with coffee and rustic polenta')],
+  ['galleria-2-sala-apparecchiata', t('La sala del Passone apparecchiata, con il soffitto a travi', 'The Passone dining room laid for a meal, with its beamed ceiling')],
+  ['galleria-3-sfoglia-con-verdure', t('Sfoglia dorata con verdure di stagione', 'Golden puff pastry with seasonal vegetables')],
+  ['galleria-4-cantina', t('La cantina dei vini del Passone', 'The Passone wine cellar')],
+  ['galleria-5-terrazza-sotto-il-tendone', t('Tavoli apparecchiati in terrazza sotto il tendone', 'Tables laid on the terrace under the awning')],
+  ['galleria-6-spaghetti-allo-scoglio', t('Spaghetti allo scoglio con scampi', 'Seafood spaghetti with scampi')],
 ];
 ---
 <Layout
-  title="Menù alla carta · Ristorante Passone · Montevecchia"
-  description="Il menù alla carta del Ristorante Passone a Montevecchia: piatti della tradizione brianzola e proposte di stagione, dagli antipasti ai dessert."
+  title={t("Menù alla carta · Ristorante Passone · Montevecchia", "À la carte menu · Ristorante Passone · Montevecchia")}
+  description={t("Il menù alla carta del Ristorante Passone a Montevecchia: piatti della tradizione brianzola e proposte di stagione, dagli antipasti ai dessert.", "The à la carte menu of Ristorante Passone in Montevecchia: traditional Brianza dishes and seasonal ideas, from starters to desserts.")}
   ogImage={HERO}
-  ogImageAlt="Coniglio al caffè con polenta rustica sul piatto del Passone"
+  ogImageAlt={t("Coniglio al caffè con polenta rustica sul piatto del Passone", "Rabbit with coffee and rustic polenta on a Passone plate")}
   preloadImage={HERO}
 >
   <Testata />
@@ -46,21 +50,21 @@ const galleria = [
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Menù alla carta</li></ol></nav>
-        <p class="occhiello">Menù alla carta · Piatti di stagione</p>
-        <h1>Il menù alla carta</h1>
-        <p class="t-lead">Il menù cambia con le stagioni: piatti della tradizione brianzola accanto a proposte più ricercate.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Menù alla carta", "À la carte menu")}</li></ol></nav>
+        <p class="occhiello">{t("Menù alla carta · Piatti di stagione", "À la carte menu · Seasonal dishes")}</p>
+        <h1>{t("Il menù alla carta", "The à la carte menu")}</h1>
+        <p class="t-lead">{t("Il menù cambia con le stagioni: piatti della tradizione brianzola accanto a proposte più ricercate.", "The menu changes with the seasons: traditional Brianza dishes alongside more refined ideas.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href={PRENOTA_HREF} data-traccia="prenota" data-posizione="hero">Prenota un tavolo</a>
+          <a class="btn" href={l(PRENOTA_HREF)} data-traccia="prenota" data-posizione="hero">{t("Prenota un tavolo", "Book a table")}</a>
         </div>
       </div>
       <picture>
         <source media="(max-width: 900px)" srcset={`${M}coniglio-al-caffe${N}-hero-mobile.webp`} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt="Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt={t("Coniglio al caffè con polenta rustica, sulla tavola apparecchiata del Passone", "Rabbit with coffee and rustic polenta, on a laid table at the Passone")} fetchpriority="high" />
       </picture>
     </section>
 
-    <nav class="portate-nav" aria-label="Portate del menù" data-portate-nav>
+    <nav class="portate-nav" aria-label={t("Portate del menù", "Menu courses")} data-portate-nav>
       <ul>
         {PORTATE.map((p, i) => <li><a href={`#${p.id}`} aria-current={i === 0 ? 'true' : undefined}>{p.titolo}</a></li>)}
       </ul>
@@ -84,20 +88,20 @@ const galleria = [
         </section>
       ))}
 
-      <p class="menu-carta__servizio">In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.</p>
+      <p class="menu-carta__servizio">{t("In assenza di prodotto fresco può essere servito un ottimo prodotto congelato.", "If fresh produce is not available, a high-quality frozen product may be served.")}</p>
 
-      <LegendaAllergeni numeri={PORTATE.flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
+      <LegendaAllergeni en={en} numeri={PORTATE.flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />
     </div>
 
     <section class="galleria sezione--cerimonie" aria-labelledby="titolo-galleria">
       <div class="galleria__testa">
         <div class="galleria__intestazione galleria__intestazione--sinistra">
-          <p class="occhiello">In sala</p>
-          <h2 id="titolo-galleria">I nostri piatti</h2>
+          <p class="occhiello">{t("In sala", "In the dining room")}</p>
+          <h2 id="titolo-galleria">{t("I nostri piatti", "Our dishes")}</h2>
         </div>
         <div class="frecce">
-          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label="Foto precedente"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-          <button class="freccia-tonda" type="button" data-galleria="1" aria-label="Foto successiva"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="-1" aria-label={t("Foto precedente", "Previous photo")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+          <button class="freccia-tonda" type="button" data-galleria="1" aria-label={t("Foto successiva", "Next photo")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
         </div>
       </div>
       <div class="galleria__corpo">

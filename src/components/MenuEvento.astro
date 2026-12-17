@@ -4,11 +4,15 @@
 // Con le stagioni: pillole «Autunno-inverno / Primavera-estate» che mostrano un gruppo alla volta
 // (senza JavaScript si vedono tutti). Card bianche con la testata lino, il medaglione con
 // l'iniziale e le portate al centro. Su mobile le card diventano un carosello coi pallini.
-import type { MenuEvento } from '../lib/menu-eventi';
+import { menuIn, type MenuEvento } from '../lib/menu-eventi';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props { titolo: string; menu: MenuEvento[]; occhiello?: string }
-const { titolo, menu, occhiello = 'Esempi di menù' } = Astro.props;
+const { titolo, occhiello = t('Esempi di menù', 'Sample menus') } = Astro.props;
+const menu = menuIn(Astro.props.menu, lg);
 
+const stagioneEn = (s: string) => ({ 'autunno-inverno': 'Autumn–winter', 'primavera-estate': 'Spring–summer' } as Record<string, string>)[s.toLowerCase()] ?? s;
 const stagioni = [...new Set(menu.map((m) => m.stagione))];
 const conStagioni = stagioni.length > 1 || stagioni[0] !== '';
 const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase() || 'tutto-l-anno'}`, menu: menu.filter((m) => m.stagione === s) }));
@@ -21,9 +25,9 @@ const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase
         <h2 id="menu-titolo">{titolo}</h2>
       </div>
       {conStagioni && gruppi.length > 1 && (
-        <div class="pillole" role="tablist" aria-label="Stagione del menù">
+        <div class="pillole" role="tablist" aria-label={t("Stagione del menù", "Menu season")}>
           {gruppi.map((g, i) => (
-            <button class="pillola" type="button" role="tab" id={`tab-${g.id}`} aria-controls={g.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-stagione={g.id}>{g.stagione}</button>
+            <button class="pillola" type="button" role="tab" id={`tab-${g.id}`} aria-controls={g.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-stagione={g.id}>{en ? stagioneEn(g.stagione) : g.stagione}</button>
           ))}
         </div>
       )}
@@ -33,7 +37,7 @@ const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase
         {g.menu.map((m) => (
           <li class="menu-evento">
             <div class="menu-evento__testa">
-              <p class="occhiello">{g.stagione ? `Menù ${g.stagione.toLowerCase()}` : 'Menù'}</p>
+              <p class="occhiello">{g.stagione ? (en ? `${stagioneEn(g.stagione)} menu` : `Menù ${g.stagione.toLowerCase()}`) : t('Menù', 'Menu')}</p>
               {m.lettera && (
                 <span class="menu-evento__medaglione" aria-hidden="true"><span>{m.lettera}</span></span>
               )}
@@ -51,7 +55,7 @@ const gruppi = stagioni.map((s) => ({ stagione: s, id: `stagione-${s.toLowerCase
         ))}
       </ul>
     ))}
-    <p class="eventi-menu__nota t-small">Sono esempi: il menù si sceglie e si adatta insieme, con attenzione ad allergie, bambini e scelte vegetariane.</p>
+    <p class="eventi-menu__nota t-small">{t("Sono esempi: il menù si sceglie e si adatta insieme, con attenzione ad allergie, bambini e scelte vegetariane.", "These are examples: we choose and adapt the menu together, taking care of allergies, children and vegetarian choices.")}</p>
   </section>
 )}
 

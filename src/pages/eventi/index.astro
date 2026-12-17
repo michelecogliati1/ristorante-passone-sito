@@ -11,26 +11,28 @@ import CardServizio from '../../components/CardServizio.astro';
 import SaleEvento from '../../components/SaleEvento.astro';
 import RichiestaEvento from '../../components/RichiestaEvento.astro';
 import { CONTATTI } from '../../data/contatti';
-import { TIPI_EVENTO, fotoEvento } from '../../data/eventi';
+import { tipiEvento, fotoEvento } from '../../data/eventi';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const HERO = fotoEvento('eventi', 'hero');
 
 const ragioni = [
-  { icona: 'coperto', titolo: 'Menù su misura', testo: 'Proposte di stagione, con attenzione ad allergie, bambini e scelte vegetariane.' },
-  { icona: 'persone', titolo: 'Sale per ogni gruppo', testo: 'Dalla saletta riservata alla sala grande, con terrazzini e portico.' },
-  { icona: 'luogo', titolo: 'Giardini nel Parco', testo: 'Aperitivi e rinfreschi all’aperto, nel verde della Valle del Curone.' },
-  { icona: 'calendario', titolo: 'Un solo referente', testo: 'Una persona segue la tua festa dalla richiesta al giorno dell’evento.' },
+  { icona: 'coperto', titolo: t('Menù su misura', 'Tailored menus'), testo: t('Proposte di stagione, con attenzione ad allergie, bambini e scelte vegetariane.', 'Seasonal proposals, taking care of allergies, children and vegetarian choices.') },
+  { icona: 'persone', titolo: t('Sale per ogni gruppo', 'Rooms for every group'), testo: t('Dalla saletta riservata alla sala grande, con terrazzini e portico.', 'From the private room to the large dining room, with terraces and portico.') },
+  { icona: 'luogo', titolo: t('Giardini nel Parco', 'Gardens in the Park'), testo: t('Aperitivi e rinfreschi all’aperto, nel verde della Valle del Curone.', 'Aperitifs and buffet receptions outdoors, among the greenery of the Valle del Curone.') },
+  { icona: 'calendario', titolo: t('Un solo referente', 'A single point of contact'), testo: t('Una persona segue la tua festa dalla richiesta al giorno dell’evento.', 'One person looks after your celebration from your enquiry to the day itself.') },
 ];
 
 const passi = [
-  ['Raccontaci la festa', 'Tipo di evento, data indicativa e numero di ospiti: dal modulo, al telefono o su WhatsApp.'],
-  ['Ricevi una proposta', 'Ti mandiamo al più presto i menù e la sala più adatti.'],
-  ['Vieni a trovarci', 'Visiti le sale, assaggi le proposte e confermiamo insieme i dettagli.'],
+  [t('Raccontaci la festa', 'Tell us about your celebration'), t('Tipo di evento, data indicativa e numero di ospiti: dal modulo, al telefono o su WhatsApp.', 'Type of event, approximate date and number of guests: through the form, by phone or on WhatsApp.')],
+  [t('Ricevi una proposta', 'Receive a proposal'), t('Ti mandiamo al più presto i menù e la sala più adatti.', 'We send you the most suitable menus and room as soon as possible.')],
+  [t('Vieni a trovarci', 'Come and see us'), t('Visiti le sale, assaggi le proposte e confermiamo insieme i dettagli.', 'Visit the rooms, taste our proposals and we confirm the details together.')],
 ];
 ---
 <Layout
-  title="Feste ed eventi · Ristorante Passone · Montevecchia, Parco del Curone"
-  description="Comunioni, cresime, battesimi, anniversari, lauree, compleanni e cene aziendali al Ristorante Passone di Montevecchia: menù su misura, sale e giardini nel Parco del Curone. Richiedi un preventivo."
+  title={t("Feste ed eventi · Ristorante Passone · Montevecchia, Parco del Curone", "Celebrations and events · Ristorante Passone · Montevecchia, Curone Park")}
+  description={t("Comunioni, cresime, battesimi, anniversari, lauree, compleanni e cene aziendali al Ristorante Passone di Montevecchia: menù su misura, sale e giardini nel Parco del Curone. Richiedi un preventivo.", "First Communions, Confirmations, christenings, anniversaries, graduations, birthdays and corporate dinners at Ristorante Passone in Montevecchia: tailored menus, rooms and gardens in the Curone Park. Request a quote.")}
   preloadImage={HERO}
 >
   <Testata />
@@ -38,45 +40,45 @@ const passi = [
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Eventi</li></ol></nav>
-        <p class="occhiello">Eventi e cerimonie</p>
-        <h1>Feste ed eventi al Passone</h1>
-        <p class="t-lead">Comunioni, battesimi, anniversari, lauree e cene aziendali: menù su misura, sale per ogni numero di ospiti e i giardini del Parco.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Eventi", "Events")}</li></ol></nav>
+        <p class="occhiello">{t("Eventi e cerimonie", "Events and ceremonies")}</p>
+        <h1>{t("Feste ed eventi al Passone", "Celebrations and events at the Passone")}</h1>
+        <p class="t-lead">{t("Comunioni, battesimi, anniversari, lauree e cene aziendali: menù su misura, sale per ogni numero di ospiti e i giardini del Parco.", "First Communions, christenings, anniversaries, graduations and corporate dinners: tailored menus, rooms for any number of guests and the gardens of the Park.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">Richiedi un preventivo</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">{t("Richiedi un preventivo", "Request a quote")}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
         <source media="(max-width: 900px)" srcset={fotoEvento('eventi', 'hero-mobile')} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="La confettata allestita in sala, con le calle e i vasi di confetti" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("La confettata allestita in sala, con le calle e i vasi di confetti", "The sugared almond table set up in the dining room, with calla lilies and jars of confetti")} fetchpriority="high" />
       </picture>
     </section>
 
     <section class="matrimoni-sezione eventi-tipi" aria-labelledby="tipi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Scegli la tua occasione</p>
-        <h2 id="tipi-titolo">Sette modi di festeggiare</h2>
+        <p class="occhiello">{t("Scegli la tua occasione", "Choose your occasion")}</p>
+        <h2 id="tipi-titolo">{t("Sette modi di festeggiare", "Seven ways to celebrate")}</h2>
       </div>
       <div class="griglia-card griglia-card--quattro">
-        {TIPI_EVENTO.map((t) => (
-          <CardServizio href={t.href} occhiello="Eventi" titolo={t.titolo} testo={t.testo} foto={t.foto} alt={t.alt} link={t.link} etichetta={t.avviso} />
+        {tipiEvento(lg).map((x) => (
+          <CardServizio href={x.href} occhiello={t("Eventi", "Events")} titolo={x.titolo} testo={x.testo} foto={x.foto} alt={x.alt} link={x.link} etichetta={x.avviso} />
         ))}
       </div>
     </section>
 
     <aside class="nota-servizio eventi-rimando" aria-labelledby="rimando-titolo">
       <div>
-        <h2 class="t-h3" id="rimando-titolo">Vi sposate?</h2>
-        <p>Il matrimonio ha una sezione dedicata: menù, allestimenti, intrattenimento e pernottamento.</p>
+        <h2 class="t-h3" id="rimando-titolo">{t("Vi sposate?", "Getting married?")}</h2>
+        <p>{t("Il matrimonio ha una sezione dedicata: menù, allestimenti, intrattenimento e pernottamento.", "Weddings have their own section: menus, styling, entertainment and accommodation.")}</p>
       </div>
-      <a class="btn btn--secondario" href="/matrimoni/">Vai ai matrimoni</a>
+      <a class="btn btn--secondario" href={l("/matrimoni/")}>{t("Vai ai matrimoni", "Go to weddings")}</a>
     </aside>
 
     <section class="matrimoni-sezione matrimoni-ragioni" aria-labelledby="ragioni-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Perché il Passone</p>
-        <h2 id="ragioni-titolo">Tutto in un posto solo</h2>
+        <p class="occhiello">{t("Perché il Passone", "Why the Passone")}</p>
+        <h2 id="ragioni-titolo">{t("Tutto in un posto solo", "Everything in one place")}</h2>
       </div>
       <ul class="ragioni">
         {ragioni.map((r) => (
@@ -93,8 +95,8 @@ const passi = [
 
     <section class="matrimoni-sezione matrimoni-passi eventi-passi" aria-labelledby="passi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Preventivo</p>
-        <h2 id="passi-titolo">Come funziona</h2>
+        <p class="occhiello">{t("Preventivo", "Quote")}</p>
+        <h2 id="passi-titolo">{t("Come funziona", "How it works")}</h2>
       </div>
       <ol class="passi passi--tre">
         {passi.map(([t, d], i) => (

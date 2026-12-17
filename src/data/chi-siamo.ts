@@ -5,24 +5,34 @@
 // Le foto delle sale vengono dalla cartella FOTO\Le Sale, una sottocartella per sala.
 // Testi delle sale ripresi e accorciati dal sito attuale (ristorantepassone.it/sala-*.htm).
 
+import { percorsoEn, type Lingua } from '../i18n/rotte';
+
 const C = '/img/chi-siamo/';
 const N = '-ristorante-passone-montevecchia.webp';
 export const fotoChiSiamo = (nome: string) => `${C}${nome}${N}`;
 export const AVVISO_FOTO = 'Placeholder da cambiare';
 
-export interface Foto { file: string; alt: string; avviso?: string }
+export interface Foto { file: string; alt: string; avviso?: string; altEn?: string }
 
 export interface Capitolo { slug: string; href: string; titolo: string; card: Foto }
 
-export const CAPITOLI: Capitolo[] = [
-  { slug: 'il-ristorante', titolo: 'Il ristorante', card: { file: 'il-ristorante-card', alt: 'L’ingresso del ristorante con lo scalone e il bancone' } },
-  { slug: 'la-storia', titolo: 'La storia', card: { file: 'la-storia-card', alt: 'La famiglia e la brigata del Passone in una foto in bianco e nero' } },
-  { slug: 'le-sale', titolo: 'Le sale', card: { file: 'le-sale-card', alt: 'Tavolo apparecchiato con le sedie rosse' } },
-  { slug: 'la-cucina', titolo: 'La cucina', card: { file: 'la-cucina-card', alt: 'Baccalà in crosta con verdure e salsa' } },
-  { slug: 'la-cantina', titolo: 'La cantina', card: { file: 'la-cantina-card', alt: 'La cantina con gli scaffali di bottiglie e il tavolo di degustazione' } },
-  { slug: 'il-parco-e-i-giardini', titolo: 'Il parco e i giardini', card: { file: 'il-parco-e-i-giardini-card', alt: 'Il prato del parco con la scalinata in pietra' } },
-  { slug: 'i-dintorni', titolo: 'I dintorni', card: { file: 'i-dintorni-card', alt: 'Il santuario di Montevecchia sulla collina, visto dall’alto' } },
-].map((c) => ({ ...c, href: `/chi-siamo/${c.slug}/` }));
+const CAPITOLI_TUTTI = [
+  { slug: 'il-ristorante', titolo: 'Il ristorante', card: { file: 'il-ristorante-card', alt: 'L’ingresso del ristorante con lo scalone e il bancone' }, en: { titolo: 'The restaurant', alt: 'The restaurant entrance with the staircase and the counter' } },
+  { slug: 'la-storia', titolo: 'La storia', card: { file: 'la-storia-card', alt: 'La famiglia e la brigata del Passone in una foto in bianco e nero' }, en: { titolo: 'Our story', alt: 'The Passone family and kitchen team in a black-and-white photo' } },
+  { slug: 'le-sale', titolo: 'Le sale', card: { file: 'le-sale-card', alt: 'Tavolo apparecchiato con le sedie rosse' }, en: { titolo: 'Our rooms', alt: 'A table laid with red chairs' } },
+  { slug: 'la-cucina', titolo: 'La cucina', card: { file: 'la-cucina-card', alt: 'Baccalà in crosta con verdure e salsa' }, en: { titolo: 'The kitchen', alt: 'Salt cod in a crust with vegetables and sauce' } },
+  { slug: 'la-cantina', titolo: 'La cantina', card: { file: 'la-cantina-card', alt: 'La cantina con gli scaffali di bottiglie e il tavolo di degustazione' }, en: { titolo: 'The wine cellar', alt: 'The cellar with its shelves of bottles and the tasting table' } },
+  { slug: 'il-parco-e-i-giardini', titolo: 'Il parco e i giardini', card: { file: 'il-parco-e-i-giardini-card', alt: 'Il prato del parco con la scalinata in pietra' }, en: { titolo: 'The park and gardens', alt: 'The park lawn with the stone steps' } },
+  { slug: 'i-dintorni', titolo: 'I dintorni', card: { file: 'i-dintorni-card', alt: 'Il santuario di Montevecchia sulla collina, visto dall’alto' }, en: { titolo: 'The surroundings', alt: 'The Montevecchia sanctuary on the hill, seen from above' } },
+];
+/** I sette capitoli nella lingua della pagina */
+export const capitoli = (lingua: Lingua = 'it'): Capitolo[] => CAPITOLI_TUTTI.map(({ en, ...c }) => {
+  const href = `/chi-siamo/${c.slug}/`;
+  return lingua === 'en'
+    ? { ...c, titolo: en.titolo, card: { ...c.card, alt: en.alt }, href: percorsoEn(href) }
+    : { ...c, href };
+});
+export const CAPITOLI = capitoli('it');
 
 export interface Sala {
   slug: string; href: string; nome: string;
@@ -33,7 +43,187 @@ export interface Sala {
   card: Foto;
 }
 
-export const SALE: Sala[] = [
+/** Testi inglesi delle sale (17/12/2026) */
+const SALE_EN: Record<string, Omit<Sala, 'slug' | 'href' | 'card'> & { alt: string }> = {
+  "sala-zodiaco": {
+    "nome": "Zodiac Room",
+    "titolo": "The Zodiac Room",
+    "sottotitolo": "Dinner beneath the signs of the Zodiac",
+    "introTitolo": "The first room you come to as you enter, with the zodiac painted on the ceiling.",
+    "introTesto": "Exposed brick, wooden beams and wrought iron around the zodiac signs by the artist Toppi. The windows open onto the portico.",
+    "numeri": [
+      [
+        "Ground floor",
+        "by the entrance"
+      ],
+      [
+        "Portico",
+        "direct access"
+      ],
+      [
+        "Ceiling",
+        "hand-painted"
+      ]
+    ],
+    "alt": "The Zodiac Room laid for dinner"
+  },
+  "sala-quattro-stagioni": {
+    "nome": "Four Seasons Room",
+    "titolo": "The Four Seasons Room",
+    "sottotitolo": "The bright heart of the restaurant",
+    "introTitolo": "The central hall, with the seasons painted on the ceiling.",
+    "introTesto": "The paintings tell the year of wheat and vine. The windows by the artist Grassi open onto the garden and fill the room with light.",
+    "numeri": [
+      [
+        "Central",
+        "the heart of the restaurant"
+      ],
+      [
+        "Windows",
+        "by the artist Grassi"
+      ],
+      [
+        "Garden",
+        "beneath the windows"
+      ]
+    ],
+    "alt": "The Four Seasons Room with laid tables"
+  },
+  "sala-torce": {
+    "nome": "Torch Room",
+    "titolo": "The Torch Room",
+    "sottotitolo": "The largest hall, beneath the roof",
+    "introTitolo": "On the top floor, beneath the roof beams, the largest hall in the Passone.",
+    "introTesto": "Wrought-iron torches, coats of arms painted on the central beam and two verandas overlooking the park: you can book the whole room or just part of it. It is the room for weddings and conferences.",
+    "numeri": [
+      [
+        "Top",
+        "floor"
+      ],
+      [
+        "Two",
+        "verandas over the park"
+      ],
+      [
+        "Banquets",
+        "weddings and conferences"
+      ]
+    ],
+    "alt": "The Torch Room with its long laid tables"
+  },
+  "sala-ovale": {
+    "nome": "Oval Room",
+    "titolo": "The Oval Room",
+    "sottotitolo": "The most intimate and private",
+    "introTitolo": "A single oval table for around ten guests, beneath a painted ceiling.",
+    "introTesto": "As in 19th-century villas, the painting on the ceiling echoes the shape of the table. Away from the main rooms, it suits private dinners and business meetings.",
+    "numeri": [
+      [
+        "10",
+        "guests or so"
+      ],
+      [
+        "Oval",
+        "a single table"
+      ],
+      [
+        "Private",
+        "away from the main rooms"
+      ]
+    ],
+    "alt": "The laid table in the Oval Room with red chairs"
+  },
+  "i-terrazzini": {
+    "nome": "The terraces",
+    "titolo": "The terraces",
+    "sottotitolo": "Summer dinners in the open air",
+    "introTitolo": "Two terraces overlooking the greenery of the garden.",
+    "introTesto": "In summer they are the place to dine outdoors, under the stars and by candlelight.",
+    "numeri": [
+      [
+        "Two",
+        "terraces"
+      ],
+      [
+        "Summer",
+        "dinners outdoors"
+      ],
+      [
+        "Garden",
+        "all around"
+      ]
+    ],
+    "alt": "Tables laid under parasols on the terrace"
+  },
+  "il-portico": {
+    "nome": "The portico",
+    "titolo": "The portico",
+    "sottotitolo": "Aperitifs and dinners beneath the arches",
+    "introTitolo": "On the ground floor, connected to the Zodiac Room.",
+    "introTesto": "Sheltered by the portico, aperitifs go ahead even when it rains, and in summer we serve lunch and dinner outdoors, among the wrought-iron lamps and the original well.",
+    "numeri": [
+      [
+        "Ground floor",
+        "beside the Zodiac"
+      ],
+      [
+        "Covered",
+        "even in the rain"
+      ],
+      [
+        "Well",
+        "the original one"
+      ]
+    ],
+    "alt": "The portico with laid tables"
+  },
+  "sala-conferenze": {
+    "nome": "Conference room",
+    "titolo": "The Conference Room",
+    "sottotitolo": "Meetings and business gatherings",
+    "introTitolo": "A meeting room beneath a 19th-century vault.",
+    "introTesto": "The original vault gives it excellent acoustics. Projector, flip chart and Wi-Fi. It is slightly apart from the restaurant, but connected: lunches and coffee breaks can be arranged even on the busiest days.",
+    "numeri": [
+      [
+        "Vault",
+        "from the 1800s"
+      ],
+      [
+        "Projector",
+        "flip chart and Wi-Fi"
+      ],
+      [
+        "Lunch",
+        "and coffee breaks"
+      ]
+    ],
+    "alt": "The conference room with its brick vault set up for a meeting"
+  },
+  "sala-fumatori": {
+    "nome": "Smoking room",
+    "titolo": "The Smoking Room",
+    "sottotitolo": "Cigars and spirits, at your leisure",
+    "introTitolo": "A warm, cosy little room for those who enjoy tobacco.",
+    "introTesto": "Thanks to the ventilation system you can smoke comfortably indoors, on chairs with hand-carved zodiac signs. Cuban and Dominican cigars from our collection, with rum and spirits from the grappa room.",
+    "numeri": [
+      [
+        "Ventilation",
+        "smoking indoors"
+      ],
+      [
+        "Cigars",
+        "Cuban and Dominican"
+      ],
+      [
+        "Grappa room",
+        "rum and spirits"
+      ]
+    ],
+    "alt": "The smoking room with the fireplace"
+  }
+};
+
+const SALE_TUTTE: Sala[] = [
   {
     slug: 'sala-zodiaco', nome: 'Sala Zodiaco', titolo: 'La sala dello Zodiaco', sottotitolo: 'Cena sotto i segni dello Zodiaco',
     introTitolo: 'La prima sala che si incontra entrando, con lo zodiaco dipinto sul soffitto.',
@@ -92,6 +282,13 @@ export const SALE: Sala[] = [
   },
 ].map((s) => ({ ...s, href: `/chi-siamo/le-sale/${s.slug}/` }));
 
+/** Le sale nella lingua della pagina */
+export const sale = (lingua: Lingua = 'it'): Sala[] => lingua === 'it' ? SALE_TUTTE : SALE_TUTTE.map((s) => {
+  const { alt, ...en } = SALE_EN[s.slug];
+  return { ...s, ...en, href: percorsoEn(s.href), card: { ...s.card, alt } };
+});
+export const SALE = sale('it');
+
 /** Foto delle sale dalla cartella FOTO\Le Sale (una cartella per sala, foto di Eugenio Luti,
  *  sistemate dall'utente il 16/12/2026). Hero: la foto più ampia della sala; galleria: le foto
  *  della sala, <slug>-01…NN (450×600), senza le foto troppo simili (17/12/2026); Conferenze e Fumatori tutte. */
@@ -99,9 +296,9 @@ const FOTO_SALA: Record<string, number> = {
   'sala-zodiaco': 6, 'sala-quattro-stagioni': 8, 'sala-torce': 9, 'sala-ovale': 5,
   'i-terrazzini': 7, 'il-portico': 7, 'sala-conferenze': 4, 'sala-fumatori': 6,
 };
-export const heroSala = (sala: Sala): Foto => ({ file: `${sala.slug}-hero`, alt: `${sala.titolo} del Ristorante Passone, apparecchiata` });
-export const galleriaSala = (sala: Sala): Foto[] =>
+export const heroSala = (sala: Sala, lingua: Lingua = 'it'): Foto => ({ file: `${sala.slug}-hero`, alt: lingua === 'en' ? `${sala.titolo} at Ristorante Passone, laid for a meal` : `${sala.titolo} del Ristorante Passone, apparecchiata` });
+export const galleriaSala = (sala: Sala, lingua: Lingua = 'it'): Foto[] =>
   Array.from({ length: FOTO_SALA[sala.slug] ?? 0 }, (_, i) => ({
     file: `${sala.slug}-${String(i + 1).padStart(2, '0')}`,
-    alt: `${sala.titolo}, foto ${i + 1} di ${FOTO_SALA[sala.slug]}`,
+    alt: lingua === 'en' ? `${sala.titolo}, photo ${i + 1} of ${FOTO_SALA[sala.slug]}` : `${sala.titolo}, foto ${i + 1} di ${FOTO_SALA[sala.slug]}`,
   }));

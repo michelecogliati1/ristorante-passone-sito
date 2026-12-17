@@ -3,21 +3,23 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="pernottamento" slug="suite-nuziale"
-  title="Suite nuziale alla Corte del Passone · Ristorante Passone · Montevecchia"
-  description="La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante: archi in pietra, affreschi e bagno con jacuzzi per due."
-  h1="Suite nuziale"
-  lead="Raffinato relax tra storia e benessere"
-  intro="La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante."
-  hero="suite-nuziale" heroAlt="La suite nuziale con la vasca idromassaggio sotto la volta affrescata"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Suite nuziale alla Corte del Passone · Ristorante Passone · Montevecchia", "Bridal suite at the Corte del Passone · Ristorante Passone · Montevecchia")}
+  description={t("La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante: archi in pietra, affreschi e bagno con jacuzzi per due.", "Your wedding night at the Corte del Passone, a short walk from the restaurant: stone arches, frescoes and a bathroom with a jacuzzi for two.")}
+  h1={t("Suite nuziale", "Bridal suite")}
+  lead={t("Raffinato relax tra storia e benessere", "Refined relaxation between history and wellbeing")}
+  intro={t("La prima notte da sposi alla Corte del Passone, a pochi passi dal ristorante.", "Your wedding night at the Corte del Passone, a short walk from the restaurant.")}
+  hero="suite-nuziale" heroAlt={t("La suite nuziale con la vasca idromassaggio sotto la volta affrescata", "The bridal suite with its whirlpool bath beneath the frescoed vault")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Tutti i dettagli della vostra suite nuziale" voci={[
-    { titolo: 'Letto matrimoniale', testo: 'Archi in pietra e affreschi attorno al letto matrimoniale.' },
-    { titolo: 'Bagno con jacuzzi', testo: 'Bagno privato con jacuzzi per due.' },
-    { titolo: 'Omaggio di benvenuto', testo: 'Bollicine e cioccolatini vi aspettano in camera.' },
-    { titolo: 'Colazione in camera', testo: 'Colazione in camera, su richiesta.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Tutti i dettagli della vostra suite nuziale", "Every detail of your bridal suite")} voci={[
+    { titolo: t('Letto matrimoniale', 'Double bed'), testo: t('Archi in pietra e affreschi attorno al letto matrimoniale.', 'Stone arches and frescoes around the double bed.') },
+    { titolo: t('Bagno con jacuzzi', 'Bathroom with jacuzzi'), testo: t('Bagno privato con jacuzzi per due.', 'A private bathroom with a jacuzzi for two.') },
+    { titolo: t('Omaggio di benvenuto', 'Welcome gift'), testo: t('Bollicine e cioccolatini vi aspettano in camera.', 'Bubbles and chocolates waiting in your room.') },
+    { titolo: t('Colazione in camera', 'Breakfast in your room'), testo: t('Colazione in camera, su richiesta.', 'Breakfast in your room, on request.') },
   ]} />
 </SottopaginaMatrimonio>

@@ -1,28 +1,30 @@
 ---
 // La cantina — Figma v2, «La cantina — Desktop» 199:20070 e «— Mobile» 199:20454.
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-cantina-tavolo', alt: 'La cantina e il tavolo di degustazione' },
-  { file: 'galleria-sassicaia', alt: 'Una cassa di Sassicaia e bottiglie di rosso' },
-  { file: 'galleria-cantina-scaffali', alt: 'Gli scaffali della cantina' },
-  { file: 'galleria-cantina-volta', alt: 'La cantina sotto la volta' },
-  { file: 'galleria-grappe', alt: 'Bottiglie di grappa della grapperia' },
-  { file: 'galleria-vini-bianchi', alt: 'Bottiglie di vino bianco' },
-  { file: 'galleria-passonino-funghi', alt: 'Il Passonino con funghi porcini' },
-  { file: 'galleria-passonino-bottiglie', alt: 'Le bottiglie di Passonino bianco e rosso' },
+  { file: 'galleria-cantina-tavolo', alt: t('La cantina e il tavolo di degustazione', 'The cellar and the tasting table') },
+  { file: 'galleria-sassicaia', alt: t('Una cassa di Sassicaia e bottiglie di rosso', 'A case of Sassicaia and bottles of red wine') },
+  { file: 'galleria-cantina-scaffali', alt: t('Gli scaffali della cantina', 'The cellar shelves') },
+  { file: 'galleria-cantina-volta', alt: t('La cantina sotto la volta', 'The cellar beneath the vault') },
+  { file: 'galleria-grappe', alt: t('Bottiglie di grappa della grapperia', 'Bottles of grappa from the grappa room') },
+  { file: 'galleria-vini-bianchi', alt: t('Bottiglie di vino bianco', 'Bottles of white wine') },
+  { file: 'galleria-passonino-funghi', alt: t('Il Passonino con funghi porcini', 'The Passonino with porcini mushrooms') },
+  { file: 'galleria-passonino-bottiglie', alt: t('Le bottiglie di Passonino bianco e rosso', 'Bottles of white and red Passonino') },
 ];
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="La cantina"
-  titolo="La cantina e la grappoteca del Passone"
-  sottotitolo="Un viaggio nel gusto tra vini e distillati"
-  descrizione="La cantina del Ristorante Passone: oltre 800 etichette, una grapperia con più di 200 distillati e il Passonino, il vino dell’azienda agricola di famiglia."
-  hero={{ file: 'la-cantina-hero', alt: 'Gli scaffali della cantina pieni di bottiglie' }}
-  introTitolo="Oltre 800 etichette e una grapperia con più di 200 distillati."
-  introTesto="Tra le bottiglie c’è il Passonino, bianco e rosso, il vino dell’azienda agricola di famiglia, venduto solo qui. Su richiesta, mini degustazioni in grapperia."
-  numeri={[['800+', 'etichette'], ['200+', 'grappe e distillati'], ['Passonino', 'il vino di casa']]}
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("La cantina", "The wine cellar")}
+  titolo={t("La cantina e la grappoteca del Passone", "The wine cellar and grappa room of the Passone")}
+  sottotitolo={t("Un viaggio nel gusto tra vini e distillati", "A journey of taste through wines and spirits")}
+  descrizione={t("La cantina del Ristorante Passone: oltre 800 etichette, una grapperia con più di 200 distillati e il Passonino, il vino dell’azienda agricola di famiglia.", "The Ristorante Passone wine cellar: more than 800 labels, a grappa room with over 200 spirits and the Passonino, the wine from the family farm.")}
+  hero={{ file: 'la-cantina-hero', alt: t('Gli scaffali della cantina pieni di bottiglie', 'The cellar shelves full of bottles') }}
+  introTitolo={t("Oltre 800 etichette e una grapperia con più di 200 distillati.", "More than 800 labels and a grappa room with over 200 spirits.")}
+  introTesto={t("Tra le bottiglie c’è il Passonino, bianco e rosso, il vino dell’azienda agricola di famiglia, venduto solo qui. Su richiesta, mini degustazioni in grapperia.", "Among the bottles is the Passonino, white and red, the wine from the family farm, sold only here. On request, short tastings in the grappa room.")}
+  numeri={[['800+', t('etichette', 'labels')], ['200+', t('grappe e distillati', 'grappas and spirits')], ['Passonino', t('il vino di casa', 'our house wine')]]}
   galleria={galleria}
   capitolo="la-cantina"
 />

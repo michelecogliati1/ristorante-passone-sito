@@ -10,25 +10,28 @@ import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import MenuSerata from '../../components/MenuSerata.astro';
-import { cantinaDi, giorno, heroDi, leggiSito, mese } from '../../lib/cene';
+import { cantinaDi, giorno, heroDi, inLingua, leggiSito, mese, prezzoEn } from '../../lib/cene';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const { slug = '' } = Astro.params;
 const d = await leggiSito();
-const p = d.passate.find((x) => x.slug === slug);
+const trovata = d.passate.find((x) => x.slug === slug);
+const p = trovata && inLingua({ ...trovata, prezzo: en ? prezzoEn(trovata.prezzo ?? '') : trovata.prezzo }, lg);
 if (!p || p.menu.length === 0) {
   // Foglio lento, serata tolta dall'archivio o senza menù: si torna alla pagina principale
-  return Astro.redirect('/cene-a-tema/', 302);
+  return Astro.redirect(l('/cene-a-tema/'), 302);
 }
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800');
 
-const prossima = d.serate[0] ?? null;
+const prossima = d.serate[0] ? inLingua(d.serate[0], lg) : null;
 const cantina = p.cantina ? { nome: p.cantina, logo: cantinaDi(p.cantina)?.logo ?? '' } : cantinaDi(p.nome);
 const HERO = heroDi(p);
-const cta = { testo: prossima ? 'Prossima serata' : 'Ricevi le anteprime', href: prossima ? '/cene-a-tema/#menu' : '/cene-a-tema/#anteprime' };
+const cta = { testo: prossima ? t('Prossima serata', 'Next evening') : t('Ricevi le anteprime', 'Get the previews'), href: prossima ? l('/cene-a-tema/#menu') : l('/cene-a-tema/#anteprime') };
 ---
 <Layout
-  title={`${p.nome} · Cena a tema${p.data ? ` di ${mese(p.data).toLowerCase()}` : ""} · Ristorante Passone`}
-  description={`Il menù e i vini della cena a tema «${p.nome}» del Ristorante Passone a Montevecchia. Scopri la prossima serata e ricevi le anteprime.`}
+  title={en ? `${p.nome} · Themed dinner${p.data ? `, ${mese(p.data, lg)}` : ''} · Ristorante Passone` : `${p.nome} · Cena a tema${p.data ? ` di ${mese(p.data).toLowerCase()}` : ""} · Ristorante Passone`}
+  description={t(`Il menù e i vini della cena a tema «${p.nome}» del Ristorante Passone a Montevecchia. Scopri la prossima serata e ricevi le anteprime.`, `The menu and wines of the themed dinner «${p.nome}» at Ristorante Passone in Montevecchia. Discover the next evening and get the previews.`)}
   ogImage={HERO}
   preloadImage={HERO}
 >
@@ -36,35 +39,35 @@ const cta = { testo: prossima ? 'Prossima serata' : 'Ricevi le anteprime', href:
   <main id="contenuto">
     <section class="cene-hero sezione--cerimonie">
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/cene-a-tema/">Cene a tema</a></li><li aria-current="page">{p.nome}</li></ol></nav>
-        <p class="occhiello">Serata passata{p.data && <> · {mese(p.data)}</>}</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li><a href={l("/cene-a-tema/")}>{t("Cene a tema", "Themed dinners")}</a></li><li aria-current="page">{p.nome}</li></ol></nav>
+        <p class="occhiello">{t('Serata passata', 'Past evening')}{p.data && <> · {mese(p.data, lg)}</>}</p>
         <h1>{p.nome}</h1>
         {p.descrizione && <p class="t-lead">{p.descrizione}</p>}
         <div class="gruppo-bottoni">
-          <a class="btn" href={prossima ? '/cene-a-tema/#menu' : '/cene-a-tema/'}>{prossima ? 'Scopri la prossima serata' : 'Le cene a tema'}</a>
-          <a class="btn btn--secondario" href="/cene-a-tema/#anteprime">Ricevi le anteprime</a>
+          <a class="btn" href={l(prossima ? '/cene-a-tema/#menu' : '/cene-a-tema/')}>{prossima ? t('Scopri la prossima serata', 'Discover the next evening') : t('Le cene a tema', 'The themed dinners')}</a>
+          <a class="btn btn--secondario" href={l("/cene-a-tema/#anteprime")}>{t("Ricevi le anteprime", "Get the previews")}</a>
         </div>
       </div>
-      <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt={`La cena a tema «${p.nome}» al Ristorante Passone`} fetchpriority="high" />
+      <img class="cene-hero__foto" src={HERO} width="1296" height="1120" alt={t(`La cena a tema «${p.nome}» al Ristorante Passone`, `The themed dinner «${p.nome}» at Ristorante Passone`)} fetchpriority="high" />
     </section>
 
     {p.menu.length > 0 && (
       <section class="cene-serata" aria-labelledby="titolo-menu">
         <header class="cene-serata__testa">
-          <p class="occhiello">Il menù della serata</p>
+          <p class="occhiello">{t("Il menù della serata", "The evening’s menu")}</p>
           <h2 id="titolo-menu">{p.nome}</h2>
-          {p.data && <p>{giorno(p.data)} {p.data.slice(0, 4)}{p.prezzo && <> · {p.prezzo}</>}</p>}
+          {p.data && <p>{giorno(p.data, lg)} {p.data.slice(0, 4)}{p.prezzo && <> · {p.prezzo}</>}</p>}
         </header>
         <div class="cene-serata__corpo">
           <MenuSerata menu={p.menu} />
-          <aside class="scheda-serata" aria-label="La prossima serata">
-            <p class="occhiello">{prossima ? 'La prossima serata' : 'Le prossime serate'}</p>
+          <aside class="scheda-serata" aria-label={t("La prossima serata", "The next evening")}>
+            <p class="occhiello">{prossima ? t('La prossima serata', 'The next evening') : t('Le prossime serate', 'The upcoming evenings')}</p>
             {prossima
-              ? <><p class="t-h4">{prossima.nome}</p><p>{giorno(prossima.data)}</p><a class="btn" href="/cene-a-tema/#menu">Scopri il menù e prenota</a></>
-              : <><p>Stiamo preparando la prossima cena a tema. Iscriviti alle anteprime per ricevere il menù prima di tutti.</p><a class="btn" href="/cene-a-tema/#anteprime">Ricevi le anteprime</a></>}
+              ? <><p class="t-h4">{prossima.nome}</p><p>{giorno(prossima.data, lg)}</p><a class="btn" href={l("/cene-a-tema/#menu")}>{t("Scopri il menù e prenota", "See the menu and book")}</a></>
+              : <><p>{t("Stiamo preparando la prossima cena a tema. Iscriviti alle anteprime per ricevere il menù prima di tutti.", "We are preparing the next themed dinner. Sign up for the previews to receive the menu before anyone else.")}</p><a class="btn" href={l("/cene-a-tema/#anteprime")}>{t("Ricevi le anteprime", "Get the previews")}</a></>}
             {cantina && (
               <div class="scheda-serata__vini">
-                <p class="occhiello">I vini della serata</p>
+                <p class="occhiello">{t("I vini della serata", "The evening’s wines")}</p>
                 {cantina.logo
                   ? <img class="logo-cantina" src={cantina.logo} width="200" height="80" alt={cantina.nome} loading="lazy" />
                   : <p class="logo-cantina logo-cantina--testo">{cantina.nome}</p>}
@@ -77,12 +80,12 @@ const cta = { testo: prossima ? 'Prossima serata' : 'Ricevi le anteprime', href:
 
     <section class="invito">
       <div class="fascia-cta sezione--scura">
-        <p class="occhiello">Cene a tema · Una sera al mese</p>
-        <h2>Scopri la prossima serata</h2>
-        <p class="t-lead">Ogni mese un tema e una cantina diversi. Guarda il menù della prossima cena a tema o iscriviti alle anteprime per riceverlo prima di tutti.</p>
+        <p class="occhiello">{t("Cene a tema · Una sera al mese", "Themed dinners · One evening a month")}</p>
+        <h2>{t("Scopri la prossima serata", "Discover the next evening")}</h2>
+        <p class="t-lead">{t("Ogni mese un tema e una cantina diversi. Guarda il menù della prossima cena a tema o iscriviti alle anteprime per riceverlo prima di tutti.", "Every month a different theme and winery. See the menu of the next themed dinner or sign up for the previews to receive it before anyone else.")}</p>
         <div class="fascia-cta__azioni">
-          <a class="btn" href="/cene-a-tema/">Prossima cena</a>
-          <a class="btn btn--secondario-scuro" href="/cene-a-tema/#anteprime">Ricevi le anteprime</a>
+          <a class="btn" href={l("/cene-a-tema/")}>{t("Prossima cena", "Next dinner")}</a>
+          <a class="btn btn--secondario-scuro" href={l("/cene-a-tema/#anteprime")}>{t("Ricevi le anteprime", "Get the previews")}</a>
         </div>
       </div>
     </section>

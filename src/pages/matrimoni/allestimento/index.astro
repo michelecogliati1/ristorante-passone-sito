@@ -1,15 +1,17 @@
 ---
 // Matrimoni · Allestimento — Figma v2, «Allestimento — Desktop» 211:26497 e «— Mobile» 211:26898.
 import PaginaCategoria from '../../../components/PaginaCategoria.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaCategoria
   id="allestimento"
-  title="Allestimento del matrimonio · Ristorante Passone · Montevecchia"
-  description="Sala, giardino, tavolo degli sposi, fiori, tableau, confettata e bomboniere: l’allestimento del vostro matrimonio al Ristorante Passone, nel Parco del Curone."
+  title={t("Allestimento del matrimonio · Ristorante Passone · Montevecchia", "Wedding styling · Ristorante Passone · Montevecchia")}
+  description={t("Sala, giardino, tavolo degli sposi, fiori, tableau, confettata e bomboniere: l’allestimento del vostro matrimonio al Ristorante Passone, nel Parco del Curone.", "Dining room, garden, top table, flowers, seating plan, sugared almonds and favours: styling your wedding at Ristorante Passone, in the Curone Park.")}
   hero="allestimento"
-  heroAlt="La tavolata imperiale apparecchiata in sala per un ricevimento di nozze"
-  lead="Sale, giardino e tavole vestite sul vostro stile."
-  intro="Fiori, tovagliato, tableau, confettata e bomboniere: scegliamo insieme ogni dettaglio, partendo dal tema del vostro matrimonio. Se lo desiderate, vi affianca una wedding planner di fiducia."
-  titoloServizi="Come vestiamo il vostro giorno"
+  heroAlt={t("La tavolata imperiale apparecchiata in sala per un ricevimento di nozze", "The long banquet table laid in the dining room for a wedding reception")}
+  lead={t("Sale, giardino e tavole vestite sul vostro stile.", "Rooms, garden and tables dressed in your style.")}
+  intro={t("Fiori, tovagliato, tableau, confettata e bomboniere: scegliamo insieme ogni dettaglio, partendo dal tema del vostro matrimonio. Se lo desiderate, vi affianca una wedding planner di fiducia.", "Flowers, linen, seating plan, sugared almonds and favours: we choose every detail together, starting from the theme of your wedding. If you wish, a trusted wedding planner can work alongside you.")}
+  titoloServizi={t("Come vestiamo il vostro giorno", "How we dress your day")}
   quattro
 />

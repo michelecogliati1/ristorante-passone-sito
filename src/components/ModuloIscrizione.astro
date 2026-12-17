@@ -7,52 +7,56 @@
 // (cene-a-tema, piede, popup) e finisce solo nei tag dell'email e nel dataLayer, mai dati personali.
 import { CONTATTI } from '../data/contatti';
 import { PREFERENZE } from '../lib/iscrizione';
+import { lingua } from '../i18n/rotte';
 
 interface Props { fonte?: 'cene-a-tema' | 'piede' | 'popup' | 'sito'; id?: string }
 const { fonte = 'sito', id = 'modulo-iscrizione' } = Astro.props;
 const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
+const { en, t, l } = lingua(Astro);
 ---
-<form class="modulo-iscrizione" id={id} data-iscrizione data-fonte={fonte} novalidate>
-  <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
+<form class="modulo-iscrizione" id={id} data-iscrizione data-fonte={fonte} data-lingua={en ? 'en' : 'it'} novalidate>
+  <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t('Campi obbligatori', 'Required fields')}</p>
   <div class="modulo-iscrizione__griglia">
     <div class="campo">
-      <label for={`${id}-nome`}>Nome <span class="obbligatorio" aria-hidden="true">*</span></label>
+      <label for={`${id}-nome`}>{t('Nome', 'First name')} <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-nome`} name="nome" type="text" autocomplete="given-name" maxlength="60" required />
-      <p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p>
+      <p class="campo__errore" data-errore="nome">{t('Scrivi il tuo nome.', 'Please enter your first name.')}</p>
     </div>
     <div class="campo">
-      <label for={`${id}-cognome`}>Cognome <span class="obbligatorio" aria-hidden="true">*</span></label>
+      <label for={`${id}-cognome`}>{t('Cognome', 'Surname')} <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-cognome`} name="cognome" type="text" autocomplete="family-name" maxlength="60" required />
-      <p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p>
+      <p class="campo__errore" data-errore="cognome">{t('Scrivi il tuo cognome.', 'Please enter your surname.')}</p>
     </div>
     <div class="campo">
       <label for={`${id}-email`}>Email <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required />
-      <p class="campo__errore" data-errore="email">Controlla l’indirizzo email.</p>
+      <p class="campo__errore" data-errore="email">{t('Controlla l’indirizzo email.', 'Please check your email address.')}</p>
     </div>
     <div class="campo">
-      <label for={`${id}-whatsapp`}>Cellulare WhatsApp <span class="obbligatorio" aria-hidden="true">*</span></label>
+      <label for={`${id}-whatsapp`}>{t('Cellulare WhatsApp', 'WhatsApp mobile number')} <span class="obbligatorio" aria-hidden="true">*</span></label>
       <input id={`${id}-whatsapp`} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="351 123 4567" required />
-      <p class="campo__errore" data-errore="whatsapp">Scrivi un cellulare, anche con il prefisso +39.</p>
+      <p class="campo__errore" data-errore="whatsapp">{t('Scrivi un cellulare, anche con il prefisso +39.', 'Please enter a mobile number, with the country code (e.g. +44).')}</p>
     </div>
   </div>
 
   <fieldset class="modulo-iscrizione__preferenze">
-    <legend>Cosa vuoi ricevere <span class="obbligatorio" aria-hidden="true">*</span></legend>
+    <legend>{t('Cosa vuoi ricevere', 'What would you like to receive')} <span class="obbligatorio" aria-hidden="true">*</span></legend>
     {PREFERENZE.map((p) => (
       <label class="scelta">
         <input type="checkbox" name="preferenze" value={p.attributo} checked={p.attributo === preselezionata} />
-        <span><strong>{p.etichetta}</strong> <span class="scelta__nota">{p.nota}</span></span>
+        <span><strong>{t(p.etichetta, p.etichettaEn)}</strong> <span class="scelta__nota">{t(p.nota, p.notaEn)}</span></span>
       </label>
     ))}
-    <p class="campo__errore" data-errore="preferenze">Scegli almeno un argomento.</p>
+    <p class="campo__errore" data-errore="preferenze">{t('Scegli almeno un argomento.', 'Please choose at least one topic.')}</p>
   </fieldset>
 
   <label class="scelta scelta--privacy">
     <input type="checkbox" name="privacy" required />
-    <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio. <span class="obbligatorio" aria-hidden="true">*</span></span>
+    {en
+      ? <span>I have read the <a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">privacy notice</a> and agree to receive the previews by email and WhatsApp. I can unsubscribe at any time. <span class="obbligatorio" aria-hidden="true">*</span></span>
+      : <span>Ho letto l’<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio. <span class="obbligatorio" aria-hidden="true">*</span></span>}
   </label>
-  <p class="campo__errore" data-errore="privacy">Serve il consenso per poterti scrivere.</p>
+  <p class="campo__errore" data-errore="privacy">{t('Serve il consenso per poterti scrivere.', 'We need your consent to write to you.')}</p>
 
   <!-- Trappola per i programmi automatici: le persone non la vedono -->
   <div class="modulo-iscrizione__trappola" aria-hidden="true">
@@ -60,28 +64,33 @@ const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
   </div>
 
   <div class="modulo-iscrizione__invio">
-    <button class="btn" type="submit">Iscriviti alle anteprime</button>
-    <p class="t-small">Ti mandiamo un’email per confermare: senza conferma non ti scriviamo.</p>
+    <button class="btn" type="submit" data-testo={t('Iscriviti alle anteprime', 'Subscribe to the previews')}>{t('Iscriviti alle anteprime', 'Subscribe to the previews')}</button>
+    <p class="t-small">{t('Ti mandiamo un’email per confermare: senza conferma non ti scriviamo.', 'We will send you an email to confirm: without confirmation we will not write to you.')}</p>
   </div>
   <div class="modulo-iscrizione__avviso" data-avviso role="alert" hidden>
     <p data-avviso-testo></p>
-    <p>Puoi anche chiamarci al <a href={CONTATTI.telefonoHref}>{CONTATTI.telefono}</a> o scriverci su <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener">WhatsApp</a>.</p>
+    <p>{t('Puoi anche chiamarci al', 'You can also call us on')} <a href={CONTATTI.telefonoHref}>{CONTATTI.telefono}</a> {t('o scriverci su', 'or message us on')} <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener">WhatsApp</a>.</p>
   </div>
 </form>
 
 <script is:inline>
   (function () {
-    var MESSAGGI = {
-      'non-configurato': 'Le iscrizioni non sono ancora attive su questo sito.',
-      invio: 'Non siamo riusciti a mandarti l’email di conferma. Riprova tra qualche minuto.',
-      campi: 'Controlla i campi segnati.',
-      rete: 'Sembra che la connessione si sia interrotta. Riprova.',
+    var TESTI = {
+      it: { 'non-configurato': 'Le iscrizioni non sono ancora attive su questo sito.',
+        invio: 'Non siamo riusciti a mandarti l’email di conferma. Riprova tra qualche minuto.',
+        campi: 'Controlla i campi segnati.', rete: 'Sembra che la connessione si sia interrotta. Riprova.',
+        attesa: 'Invio in corso…', grazie: '/grazie/iscrizione-cene-a-tema/' },
+      en: { 'non-configurato': 'Subscriptions are not active on this site yet.',
+        invio: 'We could not send you the confirmation email. Please try again in a few minutes.',
+        campi: 'Please check the highlighted fields.', rete: 'The connection seems to have dropped. Please try again.',
+        attesa: 'Sending…', grazie: '/en-gb/thank-you/previews-signup/' },
     };
     document.querySelectorAll('[data-iscrizione]').forEach(function (form) {
       if (form.dataset.pronto) return;
       form.dataset.pronto = '1';
       var bottone = form.querySelector('button[type=submit]');
       var avviso = form.querySelector('[data-avviso]');
+      var MESSAGGI = TESTI[form.dataset.lingua] || TESTI.it;
 
       function segna(campi) {
         form.querySelectorAll('[data-errore]').forEach(function (e) {
@@ -106,7 +115,7 @@ const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
         form.querySelectorAll('[name=preferenze]').forEach(function (c) { preferenze[c.value] = c.checked; });
         var dati = {
           nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, whatsapp: f.whatsapp.value,
-          preferenze: preferenze, privacy: f.privacy.checked, 'sito-web': f['sito-web'].value, fonte: form.dataset.fonte,
+          preferenze: preferenze, privacy: f.privacy.checked, 'sito-web': f['sito-web'].value, fonte: form.dataset.fonte, lingua: form.dataset.lingua,
         };
         // Controllo nel browser, lo stesso del server
         var campi = [];
@@ -120,21 +129,21 @@ const preselezionata = fonte === 'cene-a-tema' ? 'CENE_TEMA' : '';
         if (campi.length) return;
 
         bottone.disabled = true;
-        bottone.textContent = 'Invio in corso…';
+        bottone.textContent = MESSAGGI.attesa;
         fetch('/api/iscrizione/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
           .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
           .then(function (j) {
             if (j.ok) {
               // Il segno fa contare la richiesta una volta sola nella pagina di ringraziamento (piano §4)
               sessionStorage.setItem('iscrizione-cene', JSON.stringify({ fonte: form.dataset.fonte, email: dati.email.trim() }));
-              location.href = '/grazie/iscrizione-cene-a-tema/';
+              location.href = MESSAGGI.grazie;
               return;
             }
             if (j.errore === 'campi' && j.campi) segna(j.campi);
             mostra(j.errore);
           })
           .catch(function () { mostra('rete'); })
-          .finally(function () { bottone.disabled = false; bottone.textContent = 'Iscriviti alle anteprime'; });
+          .finally(function () { bottone.disabled = false; bottone.textContent = bottone.dataset.testo; });
       });
     });
   })();

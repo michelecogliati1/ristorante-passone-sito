@@ -3,21 +3,23 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="pernottamento" slug="alloggio-ospiti"
-  title="Alloggio per gli ospiti del matrimonio · Ristorante Passone · Montevecchia"
-  description="Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti del matrimonio che arrivano da lontano."
-  h1="Alloggio per gli ospiti"
-  lead="Soggiorni incantati nella Corte del Passone"
-  intro="Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti che arrivano da lontano."
-  hero="alloggio-ospiti" heroAlt="Il soggiorno dell’appartamento Malva alla Corte del Passone"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Alloggio per gli ospiti del matrimonio · Ristorante Passone · Montevecchia", "Accommodation for wedding guests · Ristorante Passone · Montevecchia")}
+  description={t("Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti del matrimonio che arrivano da lontano.", "The apartments of the Corte del Passone, a short walk from the restaurant, for wedding guests travelling from afar.")}
+  h1={t("Alloggio per gli ospiti", "Guest accommodation")}
+  lead={t("Soggiorni incantati nella Corte del Passone", "Enchanting stays at the Corte del Passone")}
+  intro={t("Gli appartamenti della Corte del Passone, a pochi passi dal ristorante, per gli ospiti che arrivano da lontano.", "The apartments of the Corte del Passone, a short walk from the restaurant, for guests travelling from afar.")}
+  hero="alloggio-ospiti" heroAlt={t("Il soggiorno dell’appartamento Malva alla Corte del Passone", "The living room of the Malva apartment at the Corte del Passone")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="I nostri appartamenti" voci={[
-    { titolo: 'Appartamento Malva', testo: 'Travi a vista e tessuti caldi.' },
-    { titolo: 'Appartamento Sambuco', testo: 'Colori solari e pavimenti in cotto.' },
-    { titolo: 'Appartamento Basilico', testo: 'Luminoso, con pareti verdi e cucina attrezzata.' },
-    { titolo: 'Appartamento Rosmarino', testo: 'Toni terracotta e soffitti alti con travi bianche.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("I nostri appartamenti", "Our apartments")} voci={[
+    { titolo: t('Appartamento Malva', 'Malva apartment'), testo: t('Travi a vista e tessuti caldi.', 'Exposed beams and warm fabrics.') },
+    { titolo: t('Appartamento Sambuco', 'Sambuco apartment'), testo: t('Colori solari e pavimenti in cotto.', 'Sunny colours and terracotta floors.') },
+    { titolo: t('Appartamento Basilico', 'Basilico apartment'), testo: t('Luminoso, con pareti verdi e cucina attrezzata.', 'Bright, with green walls and a fully equipped kitchen.') },
+    { titolo: t('Appartamento Rosmarino', 'Rosmarino apartment'), testo: t('Toni terracotta e soffitti alti con travi bianche.', 'Terracotta tones and high ceilings with white beams.') },
   ]} />
 </SottopaginaMatrimonio>

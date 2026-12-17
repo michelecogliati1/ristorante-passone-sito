@@ -3,21 +3,23 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="tavolo-degli-sposi"
-  title="Il tavolo degli sposi · Ristorante Passone · Montevecchia"
-  description="Il tavolo degli sposi al Ristorante Passone: posizione centrale, decorazioni nei colori delle nozze, centrotavola e sedute dedicate."
-  h1="Allestimento del tavolo degli sposi"
-  lead="Raffinatezza e intimità per il vostro giorno speciale"
-  intro="Il tavolo degli sposi: al centro della sala, al centro della festa."
-  hero="tavolo-degli-sposi-affresco" heroAlt="Il tavolo degli sposi con le sedie rosse sotto l’affresco"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Il tavolo degli sposi · Ristorante Passone · Montevecchia", "The top table · Ristorante Passone · Montevecchia")}
+  description={t("Il tavolo degli sposi al Ristorante Passone: posizione centrale, decorazioni nei colori delle nozze, centrotavola e sedute dedicate.", "The top table at Ristorante Passone: a central position, decorations in your wedding colours, a centrepiece and dedicated seating.")}
+  h1={t("Allestimento del tavolo degli sposi", "Styling the top table")}
+  lead={t("Raffinatezza e intimità per il vostro giorno speciale", "Elegance and intimacy for your special day")}
+  intro={t("Il tavolo degli sposi: al centro della sala, al centro della festa.", "The top table: at the centre of the room, at the centre of the party.")}
+  hero="tavolo-degli-sposi-affresco" heroAlt={t("Il tavolo degli sposi con le sedie rosse sotto l’affresco", "The top table with red chairs beneath the fresco")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta per il tavolo degli sposi" voci={[
-    { titolo: 'Posizione del tavolo', testo: 'In posizione centrale, comodo da raggiungere anche con l’abito da sposa.' },
-    { titolo: 'Decorazioni del tavolo degli sposi', testo: 'Decorazioni nei colori del matrimonio, eleganti e senza eccessi.' },
-    { titolo: 'Centrotavola sposi', testo: 'Si nota, ma non copre la vista sugli ospiti.' },
-    { titolo: 'Sedute degli sposi', testo: 'Sedute speciali per gli sposi, con dettagli floreali.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("La nostra proposta per il tavolo degli sposi", "Our proposal for the top table")} voci={[
+    { titolo: t('Posizione del tavolo', 'Position of the table'), testo: t('In posizione centrale, comodo da raggiungere anche con l’abito da sposa.', 'In a central position, easy to reach even in a wedding dress.') },
+    { titolo: t('Decorazioni del tavolo degli sposi', 'Top table decorations'), testo: t('Decorazioni nei colori del matrimonio, eleganti e senza eccessi.', 'Decorations in your wedding colours, elegant and understated.') },
+    { titolo: t('Centrotavola sposi', 'Top table centrepiece'), testo: t('Si nota, ma non copre la vista sugli ospiti.', 'It stands out, but does not block the view of your guests.') },
+    { titolo: t('Sedute degli sposi', 'Seating for the couple'), testo: t('Sedute speciali per gli sposi, con dettagli floreali.', 'Special seating for the couple, with floral details.') },
   ]} />
 </SottopaginaMatrimonio>

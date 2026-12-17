@@ -16,6 +16,8 @@ import Testata from './Testata.astro';
 import Piede from './Piede.astro';
 import { CONTATTI } from '../data/contatti';
 import { urlIubenda, type DocumentoLegale } from '../data/iubenda';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props { tipo: DocumentoLegale }
 const { tipo } = Astro.props;
@@ -23,18 +25,18 @@ const { tipo } = Astro.props;
 const TESTI = {
   privacy: {
     titolo: 'Privacy policy', etichetta: 'Privacy Policy',
-    lead: 'Come trattiamo i dati personali di chi visita il sito, prenota un tavolo o ci scrive per un evento.',
-    descrizione: 'Informativa privacy del Ristorante Passone di Montevecchia: quali dati raccogliamo, perché e come esercitare i tuoi diritti.',
+    lead: t('Come trattiamo i dati personali di chi visita il sito, prenota un tavolo o ci scrive per un evento.', 'How we handle the personal data of those who visit the website, book a table or write to us about an event.'),
+    descrizione: t('Informativa privacy del Ristorante Passone di Montevecchia: quali dati raccogliamo, perché e come esercitare i tuoi diritti.', 'Privacy notice of Ristorante Passone in Montevecchia: what data we collect, why, and how to exercise your rights.'),
   },
   cookie: {
     titolo: 'Cookie policy', etichetta: 'Cookie Policy',
-    lead: 'Quali cookie usa il sito, a cosa servono e come cambiare le tue scelte in qualsiasi momento.',
-    descrizione: 'Cookie policy del Ristorante Passone di Montevecchia: cookie tecnici e, solo con il tuo consenso, di misurazione.',
+    lead: t('Quali cookie usa il sito, a cosa servono e come cambiare le tue scelte in qualsiasi momento.', 'Which cookies the website uses, what they are for and how to change your choices at any time.'),
+    descrizione: t('Cookie policy del Ristorante Passone di Montevecchia: cookie tecnici e, solo con il tuo consenso, di misurazione.', 'Cookie policy of Ristorante Passone in Montevecchia: technical cookies and, only with your consent, analytics cookies.'),
   },
   termini: {
-    titolo: 'Termini e condizioni', etichetta: 'Termini e Condizioni',
-    lead: 'Le condizioni d’uso del sito e dei suoi moduli: prenotazioni, richieste di preventivo, iscrizione alle anteprime.',
-    descrizione: 'Termini e condizioni d’uso del sito del Ristorante Passone di Montevecchia.',
+    titolo: t('Termini e condizioni', 'Terms and conditions'), etichetta: t('Termini e Condizioni', 'Terms and Conditions'),
+    lead: t('Le condizioni d’uso del sito e dei suoi moduli: prenotazioni, richieste di preventivo, iscrizione alle anteprime.', 'The terms of use of the website and its forms: bookings, quote requests, sign-up to the previews.'),
+    descrizione: t('Termini e condizioni d’uso del sito del Ristorante Passone di Montevecchia.', 'Terms and conditions of use of the Ristorante Passone website in Montevecchia.'),
   },
 }[tipo];
 const documento = urlIubenda(tipo);
@@ -43,8 +45,8 @@ const documento = urlIubenda(tipo);
   <Testata />
   <main id="contenuto">
     <section class="legale" aria-labelledby="titolo-pagina">
-      <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">{TESTI.titolo}</li></ol></nav>
-      <p class="occhiello">Informazioni legali</p>
+      <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{TESTI.titolo}</li></ol></nav>
+      <p class="occhiello">{t("Informazioni legali", "Legal information")}</p>
       <h1 id="titolo-pagina">{TESTI.titolo}</h1>
       <p class="t-lead">{TESTI.lead}</p>
 
@@ -96,7 +98,7 @@ const documento = urlIubenda(tipo);
           </script>
         </>
       ) : (
-        <p>Il documento è in preparazione. Nel frattempo, per qualsiasi domanda sui tuoi dati scrivici a <a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a>.</p>
+        <p>{t("Il documento è in preparazione. Nel frattempo, per qualsiasi domanda sui tuoi dati scrivici a", "The document is being prepared. In the meantime, for any question about your data, write to us at")} <a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a>.</p>
       )}
 
       <p class="t-small">Titolare: {CONTATTI.legale.replace(/^© \d{4} /, '')}, {CONTATTI.via}, {CONTATTI.citta}. Per domande sui tuoi dati: <a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a>.</p>

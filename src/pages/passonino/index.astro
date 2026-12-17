@@ -6,6 +6,8 @@ import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import FasciaCta from '../../components/FasciaCta.astro';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 // Numero cambiato il 14/12/2026: lo stesso per telefono e WhatsApp
 const TEL = '+39 350 970 1649';
@@ -15,8 +17,8 @@ const EMAIL = 'info@aziendaagricolapassonino.it';
 const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecchia-hero.webp';
 ---
 <Layout
-  title="Agriturismo Passonino · Montevecchia · Il mondo Passone"
-  description="L’Agriturismo Passonino è l’azienda agricola della famiglia Passone a Montevecchia: campagna, vigne e cavalli, poco distante dal Ristorante Passone."
+  title={t("Agriturismo Passonino · Montevecchia · Il mondo Passone", "Agriturismo Passonino · Montevecchia · The Passone world")}
+  description={t("L’Agriturismo Passonino è l’azienda agricola della famiglia Passone a Montevecchia: campagna, vigne e cavalli, poco distante dal Ristorante Passone.", "Agriturismo Passonino is the Passone family’s farm in Montevecchia: countryside, vineyards and horses, a short distance from Ristorante Passone.")}
   preloadImage={FOTO}
 >
   <Testata />
@@ -24,33 +26,33 @@ const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecch
 
     <section class="cene-hero sezione--cerimonie">
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li>Strutture</li><li aria-current="page">Agriturismo Passonino</li></ol></nav>
-        <p class="occhiello">Il mondo Passone · Montevecchia</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li>{t("Strutture", "Places to stay")}</li><li aria-current="page">Agriturismo Passonino</li></ol></nav>
+        <p class="occhiello">{t("Il mondo Passone · Montevecchia", "The Passone world · Montevecchia")}</p>
         <h1>Agriturismo Passonino</h1>
-        <p class="t-lead">Poco distante dal ristorante, l’azienda agricola di famiglia: campagna, vigne e cavalli nel paesaggio di Montevecchia.</p>
+        <p class="t-lead">{t("Poco distante dal ristorante, l’azienda agricola di famiglia: campagna, vigne e cavalli nel paesaggio di Montevecchia.", "A short distance from the restaurant, the family farm: countryside, vineyards and horses in the Montevecchia landscape.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="hero">Chiama il Passonino</a>
-          <a class="btn btn--secondario" href="#prima-di-andare">Prima di andare</a>
+          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="hero">{t("Chiama il Passonino", "Call the Passonino")}</a>
+          <a class="btn btn--secondario" href="#prima-di-andare">{t("Prima di andare", "Before you go")}</a>
         </div>
       </div>
-      <picture><img class="cene-hero__foto" src={FOTO} width="1080" height="608" alt="Passeggiata a cavallo nei prati del Passonino" fetchpriority="high" /></picture>
+      <picture><img class="cene-hero__foto" src={FOTO} width="1080" height="608" alt={t("Passeggiata a cavallo nei prati del Passonino", "A horse ride through the meadows of the Passonino")} fetchpriority="high" /></picture>
     </section>
 
     <section class="passonino-intro">
-      <h2>La campagna del Passone</h2>
-      <p class="t-lead">Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.</p>
+      <h2>{t("La campagna del Passone", "The Passone countryside")}</h2>
+      <p class="t-lead">{t("Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.", "The Passonino is the farming side of the family story: here the Passone tale leaves the table and returns to vineyards, fields and horses. The farm stay and horse riding follow the calendar and the seasons.")}</p>
     </section>
 
     <section class="invito" id="prima-di-andare">
       <FasciaCta
-        occhiello="Prima di andare"
-        titolo="Chiama il Passonino"
-        testo={`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}, anche su WhatsApp, oppure ${EMAIL}.`}
+        occhiello={t("Prima di andare", "Before you go")}
+        titolo={t("Chiama il Passonino", "Call the Passonino")}
+        testo={t(`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}, anche su WhatsApp, oppure ${EMAIL}.`, `Activities change during the year: for availability, access and up-to-date directions, please contact the farm directly. Via Passone, 23874 Montevecchia (LC) · ${TEL}, also on WhatsApp, or ${EMAIL}.`)}
       >
         <Fragment slot="azioni">
-          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">Chiama il Passonino</a>
-          <a class="btn btn--secondario-scuro" href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="fascia-cta">Scrivi su WhatsApp</a>
-          <a class="btn btn--secondario-scuro" href={`mailto:${EMAIL}`} data-traccia="email_passonino" data-posizione="fascia-cta">Scrivi un’email</a>
+          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">{t("Chiama il Passonino", "Call the Passonino")}</a>
+          <a class="btn btn--secondario-scuro" href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="fascia-cta">{t("Scrivi su WhatsApp", "Message on WhatsApp")}</a>
+          <a class="btn btn--secondario-scuro" href={`mailto:${EMAIL}`} data-traccia="email_passonino" data-posizione="fascia-cta">{t("Scrivi un’email", "Send an email")}</a>
         </Fragment>
       </FasciaCta>
     </section>

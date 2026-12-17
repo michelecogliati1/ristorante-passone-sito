@@ -3,18 +3,20 @@
 // tre card come nei frame, su mobile carosello coi pallini.
 import CardServizio from './CardServizio.astro';
 import { altriEventi } from '../data/eventi';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props { slug: string }
-const voci = altriEventi(Astro.props.slug);
+const voci = altriEventi(Astro.props.slug, lg);
 ---
 <section class="altre-categorie" aria-labelledby="altri-eventi-titolo">
   <div class="altre-categorie__testa">
-    <p class="occhiello">Festeggia con noi</p>
-    <h2 id="altri-eventi-titolo">Altri eventi al Passone</h2>
+    <p class="occhiello">{t("Festeggia con noi", "Celebrate with us")}</p>
+    <h2 id="altri-eventi-titolo">{t("Altri eventi al Passone", "More events at the Passone")}</h2>
   </div>
   <div class="griglia-card">
     {voci.map((v) => (
-      <CardServizio href={v.href} occhiello="Eventi" titolo={v.titolo} testo={v.testo} foto={v.foto} alt={v.alt} link="Scopri" etichetta={v.avviso} />
+      <CardServizio href={v.href} occhiello={t("Eventi", "Events")} titolo={v.titolo} testo={v.testo} foto={v.foto} alt={v.alt} link={t("Scopri", "Discover")} etichetta={v.avviso} />
     ))}
   </div>
 </section>

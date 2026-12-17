@@ -3,28 +3,31 @@
 // Le otto sale in card; ognuna ha la sua pagina (le-sale/[sala]).
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
 import CardServizio from '../../../components/CardServizio.astro';
-import { SALE, fotoChiSiamo } from '../../../data/chi-siamo';
+import { sale, fotoChiSiamo } from '../../../data/chi-siamo';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
+const SALE = sale(lg);
 const galleria = SALE.map((s) => ({ file: `galleria-${s.slug}`, alt: s.card.alt }));
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="Le sale"
-  titolo="Le sale del Ristorante Passone"
-  sottotitolo="Spazi intimi a sale conferenze: versatilità per eventi su misura"
-  descrizione="Le sale del Ristorante Passone di Montevecchia: Zodiaco, Quattro Stagioni, Torce, Ovale, i terrazzini, il portico, la sala conferenze e la sala fumatori."
-  hero={{ file: 'le-sale-hero', alt: 'Una sala del Passone con le tavolate apparecchiate e le travi dipinte' }}
-  introTitolo="Sale diverse per ogni occasione, dalla cena per due al convegno."
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("Le sale", "Our rooms")}
+  titolo={t("Le sale del Ristorante Passone", "The rooms of Ristorante Passone")}
+  sottotitolo={t("Spazi intimi a sale conferenze: versatilità per eventi su misura", "From intimate spaces to conference rooms: versatility for tailored events")}
+  descrizione={t("Le sale del Ristorante Passone di Montevecchia: Zodiaco, Quattro Stagioni, Torce, Ovale, i terrazzini, il portico, la sala conferenze e la sala fumatori.", "The rooms of Ristorante Passone in Montevecchia: Zodiac, Four Seasons, Torch, Oval, the terraces, the portico, the conference room and the smoking room.")}
+  hero={{ file: 'le-sale-hero', alt: t('Una sala del Passone con le tavolate apparecchiate e le travi dipinte', 'A Passone dining room with laid tables and painted beams') }}
+  introTitolo={t("Sale diverse per ogni occasione, dalla cena per due al convegno.", "Different rooms for every occasion, from dinner for two to a conference.")}
   galleria={galleria}
   capitolo="le-sale"
 >
   <section class="matrimoni-sezione" aria-labelledby="sale-titolo">
     <div class="matrimoni-sezione__testa">
-      <p class="occhiello">Spazi per ogni occasione</p>
-      <h2 id="sale-titolo">Le nostre sale</h2>
+      <p class="occhiello">{t("Spazi per ogni occasione", "Spaces for every occasion")}</p>
+      <h2 id="sale-titolo">{t("Le nostre sale", "Our rooms")}</h2>
     </div>
     <div class="griglia-card griglia-card--quattro">
-      {SALE.map((s) => <CardServizio href={s.href} occhiello="Le sale" titolo={s.nome} foto={fotoChiSiamo(s.card.file)} alt={s.card.alt} />)}
+      {SALE.map((s) => <CardServizio href={s.href} occhiello={t("Le sale", "Our rooms")} titolo={s.nome} foto={fotoChiSiamo(s.card.file)} alt={s.card.alt} />)}
     </div>
   </section>
 </PaginaChiSiamo>

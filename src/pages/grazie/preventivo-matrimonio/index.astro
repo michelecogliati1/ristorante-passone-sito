@@ -6,21 +6,23 @@ import Layout from '../../../layouts/Layout.astro';
 import Testata from '../../../components/Testata.astro';
 import Piede from '../../../components/Piede.astro';
 import { CONTATTI } from '../../../data/contatti';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
-<Layout title="Richiesta ricevuta · Matrimoni · Ristorante Passone" description="Abbiamo ricevuto la tua richiesta di appuntamento per il matrimonio al Ristorante Passone." noindex>
+<Layout title={t("Richiesta ricevuta · Matrimoni · Ristorante Passone", "Request received · Weddings · Ristorante Passone")} description={t("Abbiamo ricevuto la tua richiesta di appuntamento per il matrimonio al Ristorante Passone.", "We have received your wedding appointment request at Ristorante Passone.")} noindex>
   <Testata />
   <main id="contenuto">
     <section class="grazie">
-      <p class="occhiello">Matrimoni al Passone</p>
-      <h1>Abbiamo ricevuto la tua richiesta</h1>
-      <p class="t-lead">Grazie! Ti ricontattiamo noi a breve per fissare la visita a sale e giardini. <span data-conferma>Ti abbiamo mandato anche un’email di riepilogo.</span></p>
+      <p class="occhiello">{t("Matrimoni al Passone", "Weddings at the Passone")}</p>
+      <h1>{t("Abbiamo ricevuto la tua richiesta", "We have received your request")}</h1>
+      <p class="t-lead">{t("Grazie! Ti ricontattiamo noi a breve per fissare la visita a sale e giardini.", "Thank you! We will be in touch shortly to arrange your visit to the rooms and gardens.")} <span data-conferma>{t("Ti abbiamo mandato anche un’email di riepilogo.", "We have also sent you a summary by email.")}</span></p>
       <ul class="grazie__note">
-        <li>Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».</li>
-        <li>Per qualsiasi cosa chiamaci al {CONTATTI.telefono} o scrivici su WhatsApp.</li>
+        <li>{t("Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».", "Can’t find the email? Check your spam folder or the «Promotions» tab too.")}</li>
+        <li>{t("Per qualsiasi cosa chiamaci al", "For anything at all, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp.", "or message us on WhatsApp.")}</li>
       </ul>
       <div class="gruppo-bottoni">
-        <a class="btn" href="/matrimoni/">Torna ai matrimoni</a>
-        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">Scrivici su WhatsApp</a>
+        <a class="btn" href={l("/matrimoni/")}>{t("Torna ai matrimoni", "Back to weddings")}</a>
+        <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="grazie">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
       </div>
     </section>
   </main>

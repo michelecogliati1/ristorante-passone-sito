@@ -3,20 +3,22 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="intrattenimento" slug="animatore-per-bambini"
-  title="Animazione per bambini al matrimonio · Ristorante Passone · Montevecchia"
-  description="Animatori esperti e uno spazio tutto per i bambini: laboratori, cacce al tesoro e magia mentre i grandi festeggiano."
-  h1="Animazione per bambini al matrimonio"
-  lead="Gioia e divertimento per i piccoli ospiti"
-  intro="Mentre i grandi festeggiano, i bambini giocano: animatori esperti, in uno spazio tutto loro."
-  hero="animatore-per-bambini" heroAlt="Bambini col viso truccato alla festa"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Animazione per bambini al matrimonio · Ristorante Passone · Montevecchia", "Children’s entertainment at your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Animatori esperti e uno spazio tutto per i bambini: laboratori, cacce al tesoro e magia mentre i grandi festeggiano.", "Experienced entertainers and a space just for children: workshops, treasure hunts and magic while the grown-ups celebrate.")}
+  h1={t("Animazione per bambini al matrimonio", "Children’s entertainment at your wedding")}
+  lead={t("Gioia e divertimento per i piccoli ospiti", "Joy and fun for your youngest guests")}
+  intro={t("Mentre i grandi festeggiano, i bambini giocano: animatori esperti, in uno spazio tutto loro.", "While the grown-ups celebrate, the children play: experienced entertainers, in a space all of their own.")}
+  hero="animatore-per-bambini" heroAlt={t("Bambini col viso truccato alla festa", "Children with painted faces at the party")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Le nostre proposte di animazione per bambini" voci={[
-    { titolo: 'Animatore A: creatività e fantasia', testo: 'Laboratori, burattini e giochi creativi.', segnala: 'Animatore da identificare' },
-    { titolo: 'Animatore B: energia e avventura', testo: 'Cacce al tesoro, sport e balli all’aperto.', segnala: 'Animatore da identificare' },
-    { titolo: 'Prestigiatore illusionista: il mondo dell’incredibile', testo: 'Uno spettacolo di magia per bambini e adulti.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Le nostre proposte di animazione per bambini", "Our children’s entertainment ideas")} voci={[
+    { titolo: t('Animatore A: creatività e fantasia', 'Entertainer A: creativity and imagination'), testo: t('Laboratori, burattini e giochi creativi.', 'Workshops, puppets and creative games.'), segnala: 'Animatore da identificare' },
+    { titolo: t('Animatore B: energia e avventura', 'Entertainer B: energy and adventure'), testo: t('Cacce al tesoro, sport e balli all’aperto.', 'Treasure hunts, sport and outdoor dancing.'), segnala: 'Animatore da identificare' },
+    { titolo: t('Prestigiatore illusionista: il mondo dell’incredibile', 'Magician and illusionist: the world of the incredible'), testo: t('Uno spettacolo di magia per bambini e adulti.', 'A magic show for children and adults alike.') },
   ]} />
 </SottopaginaMatrimonio>

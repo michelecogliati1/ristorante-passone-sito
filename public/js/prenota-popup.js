@@ -16,6 +16,10 @@
   if (!popup || !serata || typeof popup.showModal !== 'function') return;
 
   var q = function (s) { return popup.querySelector(s); };
+  // Pagine /en-gb/: testi in inglese (17/12/2026)
+  var EN = document.documentElement.lang === 'en-GB';
+  var T = function (it, en) { return EN ? en : it; };
+  var pers = function (n) { return n + (EN ? (n === 1 ? ' person' : ' people') : (n === 1 ? ' persona' : ' persone')); };
   var form = q('[data-modulo-prenota]');
   var stato = { persone: 2, max: serata.maxPersone || 10, inInvio: false };
 
@@ -53,19 +57,19 @@
   function applica(s) {
     serata.disponibilita = s.disponibilita; serata.postiOnline = s.postiOnline;
     var aperta = prenotabile(s);
-    var testo = s.disponibilita === 'pochi' ? 'Restano ' + s.postiOnline + (s.postiOnline === 1 ? ' posto online' : ' posti online')
-      : s.disponibilita === 'completa' ? 'Serata al completo'
-      : s.disponibilita === 'telefono' ? 'Posti online esauriti: prenota al telefono o su WhatsApp' : '';
+    var testo = s.disponibilita === 'pochi' ? T('Restano ' + s.postiOnline + (s.postiOnline === 1 ? ' posto online' : ' posti online'), (s.postiOnline === 1 ? 'Only 1 place left online' : 'Only ' + s.postiOnline + ' places left online'))
+      : s.disponibilita === 'completa' ? T('Serata al completo', 'Fully booked')
+      : s.disponibilita === 'telefono' ? T('Posti online esauriti: prenota al telefono o su WhatsApp', 'No places left online: book by phone or on WhatsApp') : '';
     document.querySelectorAll('[data-posti]').forEach(function (n) { n.textContent = testo; n.hidden = !testo; });
     q('[data-solo-telefono]').hidden = aperta;
     form.hidden = !aperta;
     // Posti online finiti: i bottoni della pagina aprono sempre il popup, che al posto del modulo
     // mostra telefono e WhatsApp. Testi corti: quello in testata resta «Prenota» e sta su una riga.
     if (!aperta) {
-      q('[data-passo-titolo]').textContent = 'Prenota';
+      q('[data-passo-titolo]').textContent = T('Prenota', 'Book');
       document.querySelectorAll('a[href$="#prenota"]').forEach(function (a) {
         if (popup.contains(a)) return;
-        a.textContent = a.closest('.testata') ? 'Prenota' : 'Prenota al telefono o su WhatsApp';
+        a.textContent = a.closest('.testata') ? T('Prenota', 'Book') : T('Prenota al telefono o su WhatsApp', 'Book by phone or on WhatsApp');
       });
     }
     stato.max = aperta ? (s.maxPersone || 10) : 10;
@@ -92,8 +96,8 @@
     q('[data-meno]').disabled = stato.persone <= 1;
     q('[data-piu]').disabled = stato.persone >= stato.max;
     q('[data-persone-aiuto]').textContent = stato.persone >= stato.max && stato.max < 10
-      ? 'Online restano ' + stato.max + (stato.max === 1 ? ' posto' : ' posti') + '. Per più persone chiamaci.'
-      : 'Fino a ' + stato.max + ' persone online. Per gruppi più grandi chiamaci.';
+      ? T('Online restano ' + stato.max + (stato.max === 1 ? ' posto' : ' posti') + '. Per più persone chiamaci.', (stato.max === 1 ? 'Only 1 place' : 'Only ' + stato.max + ' places') + ' left online. For more people please call us.')
+      : T('Fino a ' + stato.max + ' persone online. Per gruppi più grandi chiamaci.', 'Up to ' + stato.max + ' people online. For larger groups please call us.');
   }
   q('[data-meno]').addEventListener('click', function () { if (stato.persone > 1) { stato.persone--; aggiornaPersone(); aggiornaDomande(); } });
   q('[data-piu]').addEventListener('click', function () { if (stato.persone < stato.max) { stato.persone++; aggiornaPersone(); aggiornaDomande(); } });
@@ -108,8 +112,9 @@
     q('[data-chiusura]').hidden = si.length > 0;
     if (si.length) {
       var wa = q('[data-wa-richiesta]'), base = wa.getAttribute('href').split('?')[0];
-      wa.setAttribute('href', base + '?text=' + encodeURIComponent('Ciao, vorrei prenotare per la cena a tema «' + serata.nome + '» di ' +
-        serata.quando.toLowerCase() + ' per ' + stato.persone + (stato.persone === 1 ? ' persona' : ' persone') + '. Al tavolo abbiamo: ' + si.join(', ') + '.'));
+      wa.setAttribute('href', base + '?text=' + encodeURIComponent(EN
+        ? 'Hello, I would like to book the themed dinner «' + serata.nome + '» on ' + serata.quando + ' for ' + pers(stato.persone) + '. At our table we have: ' + si.join(', ') + '.'
+        : 'Ciao, vorrei prenotare per la cena a tema «' + serata.nome + '» di ' + serata.quando.toLowerCase() + ' per ' + pers(stato.persone) + '. Al tavolo abbiamo: ' + si.join(', ') + '.'));
     }
   }
   domande.forEach(function (d) { d.addEventListener('change', aggiornaDomande); });
@@ -153,9 +158,9 @@
     if (campi.length) return;
 
     var bottone = form.querySelector('button[type=submit]');
-    stato.inInvio = true; bottone.disabled = true; bottone.textContent = 'Invio in corso…';
+    stato.inInvio = true; bottone.disabled = true; bottone.textContent = T('Invio in corso…', 'Sending…');
     var attesa = setTimeout(function () {
-      q('[data-attesa]').textContent = 'Stiamo registrando la prenotazione e inviando l’email di conferma: può richiedere fino a 20 secondi. Non chiudere la pagina.';
+      q('[data-attesa]').textContent = T('Stiamo registrando la prenotazione e inviando l’email di conferma: può richiedere fino a 20 secondi. Non chiudere la pagina.', 'We are recording your booking and sending the confirmation email: it can take up to 20 seconds. Please do not close the page.');
     }, 4000);
     var dati = {
       serata: serata.codice,
@@ -171,19 +176,19 @@
       .then(function (esito) {
         clearTimeout(attesa);
         if (esito && esito.ok) return conferma(dati, esito);
-        errore(esito && esito.messaggio || 'Non siamo riusciti a registrare la prenotazione. Riprova tra poco o chiamaci.');
+        errore(EN ? 'We could not record your booking. Please try again shortly or call us.' : (esito && esito.messaggio || 'Non siamo riusciti a registrare la prenotazione. Riprova tra poco o chiamaci.'));
         riattiva();
       })
       .catch(function () {
         clearTimeout(attesa);
-        errore('La connessione si è interrotta. Controlla la tua email: se è arrivata la conferma, la prenotazione è fatta. Altrimenti riprova: non verrà registrata due volte.');
+        errore(T('La connessione si è interrotta. Controlla la tua email: se è arrivata la conferma, la prenotazione è fatta. Altrimenti riprova: non verrà registrata due volte.', 'The connection was interrupted. Check your email: if the confirmation has arrived, your booking is made. Otherwise try again: it will not be recorded twice.'));
         riattiva();
       });
   });
   function riattiva() {
     stato.inInvio = false;
     var b = form.querySelector('button[type=submit]');
-    b.disabled = false; b.textContent = 'Conferma la prenotazione';
+    b.disabled = false; b.textContent = T('Conferma la prenotazione', 'Confirm the booking');
   }
 
   // ─── Conferma: riepilogo, calendario, conversione ───
@@ -196,15 +201,15 @@
     return { inizio: d + 'T' + due(h) + due(min) + '00', fine: d + 'T' + due(Math.min(fine, 23)) + due(fine > 23 ? 59 : min) + '00' };
   }
   function conferma(dati, esito) {
-    var o = orari(), titolo = 'Cena a tema · ' + serata.nome;
-    var dettagli = 'Prenotazione ' + (esito.codice || '') + ' · ' + dati.persone + (dati.persone === 1 ? ' persona' : ' persone') +
-      '. Per modificare o disdire: 039 9930075 o WhatsApp 351 738 7078.';
-    q('[data-fatto-titolo]').textContent = 'Ti aspettiamo, ' + dati.nome;
-    q('[data-fatto-riepilogo]').textContent = serata.nome + ' · ' + serata.quando + ' · ' + dati.persone + (dati.persone === 1 ? ' persona.' : ' persone.');
+    var o = orari(), titolo = T('Cena a tema · ', 'Themed dinner · ') + serata.nome;
+    var dettagli = T('Prenotazione ', 'Booking ') + (esito.codice || '') + ' · ' + pers(dati.persone) +
+      T('. Per modificare o disdire: 039 9930075 o WhatsApp 351 738 7078.', '. To change or cancel: +39 039 9930075 or WhatsApp +39 351 738 7078.');
+    q('[data-fatto-titolo]').textContent = T('Ti aspettiamo, ', 'We look forward to seeing you, ') + dati.nome;
+    q('[data-fatto-riepilogo]').textContent = serata.nome + ' · ' + serata.quando + ' · ' + pers(dati.persone) + '.';
     var emailOk = !esito.email || /^✅/.test(esito.email);
     q('[data-fatto-email]').textContent = emailOk
-      ? 'Ti abbiamo mandato la conferma a ' + dati.email + '.'
-      : 'L’email di conferma non è partita, ma la prenotazione è registrata: tieni nota del codice.';
+      ? T('Ti abbiamo mandato la conferma a ', 'We have sent the confirmation to ') + dati.email + '.'
+      : T('L’email di conferma non è partita, ma la prenotazione è registrata: tieni nota del codice.', 'The confirmation email could not be sent, but your booking is recorded: please make a note of the code.');
     q('[data-fatto-codice]').textContent = esito.codice || '—';
     q('[data-google-calendar]').setAttribute('href', 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
       '&text=' + encodeURIComponent(titolo) + '&dates=' + o.inizio + '/' + o.fine + '&ctz=Europe/Rome' +
@@ -219,7 +224,7 @@
 
     q('[data-passo="modulo"]').hidden = true;
     q('[data-passo="fatto"]').hidden = false;
-    q('[data-passo-titolo]').textContent = 'Prenotazione confermata';
+    q('[data-passo-titolo]').textContent = T('Prenotazione confermata', 'Booking confirmed');
     q('[data-fatto-titolo]').focus();
     form.reset();
 

@@ -11,50 +11,52 @@ import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
 import { CONTATTI } from '../../data/contatti';
 import { fotoChiSiamo } from '../../data/chi-siamo';
-import { TIPI_EVENTO } from '../../data/eventi';
+import { tipiEvento } from '../../data/eventi';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const HERO = fotoChiSiamo('contatti-hero');
 // Motivi (17/12/2026): tavolo, matrimonio, ogni tipo di evento, informazioni. Gli eventi vanno ai
 // preventivi delle loro pagine (stesse email, stesse pagine di ringraziamento).
 const MOTIVI: [string, string][] = [
-  ['tavolo', 'Prenotare un tavolo'],
-  ['matrimonio', 'Matrimonio'],
-  ...TIPI_EVENTO.map((t): [string, string] => [t.tipo, t.titolo]),
-  ['informazioni', 'Informazioni'],
+  ['tavolo', t('Prenotare un tavolo', 'Book a table')],
+  ['matrimonio', t('Matrimonio', 'Wedding')],
+  ...tipiEvento(lg).map((x): [string, string] => [x.tipo, x.titolo]),
+  ['informazioni', t('Informazioni', 'Information')],
 ];
 const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Pertevano+10,+Montevecchia&output=embed';
 ---
-<Layout title="Contatti e prenotazioni · Ristorante Passone · Montevecchia" description="Ristorante Passone, Via del Pertevano 10, Montevecchia (LC): telefono 039 9930075, WhatsApp, email e orari. A mezz’ora da Milano, nel Parco del Curone." preloadImage={HERO}>
+<Layout title={t("Contatti e prenotazioni · Ristorante Passone · Montevecchia", "Contacts and bookings · Ristorante Passone · Montevecchia")} description={t("Ristorante Passone, Via del Pertevano 10, Montevecchia (LC): telefono 039 9930075, WhatsApp, email e orari. A mezz’ora da Milano, nel Parco del Curone.", "Ristorante Passone, Via del Pertevano 10, Montevecchia (LC): phone +39 039 9930075, WhatsApp, email and opening hours. Half an hour from Milan, in the Curone Park.")} preloadImage={HERO}>
   <Testata />
   <main id="contenuto">
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li aria-current="page">Contatti</li></ol></nav>
-        <p class="occhiello">Contatti e prenotazioni</p>
-        <h1>Come raggiungerci e prenotare</h1>
-        <p class="t-lead">Siamo a Montevecchia, a mezz’ora da Milano. Chiamaci, scrivici su WhatsApp o compila il modulo.</p>
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Contatti", "Contacts")}</li></ol></nav>
+        <p class="occhiello">{t("Contatti e prenotazioni", "Contacts and bookings")}</p>
+        <h1>{t("Come raggiungerci e prenotare", "How to reach us and book")}</h1>
+        <p class="t-lead">{t("Siamo a Montevecchia, a mezz’ora da Milano. Chiamaci, scrivici su WhatsApp o compila il modulo.", "We are in Montevecchia, half an hour from Milan. Call us, message us on WhatsApp or fill in the form.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="hero" data-telefono-link>Chiama {CONTATTI.telefono}</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="hero" data-telefono-link>{t('Chiama', 'Call')} {CONTATTI.telefono}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
         <source media="(max-width: 900px)" srcset={fotoChiSiamo('contatti-hero-mobile')} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt="L’ingresso del Ristorante Passone con il cancello in ferro battuto" fetchpriority="high" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("L’ingresso del Ristorante Passone con il cancello in ferro battuto", "The entrance of Ristorante Passone with its wrought-iron gate")} fetchpriority="high" />
       </picture>
     </section>
 
-    <section class="contatti" aria-label="Recapiti e modulo">
+    <section class="contatti" aria-label={t("Recapiti e modulo", "Contact details and form")}>
       <div class="contatti__info">
         <ul class="contatti__voci">
           <li>
             <span class="contatti__icona"><img src="/img/icone/luogo.svg" width="22" height="22" alt="" /></span>
-            <div><p class="occhiello">Indirizzo</p><p>{CONTATTI.via}<br />{CONTATTI.citta}</p></div>
+            <div><p class="occhiello">{t("Indirizzo", "Address")}</p><p>{CONTATTI.via}<br />{CONTATTI.citta}</p></div>
           </li>
           <li>
             <span class="contatti__icona"><img src="/img/icone/telefono.svg" width="22" height="22" alt="" /></span>
-            <div><p class="occhiello">Telefono</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="contatti" data-telefono-link>{CONTATTI.telefono}</a></p></div>
+            <div><p class="occhiello">{t("Telefono", "Phone")}</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="contatti" data-telefono-link>{CONTATTI.telefono}</a></p></div>
           </li>
           <li>
             <span class="contatti__icona"><img src="/img/icone/whatsapp.svg" width="22" height="22" alt="" /></span>
@@ -66,74 +68,74 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
           </li>
           <li>
             <span class="contatti__icona"><img src="/img/icone/orari.svg" width="22" height="22" alt="" /></span>
-            <div><p class="occhiello">Orario della cucina</p><p>{CONTATTI.orari.map((o, i) => <>{i > 0 && <br />}{o}</>)}</p></div>
+            <div><p class="occhiello">{t("Orario della cucina", "Kitchen hours")}</p><p>{(en ? CONTATTI.orariEn : CONTATTI.orari).map((o, i) => <>{i > 0 && <br />}{o}</>)}</p></div>
           </li>
         </ul>
         <div class="contatti__mappa contatti__mappa--aperta">
-          <iframe src={MAPPA} title="Mappa: Ristorante Passone, Via del Pertevano 10, Montevecchia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe src={MAPPA} title={t("Mappa: Ristorante Passone, Via del Pertevano 10, Montevecchia", "Map: Ristorante Passone, Via del Pertevano 10, Montevecchia")} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
-        <a class="btn btn--secondario" href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="indicazioni" data-posizione="contatti">Apri in Google Maps</a>
+        <a class="btn btn--secondario" href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="indicazioni" data-posizione="contatti">{t("Apri in Google Maps", "Open in Google Maps")}</a>
       </div>
 
       <form class="modulo-richiesta contatti__modulo" data-modulo-contatti novalidate>
-        <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
+        <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
         <div class="campo">
-          <label for="c-tipo">Motivo del contatto</label>
+          <label for="c-tipo">{t("Motivo del contatto", "Reason for contacting us")}</label>
           <select id="c-tipo" name="tipo" required aria-describedby="c-tipo-aiuto">
-            <option value="">Scegli…</option>
+            <option value="">{t("Scegli…", "Choose…")}</option>
             {MOTIVI.map(([v, t]) => <option value={v}>{t}</option>)}
           </select>
-          <p class="campo__aiuto" id="c-tipo-aiuto">Tavolo, matrimonio, evento o informazioni.</p>
-          <p class="campo__errore" id="c-tipo-errore">Scegli il motivo del contatto.</p>
+          <p class="campo__aiuto" id="c-tipo-aiuto">{t("Tavolo, matrimonio, evento o informazioni.", "Table, wedding, event or information.")}</p>
+          <p class="campo__errore" id="c-tipo-errore">{t("Scegli il motivo del contatto.", "Please choose the reason for contacting us.")}</p>
         </div>
-        <p class="contatti__suggerimento" data-suggerimento="tavolo" hidden>Per stasera o domani è più sicuro chiamarci al <a href={CONTATTI.telefonoHref} data-telefono-link>{CONTATTI.telefono}</a>.</p>
-        <p class="contatti__suggerimento" data-suggerimento="matrimonio" hidden>Ti richiamiamo per fissare la visita a sale e giardini. Tutto sul matrimonio è nella <a href="/matrimoni/">pagina dei matrimoni</a>.</p>
+        <p class="contatti__suggerimento" data-suggerimento="tavolo" hidden>{t("Per stasera o domani è più sicuro chiamarci al", "For tonight or tomorrow it is safer to call us on")} <a href={CONTATTI.telefonoHref} data-telefono-link>{CONTATTI.telefono}</a>.</p>
+        <p class="contatti__suggerimento" data-suggerimento="matrimonio" hidden>{t("Ti richiamiamo per fissare la visita a sale e giardini. Tutto sul matrimonio è nella", "We will call you back to arrange a visit to the rooms and gardens. Everything about weddings is on the")} <a href={l("/matrimoni/")}>{t("pagina dei matrimoni", "weddings page")}</a>.</p>
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="c-data">Data indicativa <span class="campo__opz">(facoltativo)</span></label>
+            <label for="c-data">{t("Data indicativa", "Approximate date")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
             <input id="c-data" name="data" type="date" />
           </div>
           <div class="campo">
-            <label for="c-persone">Ospiti <span class="campo__opz">(facoltativo)</span></label>
+            <label for="c-persone">{t("Ospiti", "Guests")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
             <input id="c-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
-            <p class="campo__errore" id="c-persone-errore">Scrivi un numero da 1 a 1000, oppure lascia vuoto.</p>
+            <p class="campo__errore" id="c-persone-errore">{t("Scrivi un numero da 1 a 1000, oppure lascia vuoto.", "Enter a number from 1 to 1000, or leave it blank.")}</p>
           </div>
         </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
-            <label for="c-nome">Nome</label>
+            <label for="c-nome">{t("Nome", "First name")}</label>
             <input id="c-nome" name="nome" autocomplete="given-name" required />
-            <p class="campo__errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+            <p class="campo__errore" id="c-nome-errore">{t("Scrivi il tuo nome.", "Please enter your first name.")}</p>
           </div>
           <div class="campo">
-            <label for="c-cognome">Cognome</label>
+            <label for="c-cognome">{t("Cognome", "Surname")}</label>
             <input id="c-cognome" name="cognome" autocomplete="family-name" required />
-            <p class="campo__errore" id="c-cognome-errore">Scrivi il tuo cognome.</p>
+            <p class="campo__errore" id="c-cognome-errore">{t("Scrivi il tuo cognome.", "Please enter your surname.")}</p>
           </div>
         </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
             <label for="c-email">Email</label>
             <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-aiuto" />
-            <p class="campo__aiuto" id="c-email-aiuto">Ti rispondiamo qui.</p>
-            <p class="campo__errore" id="c-email-errore">Scrivi un indirizzo email valido, es. nome@esempio.it.</p>
+            <p class="campo__aiuto" id="c-email-aiuto">{t("Ti rispondiamo qui.", "We will reply here.")}</p>
+            <p class="campo__errore" id="c-email-errore">{t("Scrivi un indirizzo email valido, es. nome@esempio.it.", "Please enter a valid email address, e.g. name@example.com.")}</p>
           </div>
           <div class="campo">
-            <label for="c-telefono">Telefono</label>
+            <label for="c-telefono">{t("Telefono", "Phone")}</label>
             <input id="c-telefono" name="telefono" type="tel" autocomplete="tel" required />
-            <p class="campo__errore" id="c-telefono-errore">Scrivi un numero di telefono.</p>
+            <p class="campo__errore" id="c-telefono-errore">{t("Scrivi un numero di telefono.", "Please enter a phone number.")}</p>
           </div>
         </div>
         <div class="campo">
-          <label for="c-messaggio">Messaggio <span class="campo__opz">(facoltativo)</span></label>
-          <textarea id="c-messaggio" name="messaggio" rows="4" placeholder="Allergie, orari, richieste particolari…"></textarea>
+          <label for="c-messaggio">{t("Messaggio", "Message")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
+          <textarea id="c-messaggio" name="messaggio" rows="4" placeholder={t("Allergie, orari, richieste particolari…", "Allergies, times, special requests…")}></textarea>
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per ricevere una risposta.</span>
+          <span>{t("Ho letto l’", "I have read the")}<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">{t("informativa privacy", "privacy notice")}</a> {t("e acconsento al trattamento dei dati per ricevere una risposta.", "and consent to the processing of my data in order to receive a reply.")}</span>
         </label>
-        <p class="campo__errore" id="c-privacy-errore">Serve il consenso per poterti rispondere.</p>
-        <button class="btn" type="submit">Invia la richiesta</button>
+        <p class="campo__errore" id="c-privacy-errore">{t("Serve il consenso per poterti rispondere.", "We need your consent to be able to reply.")}</p>
+        <button class="btn" type="submit">{t("Invia la richiesta", "Send the request")}</button>
         <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
       </form>
     </section>
@@ -174,7 +176,12 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { f[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
-    var MESSAGGI = {
+    var EN = document.documentElement.lang === 'en-GB';
+    var MESSAGGI = EN ? {
+      campi: 'Please check the highlighted fields and try again.',
+      invio: 'Your message could not be sent because of a technical problem. Please try again shortly, or call us or message us on WhatsApp.',
+      'non-configurato': 'The form is not active yet. Call us or message us on WhatsApp: we will reply straight away.',
+    } : {
       campi: 'Controlla i campi evidenziati e riprova.',
       invio: 'Il messaggio non è partito per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
       'non-configurato': 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp: ti rispondiamo subito.',
@@ -197,10 +204,10 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
         data: f.data.value, 'data-da-definire': !f.data.value,
         persone: f.persone.value ? +f.persone.value : 0, 'persone-da-definire': !f.persone.value,
-        messaggio: f.messaggio.value, privacy: true, pagina: location.pathname,
+        messaggio: f.messaggio.value, privacy: true, pagina: location.pathname, lingua: EN ? 'en' : 'it',
       };
       var testoBottone = bottone.textContent;
-      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = 'Invio in corso…';
+      bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = EN ? 'Sending…' : 'Invio in corso…';
       fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {

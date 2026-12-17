@@ -7,8 +7,9 @@ import Piede from './Piede.astro';
 import CardServizio from './CardServizio.astro';
 import AltreCategorie from './AltreCategorie.astro';
 import RichiestaMatrimonio from './RichiestaMatrimonio.astro';
-import { CATEGORIE } from '../data/matrimoni';
+import { categorie } from '../data/matrimoni';
 import { CONTATTI } from '../data/contatti';
+import { lingua } from '../i18n/rotte';
 
 interface Props {
   id: string; title: string; description: string;
@@ -17,7 +18,8 @@ interface Props {
   avvisoHero?: string;
 }
 const { id, title, description, hero, heroAlt, lead, intro, titoloServizi, quattro = false, avvisoHero } = Astro.props;
-const C = CATEGORIE.find((c) => c.id === id)!;
+const { lingua: lg, t, l } = lingua(Astro);
+const C = categorie(lg).find((c) => c.id === id)!;
 const M = '/img/matrimoni/';
 const N = '-ristorante-passone-montevecchia.webp';
 const HERO = `${M}${hero}-hero${N}`;
@@ -28,13 +30,13 @@ const HERO = `${M}${hero}-hero${N}`;
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/matrimoni/">Matrimoni</a></li><li aria-current="page">{C.titolo}</li></ol></nav>
-        <p class="occhiello">Matrimoni · {C.voci.length} servizi</p>
+        <nav class="briciole" aria-label={t('Sei qui', 'You are here')}><ol><li><a href={l('/')}>Home</a></li><li><a href={l('/matrimoni/')}>{t('Matrimoni', 'Weddings')}</a></li><li aria-current="page">{C.titolo}</li></ol></nav>
+        <p class="occhiello">{t('Matrimoni', 'Weddings')} · {C.voci.length} {t('servizi', 'services')}</p>
         <h1>{C.titolo}</h1>
         <p class="t-lead">{lead}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">Fissa un appuntamento</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">{t('Fissa un appuntamento', 'Book an appointment')}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t('Scrivici su WhatsApp', 'Message us on WhatsApp')}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
@@ -50,12 +52,12 @@ const HERO = `${M}${hero}-hero${N}`;
 
     <section class="matrimoni-sezione matrimoni-categoria" aria-labelledby="servizi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">I servizi</p>
+        <p class="occhiello">{t('I servizi', 'The services')}</p>
         <h2 id="servizi-titolo">{titoloServizi}</h2>
       </div>
       <div class:list={['griglia-card', { 'griglia-card--quattro': quattro }]}>
         {C.voci.map((v) => (
-          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={`Scopri ${v.etichetta.toLowerCase()}`} />
+          <CardServizio href={v.href} occhiello={C.titolo} titolo={v.etichetta} testo={v.testo} foto={v.foto} alt={v.alt} fotoInAlto={v.alto} etichetta={v.avviso} link={t(`Scopri ${v.etichetta.toLowerCase()}`, `Discover ${v.etichetta.toLowerCase()}`)} />
         ))}
       </div>
     </section>

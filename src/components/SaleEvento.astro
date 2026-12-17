@@ -3,26 +3,28 @@
 // e pallini su mobile (public/js/caroselli.js). Tutte le sale della pagina «Le sale» (199:18545)
 // tranne la sala fumatori, che è un servizio in più e non un posto per il pranzo (16/12/2026).
 import CardServizio from './CardServizio.astro';
-import { SALE_EVENTI } from '../data/eventi';
+import { saleEventi } from '../data/eventi';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props { titolo?: string; occhiello?: string }
-const { titolo = 'Le sale per il tuo evento', occhiello = 'Gli spazi' } = Astro.props;
+const { titolo = t('Le sale per il tuo evento', 'Rooms for your event'), occhiello = t('Gli spazi', 'The spaces') } = Astro.props;
 ---
 <section class="eventi-sale" aria-labelledby="sale-titolo" data-scorrevole>
   <div class="eventi-sale__testa">
     <div class="matrimoni-sezione__testa">
       <p class="occhiello">{occhiello}</p>
       <h2 id="sale-titolo">{titolo}</h2>
-      <a class="link-freccia" href="/chi-siamo/le-sale/">Tutte le sale <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+      <a class="link-freccia" href={l("/chi-siamo/le-sale/")}>{t("Tutte le sale", "All our rooms")} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
     </div>
     <div class="frecce">
-      <button class="freccia-tonda" type="button" data-scorri="-1" aria-label="Sale precedenti"><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
-      <button class="freccia-tonda" type="button" data-scorri="1" aria-label="Sale successive"><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
+      <button class="freccia-tonda" type="button" data-scorri="-1" aria-label={t("Sale precedenti", "Previous rooms")}><img src="/img/icone/freccia-sinistra.svg" width="20" height="20" alt="" /></button>
+      <button class="freccia-tonda" type="button" data-scorri="1" aria-label={t("Sale successive", "Next rooms")}><img src="/img/icone/freccia-destra-oro.svg" width="20" height="20" alt="" /></button>
     </div>
   </div>
   <ul class="eventi-sale__traccia" data-traccia>
-    {SALE_EVENTI.map((s) => (
-      <li><CardServizio href={s.href} occhiello="Le sale" titolo={s.titolo} foto={s.foto} alt={s.alt} link="Vedi la sala" /></li>
+    {saleEventi(lg).map((s) => (
+      <li><CardServizio href={s.href} occhiello={t("Le sale", "Our rooms")} titolo={s.titolo} foto={s.foto} alt={s.alt} link={t("Vedi la sala", "See the room")} /></li>
     ))}
   </ul>
 </section>

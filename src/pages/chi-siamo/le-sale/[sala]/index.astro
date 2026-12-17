@@ -2,25 +2,28 @@
 // Le otto sale — stessa struttura della «Sala Zodiaco — Desktop» 199:22288 (Figma v2), con la
 // barra fissa per prenotare un tavolo. Foto dalla cartella FOTO\Le Sale (16/12/2026).
 import PaginaChiSiamo from '../../../../components/PaginaChiSiamo.astro';
-import { SALE, heroSala, galleriaSala, fotoChiSiamo, type Sala } from '../../../../data/chi-siamo';
+import { SALE, sale, heroSala, galleriaSala, fotoChiSiamo, type Sala } from '../../../../data/chi-siamo';
+import { lingua } from '../../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 export function getStaticPaths() {
   return SALE.map((sala) => ({ params: { sala: sala.slug }, props: { sala } }));
 }
-const { sala } = Astro.props as { sala: Sala };
-const altreSale = SALE.filter((s) => s !== sala).map((s) => ({ href: s.href, titolo: s.nome, foto: fotoChiSiamo(s.card.file), alt: s.card.alt }));
+const SALE_LG = sale(lg);
+const sala = SALE_LG.find((s) => s.slug === (Astro.props as { sala: Sala }).sala.slug)!;
+const altreSale = SALE_LG.filter((s) => s !== sala).map((s) => ({ href: s.href, titolo: s.nome, foto: fotoChiSiamo(s.card.file), alt: s.card.alt }));
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/'], ['Le sale', '/chi-siamo/le-sale/']]}
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')], [t('Le sale', 'Our rooms'), l('/chi-siamo/le-sale/')]]}
   breve={sala.nome}
   titolo={sala.titolo}
   sottotitolo={sala.sottotitolo}
-  descrizione={`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`}
-  hero={heroSala(sala)}
+  descrizione={t(`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`, `${sala.titolo} at Ristorante Passone in Montevecchia. ${sala.introTitolo}`)}
+  hero={heroSala(sala, lg)}
   introTitolo={sala.introTitolo}
   introTesto={sala.introTesto}
   numeri={sala.numeri}
-  galleria={galleriaSala(sala)}
+  galleria={galleriaSala(sala, lg)}
   capitolo="le-sale"
   altreSale={altreSale}
 />

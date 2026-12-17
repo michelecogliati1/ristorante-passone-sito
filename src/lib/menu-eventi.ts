@@ -17,6 +17,7 @@ const URL_SCRIPT = (import.meta.env.MENU_EVENTI_SCRIPT_URL || process.env.MENU_E
 const STAGIONI = ['Autunno-inverno', 'Primavera-estate'];
 
 const testo = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
+const PORTATE_EN: Record<string, string> = { antipasto: 'Starter', antipasti: 'Starters', primi: 'First courses', primo: 'First course', secondo: 'Main course', secondi: 'Main courses', dessert: 'Dessert', 'caffè': 'Coffee', vini: 'Wines', aperitivo: 'Aperitif' };
 
 /** Solo testo, stagioni dall'elenco chiuso, una lettera sola, niente menù vuoti. */
 function pulisci(menu: unknown): MenuEvento[] {
@@ -24,13 +25,18 @@ function pulisci(menu: unknown): MenuEvento[] {
   return menu.map((m: any) => {
     const s = testo(m?.stagione).toLowerCase();
     return {
-      nome: testo(m?.nome, 60),
+      nome: testo(m?.nome, 60), nomeEn: testo(m?.nomeEn, 60),
       stagione: STAGIONI.find((x) => x.toLowerCase() === s) ?? '',
       lettera: testo(m?.lettera, 1).toUpperCase(),
-      portate: (Array.isArray(m?.portate) ? m.portate : []).map((p: any) => ({
-        titolo: testo(p?.titolo, 60),
-        piatti: (Array.isArray(p?.piatti) ? p.piatti : []).map((x: unknown) => testo(x)).filter(Boolean),
-      })).filter((p: { titolo: string }) => p.titolo),
+      portate: (Array.isArray(m?.portate) ? m.portate : []).map((p: any) => {
+        const piatti: string[] = Array.isArray(p?.piatti) ? p.piatti.map((x: unknown) => testo(x)) : [];
+        const en: string[] = Array.isArray(p?.piattiEn) ? p.piattiEn.map((x: unknown) => testo(x)) : [];
+        return {
+          titolo: testo(p?.titolo, 60), titoloEn: testo(p?.titoloEn, 60),
+          piatti: piatti.filter(Boolean),
+          piattiEn: piatti.map((x, i) => en[i] || x).filter(Boolean),
+        };
+      }).filter((p: { titolo: string }) => p.titolo),
     };
   }).filter((m) => m.nome && m.portate.length);
 }
@@ -51,6 +57,13 @@ export async function leggiMenuEvento(evento: string, ms = 10000): Promise<DatiM
     return riserva;
   }
 }
+
+/** I menù nella lingua della pagina: le colonne inglesi del foglio (GOOGLETRANSLATE), se no l'italiano. */
+export const menuIn = (menu: MenuEvento[], lingua: 'it' | 'en'): MenuEvento[] => lingua === 'it' ? menu : menu.map((m) => ({
+  ...m,
+  nome: m.nomeEn || m.nome,
+  portate: m.portate.map((p) => ({ ...p, titolo: p.titoloEn || PORTATE_EN[p.titolo.toLowerCase()] || p.titolo, piatti: p.piattiEn?.length ? p.piattiEn : p.piatti })),
+}));
 
 /** Cache della CDN come il menù alla carta: 5 minuti se il foglio ha risposto, 20 secondi se no. */
 export const cacheMenu = (ok: boolean) => ok

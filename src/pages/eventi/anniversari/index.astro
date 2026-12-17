@@ -2,20 +2,22 @@
 // Anniversari — Figma v2, «Anniversari — Desktop» 198:15451. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaEvento
   slug="anniversari"
-  breve="Anniversari"
-  titolo="Anniversari al Ristorante Passone"
-  lead="Rinnova la magia del vostro amore, con un pranzo o una cena da ricordare"
-  intro="Nozze d’argento, d’oro o un anno in più insieme: un menù per celebrare la vostra storia, consigliato dai nostri chef."
-  descrizione="L’anniversario di matrimonio al Ristorante Passone di Montevecchia: un menù consigliato dai nostri chef, in sala o in giardino, con la torta della nostra pasticceria. Richiedi un preventivo."
-  hero={{ file: 'anniversari', alt: 'Rose rosse per la festa di anniversario', avviso: 'Placeholder da cambiare' }}
-  barra="Il vostro anniversario"
+  breve={t("Anniversari", "Anniversaries")}
+  titolo={t("Anniversari al Ristorante Passone", "Anniversaries at Ristorante Passone")}
+  lead={t("Rinnova la magia del vostro amore, con un pranzo o una cena da ricordare", "Renew the magic of your love, with a lunch or dinner to remember")}
+  intro={t("Nozze d’argento, d’oro o un anno in più insieme: un menù per celebrare la vostra storia, consigliato dai nostri chef.", "Silver or golden wedding, or simply another year together: a menu to celebrate your story, recommended by our chefs.")}
+  descrizione={t("L’anniversario di matrimonio al Ristorante Passone di Montevecchia: un menù consigliato dai nostri chef, in sala o in giardino, con la torta della nostra pasticceria. Richiedi un preventivo.", "Your wedding anniversary at Ristorante Passone in Montevecchia: a menu recommended by our chefs, indoors or in the garden, with a cake from our pastry kitchen. Request a quote.")}
+  hero={{ file: 'anniversari', alt: t('Rose rosse per la festa di anniversario', 'Red roses for the anniversary party'), avviso: 'Placeholder da cambiare' }}
+  barra={t("Il vostro anniversario", "Your anniversary")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Come lo festeggiamo" voci={[
-    { titolo: 'Il menù della vostra storia', testo: 'Consigliato dai nostri chef, anche con i piatti del vostro matrimonio.' },
-    { titolo: 'In sala o in giardino', testo: 'Una sala per voi o, nei mesi caldi, il giardino con vista sulla valle.' },
-    { titolo: 'La torta', testo: 'Dalla nostra pasticceria, con la data e i nomi che volete.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Come lo festeggiamo", "How we celebrate it")} voci={[
+    { titolo: t('Il menù della vostra storia', 'The menu of your story'), testo: t('Consigliato dai nostri chef, anche con i piatti del vostro matrimonio.', 'Recommended by our chefs, even with the dishes from your wedding.') },
+    { titolo: t('In sala o in giardino', 'Indoors or in the garden'), testo: t('Una sala per voi o, nei mesi caldi, il giardino con vista sulla valle.', 'A room for you or, in the warmer months, the garden overlooking the valley.') },
+    { titolo: t('La torta', 'The cake'), testo: t('Dalla nostra pasticceria, con la data e i nomi che volete.', 'From our pastry kitchen, with the date and names you choose.') },
   ]} />
 </PaginaEvento>

@@ -3,20 +3,22 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="allestimento" slug="tabellone-segnaposti"
-  title="Tabellone tavoli e segnaposti per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Tableau dei tavoli e segnaposto con il nome degli invitati, coordinati con la grafica delle vostre nozze."
-  h1="Tabellone tavoli e segnaposti per il vostro matrimonio"
-  lead="Armonia e stile nel dettaglio di ogni posto"
-  intro="Ogni invitato trova subito il suo posto: tableau e segnaposto su misura."
-  hero="tabellone-segnaposti" heroAlt="Tabellone dei segnaposti con i nomi dei tavoli"
+  title={t("Tabellone tavoli e segnaposti per il matrimonio · Ristorante Passone · Montevecchia", "Seating plan and place cards for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Tableau dei tavoli e segnaposto con il nome degli invitati, coordinati con la grafica delle vostre nozze.", "A seating plan and place cards with your guests’ names, matched to your wedding stationery.")}
+  h1={t("Tabellone tavoli e segnaposti per il vostro matrimonio", "Seating plan and place cards for your wedding")}
+  lead={t("Armonia e stile nel dettaglio di ogni posto", "Harmony and style in the detail of every seat")}
+  intro={t("Ogni invitato trova subito il suo posto: tableau e segnaposto su misura.", "Every guest finds their seat straight away: a tailored seating plan and place cards.")}
+  hero="tabellone-segnaposti" heroAlt={t("Tabellone dei segnaposti con i nomi dei tavoli", "Seating plan board with the table names")}
   avvisoHero="Placeholder da cambiare"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="I nostri tabelloni e segnaposti" voci={[
-    { titolo: 'Tabellone con schema tavoli', testo: 'Un tableau chiaro, coordinato con la grafica delle nozze.' },
-    { titolo: 'Segnaposto con nome invitati', testo: 'Il nome di ogni ospite, per un tocco personale a ogni posto.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("I nostri tabelloni e segnaposti", "Our seating plans and place cards")} voci={[
+    { titolo: t('Tabellone con schema tavoli', 'Seating plan board'), testo: t('Un tableau chiaro, coordinato con la grafica delle nozze.', 'A clear seating plan, matched to your wedding stationery.') },
+    { titolo: t('Segnaposto con nome invitati', 'Place cards with guests’ names'), testo: t('Il nome di ogni ospite, per un tocco personale a ogni posto.', 'Each guest’s name, for a personal touch at every seat.') },
   ]} />
 </SottopaginaMatrimonio>

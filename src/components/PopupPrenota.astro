@@ -7,32 +7,36 @@
 // Si apre da ogni link a «#prenota» (testata, scheda della serata, barra in basso) e anche
 // arrivando su /cene-a-tema/#prenota da una campagna.
 import { CONTATTI } from '../data/contatti';
-import { DOMANDE, quando, type Serata } from '../lib/cene';
+import { DOMANDE, DOMANDE_EN, quando, type Serata } from '../lib/cene';
+import { lingua } from '../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 interface Props { serata: Serata }
 const { serata } = Astro.props;
 // Quello che serve allo script. «<» diventa <: un nome con «</script>» non chiude il blocco.
 const dati = JSON.stringify({
-  codice: serata.codice, nome: serata.nome, data: serata.data, ora: serata.ora, quando: quando(serata),
+  codice: serata.codice, nome: serata.nome, data: serata.data, ora: serata.ora, quando: quando(serata, lg),
   prezzo: serata.prezzo, disponibilita: serata.disponibilita, postiOnline: serata.postiOnline, maxPersone: serata.maxPersone,
   indirizzo: `Ristorante Passone, ${CONTATTI.via}, ${CONTATTI.citta}`,
 }).replace(/</g, '\\u003c');
-const testoWa = `Ciao, vorrei prenotare per la cena a tema «${serata.nome}» di ${quando(serata).toLowerCase()}.`;
+const testoWa = en
+  ? `Hello, I would like to book the themed dinner «${serata.nome}» on ${quando(serata, lg)}.`
+  : `Ciao, vorrei prenotare per la cena a tema «${serata.nome}» di ${quando(serata).toLowerCase()}.`;
 const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
 ---
 <dialog class="popup popup--prenota" id="prenota" aria-labelledby="prenota-titolo" data-popup-prenota>
   <div class="popup__testa">
-    <p class="occhiello" data-passo-titolo>Prenota online</p>
-    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">Chiudi</span></button>
+    <p class="occhiello" data-passo-titolo>{t("Prenota online", "Book online")}</p>
+    <button class="popup__chiudi" type="button" data-chiudi-popup><img src="/img/icone/chiudi.svg" width="24" height="24" alt="" /><span class="solo-lettori">{t("Chiudi", "Close")}</span></button>
   </div>
 
   <div data-passo="modulo">
     <h2 class="t-h3" id="prenota-titolo">{serata.nome}</h2>
-    <p class="popup__sotto">{quando(serata)}{serata.prezzo && <> · {serata.prezzo}</>}</p>
+    <p class="popup__sotto">{quando(serata, lg)}{serata.prezzo && <> · {serata.prezzo}</>}</p>
     <p class="popup__posti" data-posti hidden></p>
 
     <div class="popup__avviso" data-solo-telefono hidden>
-      <p><strong>Questa serata ora si prenota solo al telefono o su WhatsApp.</strong> I posti online sono finiti, ma in sala possiamo ancora sistemarti.</p>
+      <p><strong>{t("Questa serata ora si prenota solo al telefono o su WhatsApp.", "This evening can now only be booked by phone or on WhatsApp.")}</strong> {t("I posti online sono finiti, ma in sala possiamo ancora sistemarti.", "Online places have run out, but we may still be able to seat you in the dining room.")}</p>
       <div class="gruppo-bottoni">
         <a class="btn btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="popup-prenota">{CONTATTI.telefono}</a>
         <a class="btn btn--secondario btn--compatto" href={waHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="popup-prenota">WhatsApp</a>
@@ -40,40 +44,40 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
     </div>
 
     <form class="popup__modulo" data-modulo-prenota novalidate>
-      <p class="legenda-obbligatori"><span aria-hidden="true">*</span> Campi obbligatori</p>
+      <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t("Campi obbligatori", "Required fields")}</p>
       <div class="popup__griglia">
-        <div class="campo"><label for="p-nome">Nome <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-nome" name="nome" autocomplete="given-name" maxlength="60" required /><p class="campo__errore" data-errore="nome">Scrivi il tuo nome.</p></div>
-        <div class="campo"><label for="p-cognome">Cognome <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-cognome" name="cognome" autocomplete="family-name" maxlength="60" required /><p class="campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p></div>
-        <div class="campo"><label for="p-telefono">Telefono <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><p class="campo__errore" data-errore="telefono">Scrivi un numero valido: serve se la serata cambia.</p></div>
-        <div class="campo"><label for="p-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required /><p class="campo__errore" data-errore="email">Controlla l’indirizzo: ti mandiamo lì la conferma.</p></div>
+        <div class="campo"><label for="p-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-nome" name="nome" autocomplete="given-name" maxlength="60" required /><p class="campo__errore" data-errore="nome">{t("Scrivi il tuo nome.", "Please enter your first name.")}</p></div>
+        <div class="campo"><label for="p-cognome">{t("Cognome", "Surname")} <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-cognome" name="cognome" autocomplete="family-name" maxlength="60" required /><p class="campo__errore" data-errore="cognome">{t("Scrivi il tuo cognome.", "Please enter your surname.")}</p></div>
+        <div class="campo"><label for="p-telefono">{t("Telefono", "Phone")} <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><p class="campo__errore" data-errore="telefono">{t("Scrivi un numero valido: serve se la serata cambia.", "Please enter a valid number: we need it if the evening changes.")}</p></div>
+        <div class="campo"><label for="p-email">Email <span class="obbligatorio" aria-hidden="true">*</span></label><input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required /><p class="campo__errore" data-errore="email">{t("Controlla l’indirizzo: ti mandiamo lì la conferma.", "Please check the address: we will send the confirmation there.")}</p></div>
       </div>
 
       <div class="campo">
-        <span class="campo__etichetta" id="p-persone-etichetta">Persone <span class="obbligatorio" aria-hidden="true">*</span></span>
+        <span class="campo__etichetta" id="p-persone-etichetta">{t("Persone", "People")} <span class="obbligatorio" aria-hidden="true">*</span></span>
         <div class="contatore" role="group" aria-labelledby="p-persone-etichetta">
-          <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">Una persona in meno</span></button>
+          <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Una persona in meno", "One person fewer")}</span></button>
           <output data-persone aria-live="polite">2</output>
-          <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">Una persona in più</span></button>
+          <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Una persona in più", "One person more")}</span></button>
         </div>
-        <p class="campo__aiuto" data-persone-aiuto>Fino a 10 persone online. Per gruppi più grandi chiamaci.</p>
+        <p class="campo__aiuto" data-persone-aiuto>{t("Fino a 10 persone online. Per gruppi più grandi chiamaci.", "Up to 10 people online. For larger groups please call us.")}</p>
       </div>
 
       <fieldset class="popup__domande">
-        <legend>Prima di prenotare <span class="obbligatorio" aria-hidden="true">*</span></legend>
-        {DOMANDE.map((d) => (
+        <legend>{t("Prima di prenotare", "Before you book")} <span class="obbligatorio" aria-hidden="true">*</span></legend>
+        {DOMANDE.map((x) => ({ ...x, ...(en ? DOMANDE_EN[x.id] : {}) })).map((d) => (
           <div class="popup__domanda" data-domanda={d.id} data-breve={d.breve}>
             <span id={`p-q-${d.id}`}>{d.testo}</span>
             <div class="sino" role="radiogroup" aria-labelledby={`p-q-${d.id}`}>
-              <label><input type="radio" name={d.id} value="si" />Sì</label>
+              <label><input type="radio" name={d.id} value="si" />{t("Sì", "Yes")}</label>
               <label><input type="radio" name={d.id} value="no" />No</label>
             </div>
           </div>
         ))}
-        <p class="campo__errore" data-errore="domande">Rispondi a tutte le domande.</p>
+        <p class="campo__errore" data-errore="domande">{t("Rispondi a tutte le domande.", "Please answer all the questions.")}</p>
       </fieldset>
 
       <div class="popup__avviso" data-richiesta hidden aria-live="polite">
-        <p><strong>Prenotiamo insieme al telefono o su WhatsApp.</strong> Per allergie, intolleranze, modifiche al menù o bambini al tavolo preferiamo parlarne con te: così la cucina prepara la serata giusta per voi.</p>
+        <p><strong>{t("Prenotiamo insieme al telefono o su WhatsApp.", "Let’s book together by phone or on WhatsApp.")}</strong> {t("Per allergie, intolleranze, modifiche al menù o bambini al tavolo preferiamo parlarne con te: così la cucina prepara la serata giusta per voi.", "For allergies, intolerances, changes to the menu or children at the table we prefer to talk to you: that way the kitchen can prepare the right evening for you.")}</p>
         <div class="gruppo-bottoni">
           <a class="btn btn--compatto" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="popup-prenota">{CONTATTI.telefono}</a>
           <a class="btn btn--secondario btn--compatto" href={waHref} data-wa-richiesta target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="popup-prenota">WhatsApp</a>
@@ -82,32 +86,32 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
 
       <div data-chiusura>
         <div class="campo">
-          <label for="p-note">Note <span class="campo__opz">(facoltativo)</span></label>
+          <label for="p-note">{t("Note", "Notes")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
           <textarea id="p-note" name="note" maxlength="500" rows="3"></textarea>
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
-          <span>Ho letto l’<a href={CONTATTI.privacy} target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione. <span class="obbligatorio" aria-hidden="true">*</span></span>
+          <span>{t("Ho letto l’", "I have read the")}<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">{t("informativa privacy", "privacy notice")}</a> {t("e acconsento al trattamento dei dati per gestire la prenotazione.", "and consent to the processing of my data in order to manage the booking.")} <span class="obbligatorio" aria-hidden="true">*</span></span>
         </label>
-        <p class="campo__errore" data-errore="privacy">Per prenotare serve il consenso.</p>
-        <div class="modulo-iscrizione__trappola" aria-hidden="true"><label>Sito web <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="campo__errore" data-errore="privacy">{t("Per prenotare serve il consenso.", "We need your consent to take the booking.")}</p>
+        <div class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label></div>
         <div class="modulo-iscrizione__avviso" data-errore-invio role="alert" hidden><p data-errore-testo></p></div>
-        <button class="btn popup__invio" type="submit">Conferma la prenotazione</button>
-        <p class="popup__nota" data-attesa>Ti mandiamo subito la conferma via email, con l’invito da aggiungere al calendario. Per modificare o disdire: {CONTATTI.telefono} o WhatsApp.</p>
+        <button class="btn popup__invio" type="submit">{t("Conferma la prenotazione", "Confirm the booking")}</button>
+        <p class="popup__nota" data-attesa>{t('Ti mandiamo subito la conferma via email, con l’invito da aggiungere al calendario. Per modificare o disdire:', 'We will send you the confirmation by email straight away, with an invitation to add to your calendar. To change or cancel:')} {CONTATTI.telefono} {t('o WhatsApp.', 'or WhatsApp.')}</p>
       </div>
     </form>
   </div>
 
   <div data-passo="fatto" hidden>
-    <h2 class="t-h3" tabindex="-1" data-fatto-titolo>Ti aspettiamo</h2>
+    <h2 class="t-h3" tabindex="-1" data-fatto-titolo>{t("Ti aspettiamo", "We look forward to seeing you")}</h2>
     <p class="popup__sotto" data-fatto-riepilogo></p>
     <p class="popup__sotto" data-fatto-email></p>
-    <p class="popup__codice">Codice prenotazione: <strong data-fatto-codice></strong></p>
+    <p class="popup__codice">{t("Codice prenotazione:", "Booking code:")} <strong data-fatto-codice></strong></p>
     <div class="gruppo-bottoni">
-      <a class="btn btn--secondario btn--compatto" data-google-calendar target="_blank" rel="noopener">Aggiungi a Google Calendar</a>
-      <a class="btn btn--secondario btn--compatto" data-ics download="cena-a-tema-ristorante-passone.ics">Scarica l’invito (.ics)</a>
+      <a class="btn btn--secondario btn--compatto" data-google-calendar target="_blank" rel="noopener">{t("Aggiungi a Google Calendar", "Add to Google Calendar")}</a>
+      <a class="btn btn--secondario btn--compatto" data-ics download="cena-a-tema-ristorante-passone.ics">{t("Scarica l’invito (.ics)", "Download the invitation (.ics)")}</a>
     </div>
-    <button class="btn btn--compatto" type="button" data-chiudi-popup>Chiudi</button>
+    <button class="btn btn--compatto" type="button" data-chiudi-popup>{t("Chiudi", "Close")}</button>
   </div>
 </dialog>
 

@@ -2,23 +2,25 @@
 // Battesimi — Figma v2, «Battesimi — Desktop» 198:14766. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaEvento
   slug="battesimi"
-  breve="Battesimi"
-  titolo="Battesimo al Ristorante Passone"
-  lead="Celebra la vita nel cuore della natura"
-  intro="Il primo giorno di festa del vostro bambino, nel verde del Parco del Curone."
-  descrizione="Il Battesimo al Ristorante Passone di Montevecchia: menù di stagione, rinfresco in giardino, confettata e tavolo delle bomboniere nel Parco del Curone. Richiedi un preventivo."
-  hero={{ file: 'battesimi', alt: 'Confetti rosa e verdi nel vaso di vetro, sul tavolo della confettata' }}
-  barra="Il Battesimo del tuo bambino"
+  breve={t("Battesimi", "Christenings")}
+  titolo={t("Battesimo al Ristorante Passone", "Christenings at Ristorante Passone")}
+  lead={t("Celebra la vita nel cuore della natura", "Celebrate life in the heart of nature")}
+  intro={t("Il primo giorno di festa del vostro bambino, nel verde del Parco del Curone.", "Your baby’s first day of celebration, among the greenery of the Curone Park.")}
+  descrizione={t("Il Battesimo al Ristorante Passone di Montevecchia: menù di stagione, rinfresco in giardino, confettata e tavolo delle bomboniere nel Parco del Curone. Richiedi un preventivo.", "Christenings at Ristorante Passone in Montevecchia: seasonal menus, a buffet reception in the garden, a sugared almond table and a favours table in the Curone Park. Request a quote.")}
+  hero={{ file: 'battesimi', alt: t('Confetti rosa e verdi nel vaso di vetro, sul tavolo della confettata', 'Pink and green sugared almonds in a glass jar, on the sugared almond table') }}
+  barra={t("Il Battesimo del tuo bambino", "Your baby’s christening")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Scopri le nostre proposte" voci={[
-    { titolo: 'Menù primavera estate', testo: 'Piatti leggeri con i prodotti della stagione calda.' },
-    { titolo: 'Menù autunno inverno', testo: 'I sapori robusti della tradizione, per i mesi freddi.' },
-    { titolo: 'Menù rinfresco', testo: 'Un buffet in giardino, tra lievitati e fritture.' },
-    { titolo: 'Allestimento confettata', testo: 'Confetti classici e originali, allestiti sul vostro stile.' },
-    { titolo: 'Allestimento tavolo bomboniere', testo: 'Piante aromatiche o prodotti del territorio, da portare a casa.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Scopri le nostre proposte", "Discover our proposals")} voci={[
+    { titolo: t('Menù primavera estate', 'Spring–summer menu'), testo: t('Piatti leggeri con i prodotti della stagione calda.', 'Light dishes with the produce of the warm season.') },
+    { titolo: t('Menù autunno inverno', 'Autumn–winter menu'), testo: t('I sapori robusti della tradizione, per i mesi freddi.', 'The hearty flavours of tradition, for the colder months.') },
+    { titolo: t('Menù rinfresco', 'Buffet reception menu'), testo: t('Un buffet in giardino, tra lievitati e fritture.', 'A buffet in the garden, with breads, pastries and fried bites.') },
+    { titolo: t('Allestimento confettata', 'Sugared almond table'), testo: t('Confetti classici e originali, allestiti sul vostro stile.', 'Classic and original sugared almonds, styled to suit you.') },
+    { titolo: t('Allestimento tavolo bomboniere', 'Wedding favours table'), testo: t('Piante aromatiche o prodotti del territorio, da portare a casa.', 'Aromatic plants or local produce, to take home.') },
   ]} />
   {/* NOTA DI LAVORO, da togliere prima di andare online (richiesta del 16/12/2026) */}
   <aside class="nota-revisione nota-revisione--pagina" aria-label="Nota di lavoro">

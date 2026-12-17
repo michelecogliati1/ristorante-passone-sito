@@ -6,34 +6,54 @@
 // Il menù mobile ha solo le voci della testata, a fisarmonica: i link del piede restano nel piede.
 // Su mobile la scelta della lingua sta solo qui, nel menù (Figma 192:619), non in testata.
 import { CONTATTI } from '../data/contatti';
-import { NAV_PRINCIPALE, NAV_EN, MATRIMONI, EVENTI, PRENOTA_HREF, PRENOTA_HREF_EN, type Gruppo } from '../data/navigazione';
-import { linguaDi, controparte } from '../i18n/rotte';
+import { navigazione, type Gruppo } from '../data/navigazione';
+import { linguaDi, controparte, nellaLingua, percorsoDi } from '../i18n/rotte';
 
 // Gli stessi componenti girano anche nel sito prenotazioni (copiati con npm.cmd run kit):
 // lì base è l'indirizzo del sito e il bottone porta al modulo, con «Prenota online».
 interface Props { base?: string; cta?: { testo: string; href: string } }
-// Inglese (/en-gb/…): voci senza mega menù, testi in inglese, selettore IT · EN verso la stessa pagina
-const en = !Astro.props.base && linguaDi(Astro.url.pathname) === 'en';
-const { base = '', cta = en ? { testo: 'Book', href: PRENOTA_HREF_EN } : { testo: 'Prenota', href: PRENOTA_HREF } } = Astro.props;
-const VOCI = en ? NAV_EN : NAV_PRINCIPALE;
-const altra = controparte(Astro.url.pathname);
+// Inglese (/en-gb/…): le stesse voci e gli stessi mega menù, tradotti; selettore IT · EN verso la stessa pagina
+const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
+const en = lingua === 'en';
+const N = navigazione(lingua);
+const l = nellaLingua(lingua);
+const { base = '', cta = en ? { testo: 'Book', href: N.PRENOTA } : { testo: 'Prenota', href: N.PRENOTA } } = Astro.props;
+const VOCI = N.NAV;
+const altra = controparte(percorsoDi(Astro));
 const T = en
   ? { apri: 'Open the menu', home: 'Ristorante Passone, home page', nav: 'Main', menu: 'Site menu', lingua: 'Language', scrivi: 'Call or message us', sotto: 'Open the submenu' }
   : { apri: 'Apri il menù', home: 'Ristorante Passone, homepage', nav: 'Principale', menu: 'Menù del sito', lingua: 'Lingua', scrivi: 'Chiamaci o scrivici', sotto: 'Apri il sottomenù' };
 const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
-const corrente = Astro.url.pathname;
+const corrente = percorsoDi(Astro);
 const attiva = (href: string) => !base && corrente === href || (!base && href !== '/' && corrente.startsWith(href));
 
 const MEGA: Record<'matrimoni' | 'eventi', {
   occhiello: string; titolo: string; testo: string; link: { etichetta: string; href: string };
   gruppi: Gruppo[]; bottone: { testo: string; href: string };
-}> = {
+}> = en ? {
+  matrimoni: {
+    occhiello: 'Weddings',
+    titolo: 'Your wedding at the Passone',
+    testo: 'Dining rooms, gardens and a menu built with you, in the heart of the Curone Park.',
+    link: { etichetta: 'Discover our weddings', href: l('/matrimoni/') },
+    gruppi: N.MATRIMONI,
+    bottone: { testo: 'Book an appointment', href: l('/matrimoni/') + '#richiesta' },
+  },
+  eventi: {
+    occhiello: 'Events',
+    titolo: 'Your celebrations at the Passone',
+    testo: 'Ceremonies, anniversaries and corporate dinners, indoors or in the garden, with a menu designed for the occasion.',
+    link: { etichetta: 'All events', href: l('/eventi/') },
+    gruppi: N.EVENTI,
+    bottone: { testo: 'Request a quote', href: l('/eventi/') + '#richiesta' },
+  },
+} : {
   matrimoni: {
     occhiello: 'Matrimoni',
     titolo: 'Il matrimonio al Passone',
     testo: 'Sale, giardini e una cucina costruita con voi, nel cuore del Parco del Curone.',
     link: { etichetta: 'Scopri il matrimonio', href: '/matrimoni/' },
-    gruppi: MATRIMONI,
+    gruppi: N.MATRIMONI,
     bottone: { testo: 'Fissa un appuntamento', href: '/matrimoni/#richiesta' },
   },
   eventi: {
@@ -41,7 +61,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
     titolo: 'Le vostre feste al Passone',
     testo: 'Cerimonie, ricorrenze e cene aziendali, in sala o in giardino, con un menù pensato per l’occasione.',
     link: { etichetta: 'Tutti gli eventi', href: '/eventi/' },
-    gruppi: EVENTI,
+    gruppi: N.EVENTI,
     bottone: { testo: 'Richiedi un preventivo', href: '/eventi/#richiesta' },
   },
 };
@@ -127,12 +147,12 @@ const MEGA: Record<'matrimoni' | 'eventi', {
             <details class="menu-mobile__ramo">
               <summary class="menu-mobile__voce">{v.etichetta}<span class="menu-mobile__segno" aria-hidden="true"></span></summary>
               <div class="menu-mobile__sotto">
-                {m && <a class="menu-mobile__link-forte" href={u(m.link.href)}>{m.link.etichetta === 'Scopri il matrimonio' ? m.titolo : m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                {m && <a class="menu-mobile__link-forte" href={u(m.link.href)}>{v.mega === 'matrimoni' ? m.titolo : m.link.etichetta} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
                 {m && m.gruppi.map((g) => (
                   <details class="menu-mobile__categoria">
                     <summary>{g.titolo}<span class="menu-mobile__segno menu-mobile__segno--piccolo" aria-hidden="true"></span></summary>
                     <div class="menu-mobile__elenco">
-                      {g.href && <a class="menu-mobile__tutto" href={u(g.href)}>Tutto {g.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
+                      {g.href && <a class="menu-mobile__tutto" href={u(g.href)}>{en ? 'All of' : 'Tutto'} {g.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>}
                       <ul>{g.voci.map((x) => <li><a href={u(x.href)}>{x.etichetta}</a></li>)}</ul>
                     </div>
                   </details>

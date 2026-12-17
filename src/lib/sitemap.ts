@@ -5,21 +5,24 @@
 // - pagine italiane costruite: COSTRUITE in src/data/navigazione.ts (la stessa lista che toglie
 //   la pagina «in costruzione»: una pagina nuova va lì comunque);
 // - feste dell'anno con il menù pubblicato: src/data/feste.ts;
-// - pagine inglesi: registro src/i18n/rotte.ts, con le coppie hreflang;
+// - pagine inglesi: una per ogni pagina italiana, indirizzo da src/i18n/rotte.ts (percorsoEn), con
+//   le coppie hreflang e x-default sull'inglese;
 // - serate passate delle cene a tema: dal foglio (solo nella sitemap XML, a ogni richiesta).
 // Se una pagina indicizzabile resta fuori, il controllo dopo la build lo dice e la build si ferma.
 // ═══════════════════════════════════════════════════════════════════════
 import { COSTRUITE } from '../data/navigazione';
 import { FESTE_DATI } from '../data/feste';
-import { PAGINE_EN, alternates } from '../i18n/rotte';
+import { alternates, percorsoEn } from '../i18n/rotte';
 
 export interface VoceSitemap { href: string; lastmod?: string; alternates: { hreflang: string; href: string }[] }
 
 export function pagineFisse(): string[] {
   const feste = FESTE_DATI.filter((f) => f.menu?.length).map((f) => `/${f.slug}/`);
-  return [...new Set(['/', ...COSTRUITE, ...feste, '/sitemap/', ...PAGINE_EN])];
+  const it = ['/', ...COSTRUITE, ...feste, '/sitemap/'];
+  return [...new Set([...it, ...it.map(percorsoEn)])];
 }
 
 export function vociSitemap(base: URL, extra: { href: string; lastmod?: string }[] = []): VoceSitemap[] {
-  return [...pagineFisse().map((href) => ({ href })), ...extra].map((v) => ({ ...v, alternates: alternates(v.href, base) }));
+  const tutte = extra.flatMap((v) => [v, { ...v, href: percorsoEn(v.href) }]);
+  return [...pagineFisse().map((href) => ({ href })), ...tutte].map((v) => ({ ...v, alternates: alternates(v.href, base) }));
 }

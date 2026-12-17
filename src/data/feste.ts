@@ -86,3 +86,50 @@ export const FESTE_DATI: Festa[] = [
 ];
 
 export const festaDi = (slug: string) => FESTE_DATI.find((f) => f.slug === slug);
+
+// ─── Inglese (17/12/2026): stessi allergeni, testi tradotti. Da rivedere a ogni nuovo menù. ───
+const IN_ARRIVO_EN = (nome: string) => `We publish the ${nome} menu a few weeks beforehand. In the meantime you can ask us for a table: we will call you back.`;
+const FESTE_EN: Record<string, Partial<Festa>> = {
+  natale: {
+    nome: 'Christmas', titolo: 'Christmas lunch', occhiello: 'Christmas 2026 · Lunch',
+    lead: 'Christmas lunch at the Passone, with the fire lit and our kitchen’s festive menu.',
+    quando: 'Friday 25 December 2026 · lunch',
+    foto: { file: 'natale', alt: 'The fire lit in the Passone dining room' },
+    menu: [
+      portata('To begin', 'Russian salad with tuna tataki (3,4,6,10)', 'Brioche bread with our festive pâté (1,3,7,12)', 'Pumpkin and cavolo nero hummus'),
+      portata('Starter', 'Mushroom flan with Mantuan pulled pork, sour sauerkraut and piquillo pepper sauce (1,3,6,7,9,10,12)'),
+      portata('First courses', 'Creamy risotto with smoked salmon fillet and dill butter (4,7,9,12)', 'Chestnut-flour ravioli filled with ricotta, with Piave PDO cheese cream, speck crumble and walnuts (1,3,7,8,9,12)'),
+      portata('Main courses', 'Sea bass fillet on yuca cream with rosemary oil (1,4)', 'Citrus sorbet', 'Stuffed capon roll with pomegranate sauce and duchess potatoes (1,3,6,7,8,12)'),
+      portata('Dessert', 'Christmas dessert fantasy (1,3,7,8)'),
+    ],
+    inclusi: ['Coffee', 'Water and wines of our selection'],
+    prezzi: [['€100', 'per person']],
+    bambini: { piatti: ['Cured meat platter', 'Homemade gnocchetti with ragù (1,3,7)', 'Veal cutlet with chips (1,3,9)', 'Ice cream (7)'].map(p), prezzo: '€50 per child' },
+  },
+  capodanno: {
+    nome: 'New Year’s Eve', titolo: 'New Year’s Eve dinner', occhiello: 'New Year’s Eve 2026 · Dinner',
+    lead: 'Let’s say goodbye to 2026 together: New Year’s Eve dinner, a midnight toast and cotechino with lentils.',
+    quando: 'Thursday 31 December 2026 · from 8.30 pm',
+    foto: { file: 'capodanno', alt: 'Two glasses of bubbly with the golden lights of the party' },
+    menu: [
+      portata('To begin', 'Crostone with luganega sausage and saffron cream (1,7,9,12)', 'Piedmontese Fassona beef cheesecake, furmagèt cheese and rosemary crumble (1,7)'),
+      portata('Starter', 'Salt cod flan with Sicilian prawn tartare, pumpkin cream and lobster oil (1,2,3,4,7,9)'),
+      portata('First courses', 'Creamy risotto with foie gras cream and golden apples (7,9,12)', 'Homemade tortelloni with brown hazelnut butter and culatello crumble (1,3,7,8,9)'),
+      portata('Main course', 'Pata negra pork fillet with Lagrein sauce and black truffle mashed potatoes (6,7,9,10,12)'),
+      portata('Dessert', 'The last dessert of the year (1,3,7,8)'),
+      portata('After midnight', 'Cotechino with Castelluccio di Norcia lentils (12)'),
+    ],
+    inclusi: ['Coffee', 'Water and wines of our selection'],
+    prezzi: [['€100', 'per person, room without music'], ['€120', 'per person, room with live music']],
+    bambini: { piatti: ['Cured meat platter', 'Homemade gnocchetti with ragù (1,3,7,9,12)', 'Veal cutlet with chips (1,3,7)', 'Mixed ice cream (7)'].map(p), prezzo: '€50 per child', nota: 'Only in the rooms without music.' },
+    scelta: { etichetta: 'Room', opzioni: ['Without music', 'With live music'] },
+  },
+  'san-valentino': { nome: 'Valentine’s Day', titolo: 'Valentine’s Day at the Passone', occhiello: 'Valentine’s Day · 14 February', lead: IN_ARRIVO_EN('Valentine’s Day') },
+  'festa-della-donna': { nome: 'Women’s Day', titolo: 'Women’s Day at the Passone', occhiello: 'Women’s Day · 8 March', lead: IN_ARRIVO_EN('Women’s Day') },
+  pasqua: { nome: 'Easter', titolo: 'Easter lunch', occhiello: 'Easter · Lunch', lead: IN_ARRIVO_EN('Easter') },
+  'festa-della-mamma': { nome: 'Mother’s Day', titolo: 'Mother’s Day at the Passone', occhiello: 'Mother’s Day · Lunch', lead: IN_ARRIVO_EN('Mother’s Day') },
+  ferragosto: { nome: 'Ferragosto', titolo: 'Ferragosto at the Passone', occhiello: 'Ferragosto · 15 August', lead: IN_ARRIVO_EN('Ferragosto') },
+  'santo-stefano': { nome: 'St Stephen’s Day', titolo: 'St Stephen’s Day lunch', occhiello: 'St Stephen’s Day · 26 December', lead: IN_ARRIVO_EN('St Stephen’s Day') },
+};
+/** La festa nella lingua della pagina */
+export const festaIn = (festa: Festa, lingua: 'it' | 'en'): Festa => lingua === 'en' ? { ...festa, ...FESTE_EN[festa.slug] } : festa;

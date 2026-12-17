@@ -10,7 +10,9 @@ export interface MenuEvento {
   stagione: string;
   /** iniziale nel medaglione (solo comunioni e cresime) */
   lettera: string;
-  portate: { titolo: string; piatti: string[] }[];
+  /** dal foglio, colonne inglesi */
+  nomeEn?: string;
+  portate: { titolo: string; piatti: string[]; titoloEn?: string; piattiEn?: string[] }[];
 }
 
 const CHIUSURA = [

@@ -1,0 +1,5 @@
+---
+// Serata passata in inglese: /en-gb/themed-dinners/<slug>/ — mostra /cene-a-tema/<slug>/ (rewrite).
+export const prerender = false;
+return Astro.rewrite(`/cene-a-tema/${Astro.params.slug}/`);
+---

@@ -4,6 +4,7 @@
 // Cosa copia:
 //   src/components/Testata.astro, Piede.astro  → <prenotazioni>/src/components/sito/
 //   src/data/navigazione.ts, contatti.ts, iubenda.ts → <prenotazioni>/src/data/sito/
+//   src/i18n/rotte.ts (indirizzi IT ↔ EN)        → <prenotazioni>/src/data/sito/
 //   le sezioni di style.css che servono        → <prenotazioni>/public/css/sito.css
 //   le immagini che usano                      → <prenotazioni>/public/img/sito/
 // Il CSS è chiuso in @scope (.testata, .menu-mobile, .piede): non tocca il resto delle pagine
@@ -26,14 +27,14 @@ console.log('Kit sito → prenotazioni');
 // ─── Componenti e dati ───
 for (const nome of ['Testata.astro', 'Piede.astro']) {
   let t = fs.readFileSync(path.join(SITO, 'src/components', nome), 'utf8');
-  t = t.replace("from '../data/", "from '../../data/sito/").replace(/from '\.\.\/data\//g, "from '../../data/sito/");
+  t = t.replace(/from '\.\.\/data\//g, "from '../../data/sito/").replace("from '../i18n/rotte'", "from '../../data/sito/rotte'");
   t = t.replace(/data-traccia="contatto_/g, 'data-traccia="');   // gli eventi là si chiamano già contatto_<tipo>
   t = t.replace('---\n', `---\n// ${AVVISO}\n`);
   scrivi(`src/components/sito/${nome}`, img(t));
 }
-for (const nome of ['navigazione.ts', 'contatti.ts', 'iubenda.ts']) {
-  const t = fs.readFileSync(path.join(SITO, 'src/data', nome), 'utf8');
-  scrivi(`src/data/sito/${nome}`, `// ${AVVISO}\n${t}`);
+for (const nome of ['navigazione.ts', 'contatti.ts', 'iubenda.ts', '../i18n/rotte.ts']) {
+  const t = fs.readFileSync(path.join(SITO, 'src/data', nome), 'utf8').replace("from '../i18n/rotte'", "from './rotte'");
+  scrivi(`src/data/sito/${path.basename(nome)}`, `// ${AVVISO}\n${t}`);
 }
 
 // ─── CSS ───

@@ -5,20 +5,22 @@ export const prerender = false;
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import FestaEvento from '../../../components/FestaEvento.astro';
 import { leggiMenuEvento, cacheMenu } from '../../../lib/menu-eventi';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const { ok, menu } = await leggiMenuEvento('comunioni');
 Astro.response.headers.set('Cache-Control', cacheMenu(ok));
 ---
 <PaginaEvento
   slug="comunioni"
-  breve="Comunioni"
-  titolo="La Prima Comunione al Ristorante Passone"
-  lead="La Prima Comunione, una festa per tutta la famiglia"
-  intro="Un giorno di famiglia, attorno alla tavola. Scegliete uno dei nostri menù di stagione: lo adattiamo ai gusti di tutti, bambini e allergie compresi."
-  descrizione="La Prima Comunione al Ristorante Passone di Montevecchia: menù di stagione su misura, tavolo delle bomboniere, torta della nostra pasticceria e giardino per i bambini. Richiedi un preventivo."
-  hero={{ file: 'comunioni', alt: 'Confetti bianchi nelle scatole di vetro, fra i petali di rosa' }}
-  menu={{ titolo: 'Il menù per la tua comunione', voci: menu }}
-  barra="La tua Prima Comunione"
+  breve={t("Comunioni", "First Communions")}
+  titolo={t("La Prima Comunione al Ristorante Passone", "First Communion at Ristorante Passone")}
+  lead={t("La Prima Comunione, una festa per tutta la famiglia", "First Communion, a celebration for the whole family")}
+  intro={t("Un giorno di famiglia, attorno alla tavola. Scegliete uno dei nostri menù di stagione: lo adattiamo ai gusti di tutti, bambini e allergie compresi.", "A family day, around the table. Choose one of our seasonal menus: we adapt it to everyone’s taste, children and allergies included.")}
+  descrizione={t("La Prima Comunione al Ristorante Passone di Montevecchia: menù di stagione su misura, tavolo delle bomboniere, torta della nostra pasticceria e giardino per i bambini. Richiedi un preventivo.", "First Communion at Ristorante Passone in Montevecchia: tailored seasonal menus, a favours table, a cake from our pastry kitchen and a garden for the children. Request a quote.")}
+  hero={{ file: 'comunioni', alt: t('Confetti bianchi nelle scatole di vetro, fra i petali di rosa', 'White sugared almonds in glass boxes, among rose petals') }}
+  menu={{ titolo: t('Il menù per la tua comunione', 'The menu for your First Communion'), voci: menu }}
+  barra={t("La tua Prima Comunione", "Your First Communion")}
 >
-  <FestaEvento festa="delle comunioni" />
+  <FestaEvento festa={t("delle comunioni", "reserved for First Communions")} />
 </PaginaEvento>

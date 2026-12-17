@@ -4,7 +4,9 @@
 // testo facoltativo (le card dei servizi per il matrimonio non lo hanno); fotoInAlto per le foto
 // verticali che vanno mostrate dalla cima (la torta nuziale)
 interface Props { href: string; occhiello: string; titolo: string; testo?: string; foto: string; alt: string; fotoInAlto?: boolean; link?: string; etichetta?: string }
-const { href, occhiello, titolo, testo, foto, alt, fotoInAlto = false, link = 'Scopri', etichetta } = Astro.props;
+import { lingua } from '../i18n/rotte';
+const { t } = lingua(Astro);
+const { href, occhiello, titolo, testo, foto, alt, fotoInAlto = false, link = t('Scopri', 'Discover'), etichetta } = Astro.props;
 // Le strutture con un sito proprio (TRE, Corte) si aprono in una scheda nuova
 const esterno = /^https?:/.test(href);
 ---

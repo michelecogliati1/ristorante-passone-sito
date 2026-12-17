@@ -2,20 +2,22 @@
 // Lauree — Figma v2, «Lauree — Desktop» 249:37670. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaEvento
   slug="lauree"
-  breve="Lauree"
-  titolo="Feste di laurea al Ristorante Passone"
-  lead="Brinda al traguardo con amici e famiglia"
-  intro="Dopo la proclamazione, un aperitivo e un pranzo o una cena per festeggiare con chi vi ha accompagnato."
-  descrizione="La festa di laurea al Ristorante Passone di Montevecchia: aperitivo e brindisi, pranzo o cena di stagione e la torta di laurea della nostra pasticceria. Richiedi un preventivo."
-  hero={{ file: 'lauree', alt: 'Bollicine nel secchiello e fiori sul tavolo del buffet in giardino', avviso: 'Placeholder da cambiare' }}
-  barra="La tua festa di laurea"
+  breve={t("Lauree", "Graduations")}
+  titolo={t("Feste di laurea al Ristorante Passone", "Graduation parties at Ristorante Passone")}
+  lead={t("Brinda al traguardo con amici e famiglia", "Toast your achievement with friends and family")}
+  intro={t("Dopo la proclamazione, un aperitivo e un pranzo o una cena per festeggiare con chi vi ha accompagnato.", "After graduation day, an aperitif and a lunch or dinner to celebrate with those who supported you.")}
+  descrizione={t("La festa di laurea al Ristorante Passone di Montevecchia: aperitivo e brindisi, pranzo o cena di stagione e la torta di laurea della nostra pasticceria. Richiedi un preventivo.", "Graduation parties at Ristorante Passone in Montevecchia: aperitif and toast, a seasonal lunch or dinner and a graduation cake from our pastry kitchen. Request a quote.")}
+  hero={{ file: 'lauree', alt: t('Bollicine nel secchiello e fiori sul tavolo del buffet in giardino', 'Bubbles in the ice bucket and flowers on the buffet table in the garden'), avviso: 'Placeholder da cambiare' }}
+  barra={t("La tua festa di laurea", "Your graduation party")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Come la festeggiamo" voci={[
-    { titolo: 'Aperitivo e brindisi', testo: 'Bollicine e stuzzichini per accogliere amici e parenti.' },
-    { titolo: 'Pranzo o cena', testo: 'Un menù di stagione, adattato a vegetariani e allergie.' },
-    { titolo: 'La torta di laurea', testo: 'Dalla nostra pasticceria, con la corona d’alloro se volete.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Come la festeggiamo", "How we celebrate it")} voci={[
+    { titolo: t('Aperitivo e brindisi', 'Aperitif and toast'), testo: t('Bollicine e stuzzichini per accogliere amici e parenti.', 'Bubbles and nibbles to welcome friends and family.') },
+    { titolo: t('Pranzo o cena', 'Lunch or dinner'), testo: t('Un menù di stagione, adattato a vegetariani e allergie.', 'A seasonal menu, adapted for vegetarians and allergies.') },
+    { titolo: t('La torta di laurea', 'The graduation cake'), testo: t('Dalla nostra pasticceria, con la corona d’alloro se volete.', 'From our pastry kitchen, with a laurel wreath if you like.') },
   ]} />
 </PaginaEvento>

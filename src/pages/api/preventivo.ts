@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { emailValida, json, testo, variabile } from '../../lib/iscrizione';
 import {
-  TIPI, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPersone, leggiTipo,
+  paginaGrazie, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPersone, leggiTipo,
   telefonoValido, testoLungo, type Richiesta,
 } from '../../lib/preventivo';
 
@@ -36,6 +36,7 @@ export const POST: APIRoute = async ({ request }) => {
     momento: leggiMomento(d.momento),
     messaggio: testoLungo(d.messaggio, 2000),
     pagina: testo(d.pagina, 120).replace(/[^\w/#.-]/g, '').slice(0, 120) || '/',
+    lingua: d.lingua === 'en' ? 'en' : 'it',
   };
 
   const campi: string[] = [];
@@ -77,5 +78,5 @@ export const POST: APIRoute = async ({ request }) => {
   });
   if (!cliente.ok) console.error('[preventivo] conferma al cliente non partita', cliente.errore);
 
-  return json({ ok: true, grazie: TIPI[tipo].grazie, conferma: cliente.ok });
+  return json({ ok: true, grazie: paginaGrazie(tipo, r.lingua ?? 'it'), conferma: cliente.ok });
 };

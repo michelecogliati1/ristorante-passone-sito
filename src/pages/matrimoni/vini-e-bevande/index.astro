@@ -4,25 +4,27 @@
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
 import FasceServizio from '../../../components/FasceServizio.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="cibi-e-bevande" slug="vini-e-bevande"
-  title="Vini e bevande per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Selezione tradizionale o premium, dalle bollicine ai grandi rossi: i vini e le bevande del vostro matrimonio, dalla cantina del Ristorante Passone."
-  h1="Vini e bevande selezionate"
-  lead="Vini e bevande selezionate per il vostro giorno speciale"
-  intro="Un vino per ogni portata, dalla selezione tradizionale alle etichette premium."
-  hero="vini-e-bevande" heroAlt="La cantina del Passone, con le bottiglie sugli scaffali di legno"
-  nota="Vini e bevande li scegliamo insieme al primo appuntamento, sul menù che avete scelto."
+  title={t("Vini e bevande per il matrimonio · Ristorante Passone · Montevecchia", "Wines and drinks for your wedding · Ristorante Passone · Montevecchia")}
+  description={t("Selezione tradizionale o premium, dalle bollicine ai grandi rossi: i vini e le bevande del vostro matrimonio, dalla cantina del Ristorante Passone.", "A classic or premium selection, from sparkling wines to great reds: the wines and drinks for your wedding, from the Ristorante Passone cellar.")}
+  h1={t("Vini e bevande selezionate", "Selected wines and drinks")}
+  lead={t("Vini e bevande selezionate per il vostro giorno speciale", "Selected wines and drinks for your special day")}
+  intro={t("Un vino per ogni portata, dalla selezione tradizionale alle etichette premium.", "A wine for every course, from the classic selection to premium labels.")}
+  hero="vini-e-bevande" heroAlt={t("La cantina del Passone, con le bottiglie sugli scaffali di legno", "The Passone cellar, with bottles on wooden shelves")}
+  nota={t("Vini e bevande li scegliamo insieme al primo appuntamento, sul menù che avete scelto.", "We choose wines and drinks together at our first meeting, to suit the menu you have chosen.")}
 >
-  <BoxNumerati id="tradizionale-titolo" titolo="Selezione tradizionale" voci={[
-    { titolo: 'Bianchi eleganti e raffinati', testo: 'Pinot Grigio con gli antipasti, Chardonnay con il pesce.' },
-    { titolo: 'Rossi intensi e armoniosi', testo: 'Merlot morbidi e Sangiovese robusti per i piatti più saporiti.' },
-    { titolo: 'Bollicine per dolci momenti', testo: 'Prosecco e Franciacorta per brindare al taglio della torta.' },
+  <BoxNumerati id="tradizionale-titolo" titolo={t("Selezione tradizionale", "Classic selection")} voci={[
+    { titolo: t('Bianchi eleganti e raffinati', 'Elegant, refined whites'), testo: t('Pinot Grigio con gli antipasti, Chardonnay con il pesce.', 'Pinot Grigio with the starters, Chardonnay with fish.') },
+    { titolo: t('Rossi intensi e armoniosi', 'Intense, harmonious reds'), testo: t('Merlot morbidi e Sangiovese robusti per i piatti più saporiti.', 'Soft Merlots and robust Sangioveses for the most flavourful dishes.') },
+    { titolo: t('Bollicine per dolci momenti', 'Bubbles for sweet moments'), testo: t('Prosecco e Franciacorta per brindare al taglio della torta.', 'Prosecco and Franciacorta to toast the cutting of the cake.') },
   ]} />
-  <FasceServizio id="premium-titolo" titolo="Selezione premium" voci={[
-    { titolo: 'Bianchi d’eccezione', testo: 'Riesling e Sauvignon Blanc dalle note distintive.', foto: 'vini-bianchi-passonino', alt: 'Una bottiglia di Passonino Bianco fra le rose' },
-    { titolo: 'Rossi di carattere', testo: 'Barolo e Amarone, per gli intenditori.', foto: 'vini-rossi', alt: 'Bottiglie di grandi rossi accanto a una cassa di legno' },
-    { titolo: 'Bollicine eleganti', testo: 'Champagne e Metodo Classico per il brindisi più importante.', foto: 'vini-bollicine', alt: 'Bottiglie di bollicine nel secchiello di cristallo, fra i fiori' },
+  <FasceServizio id="premium-titolo" titolo={t("Selezione premium", "Premium selection")} voci={[
+    { titolo: t('Bianchi d’eccezione', 'Exceptional whites'), testo: t('Riesling e Sauvignon Blanc dalle note distintive.', 'Riesling and Sauvignon Blanc with distinctive notes.'), foto: 'vini-bianchi-passonino', alt: t('Una bottiglia di Passonino Bianco fra le rose', 'A bottle of Passonino Bianco among the roses') },
+    { titolo: t('Rossi di carattere', 'Reds with character'), testo: t('Barolo e Amarone, per gli intenditori.', 'Barolo and Amarone, for connoisseurs.'), foto: 'vini-rossi', alt: t('Bottiglie di grandi rossi accanto a una cassa di legno', 'Bottles of great reds beside a wooden crate') },
+    { titolo: t('Bollicine eleganti', 'Elegant sparkling wines'), testo: t('Champagne e Metodo Classico per il brindisi più importante.', 'Champagne and Metodo Classico for the most important toast.'), foto: 'vini-bollicine', alt: t('Bottiglie di bollicine nel secchiello di cristallo, fra i fiori', 'Bottles of sparkling wine in a crystal ice bucket, among the flowers') },
   ]} />
 </SottopaginaMatrimonio>

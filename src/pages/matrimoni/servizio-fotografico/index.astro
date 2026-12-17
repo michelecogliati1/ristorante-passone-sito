@@ -3,21 +3,23 @@
 // Box numerati tutti della stessa altezza (richiesta del 15/12/2026).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="intrattenimento" slug="servizio-fotografico"
-  title="Servizio fotografico per il matrimonio · Ristorante Passone · Montevecchia"
-  description="Fotografi di fiducia, discreti, e gli angoli più belli del Passone e del Parco del Curone per le foto del vostro matrimonio."
-  h1="Servizio fotografico per il vostro matrimonio"
-  lead="Arte ed emozione in ogni scatto"
-  intro="Fotografi di fiducia, discreti, e gli angoli più belli del Passone per i vostri scatti."
-  hero="servizio-fotografico" heroAlt="Lo sposo apre la portiera dell’auto d’epoca alla sposa"
-  nota="Ne parliamo insieme al primo appuntamento: portate idee, foto e colori."
+  title={t("Servizio fotografico per il matrimonio · Ristorante Passone · Montevecchia", "Wedding photography · Ristorante Passone · Montevecchia")}
+  description={t("Fotografi di fiducia, discreti, e gli angoli più belli del Passone e del Parco del Curone per le foto del vostro matrimonio.", "Trusted, discreet photographers and the loveliest corners of the Passone and the Curone Park for your wedding photos.")}
+  h1={t("Servizio fotografico per il vostro matrimonio", "Photography for your wedding")}
+  lead={t("Arte ed emozione in ogni scatto", "Art and emotion in every shot")}
+  intro={t("Fotografi di fiducia, discreti, e gli angoli più belli del Passone per i vostri scatti.", "Trusted, discreet photographers and the loveliest corners of the Passone for your photos.")}
+  hero="servizio-fotografico" heroAlt={t("Lo sposo apre la portiera dell’auto d’epoca alla sposa", "The groom opens the vintage car door for the bride")}
+  nota={t("Ne parliamo insieme al primo appuntamento: portate idee, foto e colori.", "We will talk it through at our first meeting: bring your ideas, photos and colours.")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="La nostra proposta per il servizio fotografico" voci={[
-    { titolo: 'Postazione e spazio fotografi', testo: 'Uno spazio riservato ai fotografi, per lavorare senza disturbare.' },
-    { titolo: 'Eugenio Luti, il narratore visivo del vostro amore', testo: 'Stile fotogiornalistico: racconta la giornata con discrezione.' },
-    { titolo: 'Puntofoto Merate, eleganza e personalizzazione', testo: 'Servizi eleganti e su misura, attenti alle richieste degli sposi.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("La nostra proposta per il servizio fotografico", "Our photography proposal")} voci={[
+    { titolo: t('Postazione e spazio fotografi', 'A space for photographers'), testo: t('Uno spazio riservato ai fotografi, per lavorare senza disturbare.', 'A space reserved for photographers, so they can work without disturbing anyone.') },
+    { titolo: t('Eugenio Luti, il narratore visivo del vostro amore', 'Eugenio Luti, the visual storyteller of your love'), testo: t('Stile fotogiornalistico: racconta la giornata con discrezione.', 'A photojournalistic style: he tells the story of the day with discretion.') },
+    { titolo: t('Puntofoto Merate, eleganza e personalizzazione', 'Puntofoto Merate, elegance and personal touch'), testo: t('Servizi eleganti e su misura, attenti alle richieste degli sposi.', 'Elegant, tailored services, attentive to every request from the couple.') },
   ]} />
   {/* NOTA DI LAVORO, da togliere prima di andare online (richiesta del 15/12/2026) */}
   <aside class="nota-revisione nota-revisione--pagina" aria-label="Nota di lavoro">

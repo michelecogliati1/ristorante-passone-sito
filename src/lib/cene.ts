@@ -16,22 +16,29 @@
 // prenotazioni). In sviluppo senza URL si usano i dati di prova in fondo.
 // ═══════════════════════════════════════════════════════════════════════
 import { SERATE_PASSATE_SITO } from '../data/serate-passate';
+import { percorsoEn, type Lingua } from '../i18n/rotte';
 
 export type Disponibilita = 'aperta' | 'pochi' | 'telefono' | 'completa';
 export interface Portata { portata: string; piatto: string; vino: string }
 export interface Serata {
   codice: string; data: string; ora: string; nome: string; descrizione: string; prezzo: string;
   menu: Portata[]; disponibilita: Disponibilita; postiOnline: number | null; maxPersone: number;
+  /** Testi inglesi dal foglio (script v1.11): solo quelli scritti */
+  en?: TestiEn | null;
 }
+export interface TestiEn { nome?: string; descrizione?: string; menu?: Portata[] }
 export interface SerataPassata {
   data: string; nome: string; slug: string; descrizione: string; prezzo: string;
   cantina: string; menu: Portata[]; foto: string; codice: string;
   /** Solo per le serate scritte nel codice: etichetta rossa «da sistemare» sulla card */
   avviso?: string;
+  en?: TestiEn | null;
 }
 export interface Avviso {
   id: string; tipo: 'banner' | 'popup' | 'entrambi'; dal: string; al: string;
   occhiello: string; titolo: string; testo: string; bottone: string; link: string; immagine: string;
+  /** Testi inglesi (colonne «(EN)» del foglio); il link inglese c'è sempre, tradotto dal sito se manca */
+  en?: Partial<Pick<Avviso, 'occhiello' | 'titolo' | 'testo' | 'bottone' | 'link'>>;
 }
 export interface DatiSito { ok: boolean; serate: Serata[]; passate: SerataPassata[]; avvisi: Avviso[]; aggiornato?: string }
 
@@ -60,7 +67,15 @@ function conArchivioSito(d: DatiSito): DatiSito {
   const slug = new Set(d.passate.map((p) => p.slug));
   const passate = [...d.passate, ...SERATE_PASSATE_SITO.filter((p) => !slug.has(p.slug))]
     .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-  return { ...d, passate };
+  // Link inglese degli avvisi: quello del foglio, altrimenti lo stesso indirizzo nella versione inglese
+  const avvisi = d.avvisi.map((a) => ({ ...a, en: { ...a.en, link: a.en?.link || percorsoEn(a.link || '/') } }));
+  return { ...d, passate, avvisi };
+}
+
+/** Una serata nella lingua della pagina: i testi inglesi del foglio, dove ci sono */
+export function inLingua<T extends { nome: string; descrizione: string; menu: Portata[]; en?: TestiEn | null }>(s: T, lingua: Lingua): T {
+  if (lingua !== 'en' || !s.en) return s;
+  return { ...s, nome: s.en.nome || s.nome, descrizione: s.en.descrizione || s.descrizione, menu: s.en.menu?.length ? s.en.menu : s.menu };
 }
 
 /** Tutto quello che serve al sito. Mai un'eccezione: se il foglio non risponde, ok = false. */
@@ -120,27 +135,38 @@ export function allergeniDi(menu: ReturnType<typeof portate>) {
   return [...new Set(menu.flatMap((m) => m.piatti.flatMap((p) => p.allergeni)))].sort((a, b) => a - b);
 }
 
-const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('it-IT', { ...o, timeZone: 'Europe/Rome' });
+const fmt = (o: Intl.DateTimeFormatOptions, lingua: Lingua = 'it') => new Intl.DateTimeFormat(lingua === 'en' ? 'en-GB' : 'it-IT', { ...o, timeZone: 'Europe/Rome' });
 const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** «Venerdì 18 settembre» */
-export function giorno(iso: string) {
-  return maiuscola(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00Z`)));
+/** «Venerdì 18 settembre» · «Friday 18 September» */
+export function giorno(iso: string, lingua: Lingua = 'it') {
+  return maiuscola(fmt({ weekday: 'long', day: 'numeric', month: 'long' }, lingua).format(new Date(`${iso}T12:00:00Z`)));
 }
-/** «Ore 20» / «Ore 20.30» */
-export function ore(ora: string) {
+/** «Ore 20» / «Ore 20.30» · «8 pm» / «8.30 pm» */
+export function ore(ora: string, lingua: Lingua = 'it') {
   const m = String(ora || '').match(/^(\d{1,2})[:.](\d{2})$/);
+  if (lingua === 'en') {
+    if (!m) return ora || '';
+    const h = Number(m[1]);
+    return `${h % 12 || 12}${m[2] === '00' ? '' : '.' + m[2]} ${h < 12 ? 'am' : 'pm'}`;
+  }
   if (!m) return ora ? `Ore ${ora}` : '';
   return `Ore ${Number(m[1])}${m[2] === '00' ? '' : '.' + m[2]}`;
 }
-/** «Venerdì 18 settembre, ore 20» */
-export function quando(s: { data: string; ora: string }) {
-  const o = ore(s.ora);
-  return o ? `${giorno(s.data)}, ${o.toLowerCase()}` : giorno(s.data);
+/** «Venerdì 18 settembre, ore 20» · «Friday 18 September, 8 pm» */
+export function quando(s: { data: string; ora: string }, lingua: Lingua = 'it') {
+  const o = ore(s.ora, lingua);
+  return o ? `${giorno(s.data, lingua)}, ${lingua === 'en' ? o : o.toLowerCase()}` : giorno(s.data, lingua);
 }
-/** «Novembre 2026» */
-export function mese(iso: string) {
-  return maiuscola(fmt({ month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00Z`)));
+/** «Novembre 2026» · «November 2026» */
+export function mese(iso: string, lingua: Lingua = 'it') {
+  return maiuscola(fmt({ month: 'long', year: 'numeric' }, lingua).format(new Date(`${iso}T12:00:00Z`)));
+}
+/** Il prezzo scritto in italiano nel foglio, reso in inglese («75 € a persona, vini inclusi» → «€75 per person, wines included») */
+export function prezzoEn(p: string) {
+  return p.replace(/(\d+(?:[.,]\d{1,2})?)\s*€/g, '€$1').replace(/a persona/g, 'per person')
+    .replace(/vini in abbinamento inclusi/g, 'paired wines included').replace(/vini inclusi/g, 'wines included')
+    .replace(/bevande incluse/g, 'drinks included').replace(/bambini/g, 'children');
 }
 
 /** Prezzo come lo leggono i clienti: «70» diventa «70 € a persona» */
@@ -158,6 +184,14 @@ export const DOMANDE = [
   { id: 'modifiche', testo: 'Hai bisogno di modifiche al menù?', breve: 'modifiche al menù' },
   { id: 'bambini', testo: 'Ci sono bambini al vostro tavolo?', breve: 'bambini al tavolo' },
 ] as const;
+export const DOMANDE_EN: Record<string, { testo: string; breve: string }> = {
+  intolleranze: { testo: 'Do you have any intolerances?', breve: 'intolerances' },
+  allergie: { testo: 'Do you have any allergies?', breve: 'allergies' },
+  modifiche: { testo: 'Do you need any changes to the menu?', breve: 'changes to the menu' },
+  bambini: { testo: 'Are there children at your table?', breve: 'children at the table' },
+};
+export const ALLERGENI_EN = ['', 'Gluten', 'Crustaceans', 'Eggs', 'Fish', 'Peanuts', 'Soy', 'Milk', 'Tree nuts',
+  'Celery', 'Mustard', 'Sesame seeds', 'Sulphur dioxide and sulphites', 'Lupin', 'Molluscs'];
 
 // ─── Cantine con il logo (public/img/cantine/), riconosciute dal nome della serata ───
 export const CANTINE = [

@@ -8,8 +8,9 @@ import Testata from './Testata.astro';
 import Piede from './Piede.astro';
 import CardServizio from './CardServizio.astro';
 import RichiestaMatrimonio from './RichiestaMatrimonio.astro';
-import { CATEGORIE } from '../data/matrimoni';
+import { categorie } from '../data/matrimoni';
 import { CONTATTI } from '../data/contatti';
+import { lingua } from '../i18n/rotte';
 
 interface Props {
   categoria: string; slug: string; title: string; description: string; noindex?: boolean;
@@ -18,7 +19,8 @@ interface Props {
   avvisoHero?: string;
 }
 const { categoria, slug, title, description, noindex = false, h1, lead, intro, hero, heroAlt, nota, avvisoHero } = Astro.props;
-const C = CATEGORIE.find((c) => c.id === categoria)!;
+const { lingua: lg, en, t, l } = lingua(Astro);
+const C = categorie(lg).find((c) => c.id === categoria)!;
 const voce = C.voci.find((v) => v.slug === slug)!;
 const altri = C.voci.filter((v) => v.slug !== slug);
 const M = '/img/matrimoni/';
@@ -31,13 +33,13 @@ const HERO = `${M}${hero}-hero${N}`;
 
     <section class="cene-hero sezione--cerimonie" data-hero>
       <div class="cene-hero__testo">
-        <nav class="briciole" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/matrimoni/">Matrimoni</a></li><li><a href={C.href}>{C.titolo}</a></li><li aria-current="page">{voce.etichetta}</li></ol></nav>
-        <p class="occhiello">Matrimoni · {C.titolo}</p>
+        <nav class="briciole" aria-label={t('Sei qui', 'You are here')}><ol><li><a href={l('/')}>Home</a></li><li><a href={l('/matrimoni/')}>{t('Matrimoni', 'Weddings')}</a></li><li><a href={C.href}>{C.titolo}</a></li><li aria-current="page">{voce.etichetta}</li></ol></nav>
+        <p class="occhiello">{t('Matrimoni', 'Weddings')} · {C.titolo}</p>
         <h1>{h1}</h1>
         <p class="t-lead">{lead}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">Fissa un appuntamento</a>
-          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">Scrivici su WhatsApp</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">{t('Fissa un appuntamento', 'Book an appointment')}</a>
+          <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t('Scrivici su WhatsApp', 'Message us on WhatsApp')}</a>
         </div>
       </div>
       <picture class="cene-hero__cornice">
@@ -56,14 +58,14 @@ const HERO = `${M}${hero}-hero${N}`;
     {nota && (
       <aside class="nota-servizio">
         <p>{nota}</p>
-        <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="nota">Fissa un appuntamento</a>
+        <a class="btn btn--secondario" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="nota">{t('Fissa un appuntamento', 'Book an appointment')}</a>
       </aside>
     )}
 
     <section class="matrimoni-sezione" aria-labelledby="altri-servizi-titolo">
       <div class="matrimoni-sezione__testa">
-        <p class="occhiello">Il tuo matrimonio</p>
-        <h2 id="altri-servizi-titolo">Altri servizi · {C.titolo.toLowerCase()}</h2>
+        <p class="occhiello">{t('Il tuo matrimonio', 'Your wedding')}</p>
+        <h2 id="altri-servizi-titolo">{t('Altri servizi', 'More services')} · {C.titolo.toLowerCase()}</h2>
       </div>
       <div class="griglia-card">
         {altri.map((v) => (

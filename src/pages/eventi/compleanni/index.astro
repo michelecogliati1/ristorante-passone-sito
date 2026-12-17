@@ -2,20 +2,22 @@
 // Compleanni — Figma v2, «Compleanni — Desktop» 249:36871. Pagina statica: niente esempi di menù, solo la richiesta di preventivo.
 import PaginaEvento from '../../../components/PaginaEvento.astro';
 import BoxNumerati from '../../../components/BoxNumerati.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaEvento
   slug="compleanni"
-  breve="Compleanni"
-  titolo="Compleanni al Ristorante Passone"
-  lead="Soffia le candeline con stile, in sala o in giardino"
-  intro="Dal primo compleanno ai novanta: pasta fresca, risotti, secondi di terra e di mare e la torta con le candeline."
-  descrizione="Il compleanno al Ristorante Passone di Montevecchia: un menù per tutte le età, il giardino per i bambini e la torta con le candeline della nostra pasticceria. Richiedi un preventivo."
-  hero={{ file: 'compleanni', alt: 'Torta decorata con fiori di ortensia', avviso: 'Placeholder da cambiare' }}
-  barra="Il tuo compleanno"
+  breve={t("Compleanni", "Birthdays")}
+  titolo={t("Compleanni al Ristorante Passone", "Birthdays at Ristorante Passone")}
+  lead={t("Soffia le candeline con stile, in sala o in giardino", "Blow out the candles in style, indoors or in the garden")}
+  intro={t("Dal primo compleanno ai novanta: pasta fresca, risotti, secondi di terra e di mare e la torta con le candeline.", "From first birthdays to ninetieths: fresh pasta, risottos, meat and fish main courses and the cake with candles.")}
+  descrizione={t("Il compleanno al Ristorante Passone di Montevecchia: un menù per tutte le età, il giardino per i bambini e la torta con le candeline della nostra pasticceria. Richiedi un preventivo.", "Birthdays at Ristorante Passone in Montevecchia: a menu for all ages, the garden for children and a birthday cake with candles from our pastry kitchen. Request a quote.")}
+  hero={{ file: 'compleanni', alt: t('Torta decorata con fiori di ortensia', 'A cake decorated with hydrangea flowers'), avviso: 'Placeholder da cambiare' }}
+  barra={t("Il tuo compleanno", "Your birthday")}
 >
-  <BoxNumerati id="proposte-titolo" titolo="Come lo festeggiamo" voci={[
-    { titolo: 'Per tutte le età', testo: 'Il menù si adatta agli invitati, dai più piccoli ai nonni.' },
-    { titolo: 'Giardino per i bambini', testo: 'Spazio all’aperto per giocare mentre i grandi restano a tavola.' },
-    { titolo: 'La torta con le candeline', testo: 'Dalla nostra pasticceria, nel gusto che preferite.' },
+  <BoxNumerati id="proposte-titolo" titolo={t("Come lo festeggiamo", "How we celebrate it")} voci={[
+    { titolo: t('Per tutte le età', 'For all ages'), testo: t('Il menù si adatta agli invitati, dai più piccoli ai nonni.', 'The menu adapts to the guests, from the youngest to the grandparents.') },
+    { titolo: t('Giardino per i bambini', 'A garden for the children'), testo: t('Spazio all’aperto per giocare mentre i grandi restano a tavola.', 'Outdoor space to play while the grown-ups stay at the table.') },
+    { titolo: t('La torta con le candeline', 'The cake with candles'), testo: t('Dalla nostra pasticceria, nel gusto che preferite.', 'From our pastry kitchen, in the flavour you prefer.') },
   ]} />
 </PaginaEvento>

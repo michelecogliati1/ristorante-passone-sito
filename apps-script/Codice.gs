@@ -1,6 +1,6 @@
 /**
  * ============================================
- * MENÙ DEL SITO · RISTORANTE PASSONE · v1.0
+ * MENÙ DEL SITO · RISTORANTE PASSONE · v1.1
  * ============================================
  *
  * Il foglio «Menù · Sito Ristorante Passone» è la fonte dei menù del sito
@@ -31,6 +31,9 @@
 const CONFIG_MENU = {
   SCHEDE_ESCLUSE: ['Leggimi'],
   INTESTAZIONI: ['Portata', 'Piatto', 'Descrizione', 'Allergeni', 'Prezzo', 'Visibile'],
+  // v1.1 (17/12/2026): colonne G, H, I con i testi del sito inglese /en-gb/. Facoltative: vuote,
+  // il sito inglese mostra quelle italiane.
+  INTESTAZIONI_EN: ['Portata (EN)', 'Piatto (EN)', 'Descrizione (EN)'],
   ALLERGENI_MAX: 14,
   CACHE_SECONDI: 60
 };
@@ -110,7 +113,7 @@ function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
     const azione = p.azione || 'menu';
-    if (azione === 'prova') return json_({ ok: true, messaggio: 'Web app attiva · Menù del sito v1.0' });
+    if (azione === 'prova') return json_({ ok: true, messaggio: 'Web app attiva · Menù del sito v1.1' });
     if (azione === 'elenco') {
       return json_({ ok: true, menu: schedeMenu_().map(function (sh) { return { nome: sh.getName(), id: slug_(sh.getName()) }; }) });
     }
@@ -143,14 +146,15 @@ function leggiMenu_(sh) {
     if (!titolo || !nome) continue;
     if (r[5].toLowerCase() === 'no') continue;
     if (!perNome[titolo]) {
-      perNome[titolo] = { id: slug_(titolo), titolo: titolo, piatti: [] };
+      perNome[titolo] = { id: slug_(titolo), titolo: titolo, titoloEn: r[6] || '', piatti: [] };
       portate.push(perNome[titolo]);
     }
     perNome[titolo].piatti.push({
       nome: nome,
       descrizione: r[2],
       allergeni: allergeni_(r[3]).numeri,
-      prezzo: prezzo_(r[4])
+      prezzo: prezzo_(r[4]),
+      en: { nome: r[7] || '', descrizione: r[8] || '' }
     });
   }
   return { id: slug_(sh.getName()), titolo: sh.getName(), portate: portate };

@@ -4,38 +4,40 @@
 // Passone») ripeteva le stesse card e qui non c'è; la fascia «Ti aspettiamo» è la barra fissa.
 import PaginaChiSiamo from '../../components/PaginaChiSiamo.astro';
 import CardServizio from '../../components/CardServizio.astro';
-import { CAPITOLI, fotoChiSiamo } from '../../data/chi-siamo';
+import { capitoli, fotoChiSiamo } from '../../data/chi-siamo';
+import { lingua } from '../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-tavolo-sedie-rosse', alt: 'Tavolo apparecchiato con le sedie rosse' },
-  { file: 'galleria-ingresso-scalone', alt: 'L’ingresso con lo scalone e il bancone' },
-  { file: 'galleria-famiglia-brigata', alt: 'La famiglia e la brigata in una foto storica' },
-  { file: 'galleria-santuario-montevecchia', alt: 'Il santuario di Montevecchia tra i vigneti' },
-  { file: 'galleria-parco-scalinata', alt: 'Il prato del parco con la scalinata' },
-  { file: 'galleria-piatto-baccala', alt: 'Baccalà in crosta con verdure' },
-  { file: 'galleria-cantina-tavolo', alt: 'La cantina e il tavolo di degustazione' },
+  { file: 'galleria-tavolo-sedie-rosse', alt: t('Tavolo apparecchiato con le sedie rosse', 'A table laid with red chairs') },
+  { file: 'galleria-ingresso-scalone', alt: t('L’ingresso con lo scalone e il bancone', 'The entrance with the staircase and the counter') },
+  { file: 'galleria-famiglia-brigata', alt: t('La famiglia e la brigata in una foto storica', 'The family and the kitchen team in a historic photo') },
+  { file: 'galleria-santuario-montevecchia', alt: t('Il santuario di Montevecchia tra i vigneti', 'The Montevecchia sanctuary among the vineyards') },
+  { file: 'galleria-parco-scalinata', alt: t('Il prato del parco con la scalinata', 'The park lawn with the flight of steps') },
+  { file: 'galleria-piatto-baccala', alt: t('Baccalà in crosta con verdure', 'Salt cod in a crust with vegetables') },
+  { file: 'galleria-cantina-tavolo', alt: t('La cantina e il tavolo di degustazione', 'The cellar and the tasting table') },
 ];
 ---
 <PaginaChiSiamo
   briciole={[]}
-  breve="Chi siamo"
-  titolo="Benvenuti al Ristorante Passone"
-  sottotitolo="Dal 1953, dove ogni dettaglio racconta una storia."
-  descrizione="Il Ristorante Passone di Montevecchia dal 1953: una famiglia, una cucina brianzola, sale storiche, il parco e una cantina di oltre 800 etichette nel Parco del Curone."
-  hero={{ file: 'chi-siamo-hero', alt: 'La collina di Montevecchia in bianco e nero' }}
-  introTitolo="Dal 1953 una famiglia, una cucina, una collina."
-  introTesto="Tradizione brianzola e idee nuove, tra sale storiche, parco e cantina."
-  numeri={[['1953', 'anno di apertura'], ['3', 'generazioni in famiglia'], ['800+', 'etichette in cantina']]}
+  breve={t("Chi siamo", "About us")}
+  titolo={t("Benvenuti al Ristorante Passone", "Welcome to Ristorante Passone")}
+  sottotitolo={t("Dal 1953, dove ogni dettaglio racconta una storia.", "Since 1953, where every detail tells a story.")}
+  descrizione={t("Il Ristorante Passone di Montevecchia dal 1953: una famiglia, una cucina brianzola, sale storiche, il parco e una cantina di oltre 800 etichette nel Parco del Curone.", "Ristorante Passone in Montevecchia since 1953: one family, Brianza cooking, historic dining rooms, the park and a cellar of more than 800 labels in the Curone Park.")}
+  hero={{ file: 'chi-siamo-hero', alt: t('La collina di Montevecchia in bianco e nero', 'The hill of Montevecchia in black and white') }}
+  introTitolo={t("Dal 1953 una famiglia, una cucina, una collina.", "Since 1953: one family, one kitchen, one hill.")}
+  introTesto={t("Tradizione brianzola e idee nuove, tra sale storiche, parco e cantina.", "Brianza tradition and new ideas, among historic rooms, the park and the cellar.")}
+  numeri={[['1953', t('anno di apertura', 'year we opened')], ['3', t('generazioni in famiglia', 'generations of the family')], ['800+', t('etichette in cantina', 'labels in the cellar')]]}
   galleria={galleria}
   scopri={false}
 >
   <section class="matrimoni-sezione" aria-labelledby="capitoli-titolo">
     <div class="matrimoni-sezione__testa">
-      <p class="occhiello">Esplora</p>
-      <h2 id="capitoli-titolo">Il Passone in sette capitoli</h2>
+      <p class="occhiello">{t("Esplora", "Explore")}</p>
+      <h2 id="capitoli-titolo">{t("Il Passone in sette capitoli", "The Passone in seven chapters")}</h2>
     </div>
     <div class="griglia-card griglia-card--quattro">
-      {CAPITOLI.map((c) => <CardServizio href={c.href} occhiello="Chi siamo" titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
+      {capitoli(lg).map((c) => <CardServizio href={c.href} occhiello={t("Chi siamo", "About us")} titolo={c.titolo} foto={fotoChiSiamo(c.card.file)} alt={c.card.alt} />)}
     </div>
   </section>
 </PaginaChiSiamo>

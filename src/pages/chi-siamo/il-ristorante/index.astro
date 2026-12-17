@@ -1,32 +1,34 @@
 ---
 // Il ristorante — Figma v2, «Il ristorante — Desktop» 199:16930 e «— Mobile» 199:17318.
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-esterno-ristorante', alt: 'Il Ristorante Passone visto dal parcheggio' },
-  { file: 'galleria-ingresso-cancello', alt: 'Il cancello in ferro battuto e la porta d’ingresso' },
-  { file: 'galleria-viale-acciottolato', alt: 'Il viale in acciottolato con il disegno in pietra' },
-  { file: 'galleria-ingresso-scalone', alt: 'L’ingresso con lo scalone e il bancone' },
-  { file: 'galleria-sala-camino', alt: 'La sala col camino e le vetrate sul giardino' },
-  { file: 'galleria-sala-tavoli-rotondi', alt: 'Tavolo rotondo apparecchiato con le sedie rosse' },
-  { file: 'galleria-sala-veranda', alt: 'La sala veranda con i tavoli apparecchiati' },
-  { file: 'galleria-piatto-stemma', alt: 'Il piatto con lo stemma del Passone' },
-  { file: 'galleria-sala-travi', alt: 'Sala con le travi a vista e le tavolate' },
-  { file: 'galleria-sala-volta', alt: 'La sala con la volta in mattoni' },
-  { file: 'galleria-terrazza-ombrelloni', alt: 'Il terrazzino con i tavoli sotto gli ombrelloni' },
-  { file: 'galleria-portico-tavoli', alt: 'Il portico con i tavoli apparecchiati' },
+  { file: 'galleria-esterno-ristorante', alt: t('Il Ristorante Passone visto dal parcheggio', 'Ristorante Passone seen from the car park') },
+  { file: 'galleria-ingresso-cancello', alt: t('Il cancello in ferro battuto e la porta d’ingresso', 'The wrought-iron gate and the front door') },
+  { file: 'galleria-viale-acciottolato', alt: t('Il viale in acciottolato con il disegno in pietra', 'The cobbled avenue with its stone pattern') },
+  { file: 'galleria-ingresso-scalone', alt: t('L’ingresso con lo scalone e il bancone', 'The entrance with the staircase and the counter') },
+  { file: 'galleria-sala-camino', alt: t('La sala col camino e le vetrate sul giardino', 'The dining room with the fireplace and windows onto the garden') },
+  { file: 'galleria-sala-tavoli-rotondi', alt: t('Tavolo rotondo apparecchiato con le sedie rosse', 'A round table laid with red chairs') },
+  { file: 'galleria-sala-veranda', alt: t('La sala veranda con i tavoli apparecchiati', 'The veranda room with its laid tables') },
+  { file: 'galleria-piatto-stemma', alt: t('Il piatto con lo stemma del Passone', 'The plate with the Passone crest') },
+  { file: 'galleria-sala-travi', alt: t('Sala con le travi a vista e le tavolate', 'A room with exposed beams and long tables') },
+  { file: 'galleria-sala-volta', alt: t('La sala con la volta in mattoni', 'The room with the brick vault') },
+  { file: 'galleria-terrazza-ombrelloni', alt: t('Il terrazzino con i tavoli sotto gli ombrelloni', 'The terrace with tables under parasols') },
+  { file: 'galleria-portico-tavoli', alt: t('Il portico con i tavoli apparecchiati', 'The portico with laid tables') },
 ];
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="Il ristorante"
-  titolo="Il ristorante"
-  sottotitolo="Tradizione e modernità nel cuore della Brianza"
-  descrizione="Il Ristorante Passone a Montevecchia: una vecchia osteria accanto alle mura di un convento, cucina brianzola, parco per le cerimonie, sala conferenze e serate a tema."
-  hero={{ file: 'il-ristorante-hero', alt: 'L’edificio del Ristorante Passone tra gli alberi' }}
-  introTitolo="Una vecchia osteria cresciuta accanto alle mura di un convento."
-  introTesto="Cucina brianzola, servizio attento e l’ospitalità schietta di sempre, sul versante più soleggiato di Montevecchia."
-  numeri={[['Parco', 'curato per le cerimonie'], ['Sala', 'conferenze e meeting'], ['Serate', 'a tema sui piatti della tradizione']]}
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("Il ristorante", "The restaurant")}
+  titolo={t("Il ristorante", "The restaurant")}
+  sottotitolo={t("Tradizione e modernità nel cuore della Brianza", "Tradition and modernity in the heart of Brianza")}
+  descrizione={t("Il Ristorante Passone a Montevecchia: una vecchia osteria accanto alle mura di un convento, cucina brianzola, parco per le cerimonie, sala conferenze e serate a tema.", "Ristorante Passone in Montevecchia: an old inn beside the walls of a convent, Brianza cooking, a park for ceremonies, a conference room and themed evenings.")}
+  hero={{ file: 'il-ristorante-hero', alt: t('L’edificio del Ristorante Passone tra gli alberi', 'The Ristorante Passone building among the trees') }}
+  introTitolo={t("Una vecchia osteria cresciuta accanto alle mura di un convento.", "An old inn that grew up beside the walls of a convent.")}
+  introTesto={t("Cucina brianzola, servizio attento e l’ospitalità schietta di sempre, sul versante più soleggiato di Montevecchia.", "Brianza cooking, attentive service and the same honest hospitality as ever, on the sunniest slope of Montevecchia.")}
+  numeri={[[t('Parco', 'Park'), t('curato per le cerimonie', 'cared for, for ceremonies')], [t('Sala', 'Room'), t('conferenze e meeting', 'conferences and meetings')], [t('Serate', 'Evenings'), t('a tema sui piatti della tradizione', 'themed around traditional dishes')]]}
   galleria={galleria}
   capitolo="il-ristorante"
 />

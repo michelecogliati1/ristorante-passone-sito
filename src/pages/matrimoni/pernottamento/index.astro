@@ -2,14 +2,16 @@
 // Matrimoni · Pernottamento — Figma v2, «Pernottamento — Desktop» 211:27947 e «— Mobile» 211:28276.
 // Hero: il cortile del Residence La Corte del Passone (richiesta del 15/12/2026).
 import PaginaCategoria from '../../../components/PaginaCategoria.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <PaginaCategoria
   id="pernottamento"
-  title="Pernottamento per sposi e ospiti · Ristorante Passone · Montevecchia"
-  description="La suite nuziale e gli appartamenti per gli ospiti al Residence La Corte del Passone, a pochi passi dal Ristorante Passone di Montevecchia."
+  title={t("Pernottamento per sposi e ospiti · Ristorante Passone · Montevecchia", "Accommodation for the couple and guests · Ristorante Passone · Montevecchia")}
+  description={t("La suite nuziale e gli appartamenti per gli ospiti al Residence La Corte del Passone, a pochi passi dal Ristorante Passone di Montevecchia.", "The bridal suite and apartments for guests at the Residence La Corte del Passone, a short walk from Ristorante Passone in Montevecchia.")}
   hero="pernottamento"
-  heroAlt="Il cortile del Residence La Corte del Passone"
-  lead="La suite per gli sposi e le camere per gli ospiti, a pochi passi."
-  intro="Al Residence La Corte del Passone, a pochi passi dal ristorante, la suite nuziale per la prima notte e gli appartamenti per gli ospiti che arrivano da lontano."
-  titoloServizi="Dove riposare"
+  heroAlt={t("Il cortile del Residence La Corte del Passone", "The courtyard of the Residence La Corte del Passone")}
+  lead={t("La suite per gli sposi e le camere per gli ospiti, a pochi passi.", "The suite for the couple and rooms for the guests, a short walk away.")}
+  intro={t("Al Residence La Corte del Passone, a pochi passi dal ristorante, la suite nuziale per la prima notte e gli appartamenti per gli ospiti che arrivano da lontano.", "At the Residence La Corte del Passone, a short walk from the restaurant: the bridal suite for your wedding night and apartments for guests travelling from afar.")}
+  titoloServizi={t("Dove riposare", "Where to rest")}
 />

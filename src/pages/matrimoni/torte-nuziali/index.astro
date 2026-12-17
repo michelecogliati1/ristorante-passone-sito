@@ -4,16 +4,18 @@
 // segnaposto col logo, da sostituire con file dello stesso nome (piano §13.2).
 import SottopaginaMatrimonio from '../../../components/SottopaginaMatrimonio.astro';
 import FasceServizio from '../../../components/FasceServizio.astro';
-import { TORTE } from '../../../data/torte';
+import { torte } from '../../../data/torte';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 ---
 <SottopaginaMatrimonio
   categoria="cibi-e-bevande" slug="torte-nuziali"
-  title="Torte nuziali personalizzate · Ristorante Passone · Montevecchia"
-  description="Chantilly, millefoglie, Saint Honoré e crostata di frutta: la torta nuziale fatta a mano dal pasticcere del Ristorante Passone e decorata sul vostro stile."
-  h1="Torte nuziali personalizzate"
-  lead="Un viaggio di sapori tra le torte ideali per il vostro matrimonio"
-  intro="Il dolce finale, fatto a mano dal nostro pasticcere e decorato sul vostro stile."
-  hero="torte-nuziali" heroAlt="Torta nuziale a due piani decorata con ortensie e foglie d’edera" avvisoHero="Placeholder da cambiare"
+  title={t("Torte nuziali personalizzate · Ristorante Passone · Montevecchia", "Personalised wedding cakes · Ristorante Passone · Montevecchia")}
+  description={t("Chantilly, millefoglie, Saint Honoré e crostata di frutta: la torta nuziale fatta a mano dal pasticcere del Ristorante Passone e decorata sul vostro stile.", "Chantilly, millefeuille, Saint Honoré and fruit tart: the wedding cake handmade by the Ristorante Passone pastry chef and decorated in your style.")}
+  h1={t("Torte nuziali personalizzate", "Personalised wedding cakes")}
+  lead={t("Un viaggio di sapori tra le torte ideali per il vostro matrimonio", "A journey of flavours through the perfect cakes for your wedding")}
+  intro={t("Il dolce finale, fatto a mano dal nostro pasticcere e decorato sul vostro stile.", "The grand finale, handmade by our pastry chef and decorated in your style.")}
+  hero="torte-nuziali" heroAlt={t("Torta nuziale a due piani decorata con ortensie e foglie d’edera", "Two-tier wedding cake decorated with hydrangeas and ivy leaves")} avvisoHero="Placeholder da cambiare"
 >
-  <FasceServizio id="torte-titolo" titolo="Le nostre torte nuziali personalizzate" voci={TORTE} />
+  <FasceServizio id="torte-titolo" titolo={t("Le nostre torte nuziali personalizzate", "Our personalised wedding cakes")} voci={torte(lg)} />
 </SottopaginaMatrimonio>

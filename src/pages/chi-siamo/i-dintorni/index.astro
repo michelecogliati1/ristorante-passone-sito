@@ -1,24 +1,26 @@
 ---
 // I dintorni — Figma v2, «I dintorni — Desktop» 199:21561 e «— Mobile» 199:21941.
 import PaginaChiSiamo from '../../../components/PaginaChiSiamo.astro';
+import { lingua } from '../../../i18n/rotte';
+const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-santuario-montevecchia', alt: 'Il santuario di Montevecchia tra i vigneti' },
-  { file: 'galleria-colline-autunno', alt: 'Le colline della Brianza in autunno' },
-  { file: 'galleria-vigneti-sentiero', alt: 'Un sentiero tra i vigneti di Montevecchia' },
-  { file: 'galleria-collina-cipressi', alt: 'Il sentiero verso la collina con i cipressi' },
+  { file: 'galleria-santuario-montevecchia', alt: t('Il santuario di Montevecchia tra i vigneti', 'The Montevecchia sanctuary among the vineyards') },
+  { file: 'galleria-colline-autunno', alt: t('Le colline della Brianza in autunno', 'The hills of Brianza in autumn') },
+  { file: 'galleria-vigneti-sentiero', alt: t('Un sentiero tra i vigneti di Montevecchia', 'A path through the vineyards of Montevecchia') },
+  { file: 'galleria-collina-cipressi', alt: t('Il sentiero verso la collina con i cipressi', 'The path towards the hill with its cypress trees') },
 ];
 ---
 <PaginaChiSiamo
-  briciole={[['Chi siamo', '/chi-siamo/']]}
-  breve="I dintorni"
-  titolo="I dintorni del Ristorante Passone nel Parco del Curone"
-  sottotitolo="Scopri la magia della vera Brianza, un tesoro da vivere"
-  descrizione="I dintorni del Ristorante Passone: la collina di Montevecchia, il Parco Regionale di Montevecchia e della Valle del Curone, sentieri per trekking e passeggiate e vigneti."
-  hero={{ file: 'i-dintorni-hero', alt: 'Un sentiero tra i vigneti sulla collina di Montevecchia' }}
-  introTitolo="La vera Brianza, tra la collina di Montevecchia e il Monte di Brianza."
-  introTesto="Tutto attorno il Parco Regionale di Montevecchia e della Valle del Curone: sentieri per trekking e passeggiate in famiglia."
-  numeri={[['1983', 'nasce il Parco'], ['Sentieri', 'per trekking e famiglie'], ['Vigneti', 'coltivati da secoli']]}
+  briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')]]}
+  breve={t("I dintorni", "The surroundings")}
+  titolo={t("I dintorni del Ristorante Passone nel Parco del Curone", "The surroundings of Ristorante Passone in the Curone Park")}
+  sottotitolo={t("Scopri la magia della vera Brianza, un tesoro da vivere", "Discover the magic of the real Brianza, a treasure to experience")}
+  descrizione={t("I dintorni del Ristorante Passone: la collina di Montevecchia, il Parco Regionale di Montevecchia e della Valle del Curone, sentieri per trekking e passeggiate e vigneti.", "The surroundings of Ristorante Passone: the hill of Montevecchia, the Montevecchia and Valle del Curone Regional Park, trails for trekking and walks, and vineyards.")}
+  hero={{ file: 'i-dintorni-hero', alt: t('Un sentiero tra i vigneti sulla collina di Montevecchia', 'A path through the vineyards on the hill of Montevecchia') }}
+  introTitolo={t("La vera Brianza, tra la collina di Montevecchia e il Monte di Brianza.", "The real Brianza, between the hill of Montevecchia and Monte di Brianza.")}
+  introTesto={t("Tutto attorno il Parco Regionale di Montevecchia e della Valle del Curone: sentieri per trekking e passeggiate in famiglia.", "All around lies the Montevecchia and Valle del Curone Regional Park: trails for trekking and family walks.")}
+  numeri={[['1983', t('nasce il Parco', 'the Park is founded')], [t('Sentieri', 'Trails'), t('per trekking e famiglie', 'for trekking and families')], [t('Vigneti', 'Vineyards'), t('coltivati da secoli', 'cultivated for centuries')]]}
   galleria={galleria}
   capitolo="i-dintorni"
 />
