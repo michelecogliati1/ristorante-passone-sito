@@ -28,6 +28,7 @@
 import PopupAnteprime from '../components/PopupAnteprime.astro';
 import { CS_CONFIGURATION, CS_LANG_CONFIGURATION, IUBENDA, iubendaAttiva } from '../data/iubenda';
 import { schemaRistorante, jsonLd } from '../data/schema';
+import { descrizioneEntro } from '../lib/seo';
 import { alternates, linguaDi, percorsoDi, HTML_LANG, OG_LOCALE } from '../i18n/rotte';
 
 interface Props {
@@ -61,6 +62,8 @@ const {
 // «, Parco del Curone», poi « · Montevecchia» in coda. Montevecchia resta dove ci sta.
 const ACCORCIA = [/, (Parco del Curone|Curone Park)$/, / · Montevecchia$/];
 const titolo = ACCORCIA.reduce((t, re) => (t.length > 60 ? t.replace(re, '') : t), title);
+// Description entro i 160 caratteri anche quando il testo arriva dal foglio (src/lib/seo.ts)
+const descrizione = descrizioneEntro(description);
 const site = Astro.site ?? new URL('https://ristorante-passone-sito.vercel.app');
 const indicizza = (import.meta.env.PUBLIC_INDICIZZA || '').trim() === 'si';
 const chiusa = noindex || !indicizza;
@@ -71,6 +74,10 @@ const ogImageUrl = new URL(ogImage, site).href;
 
 const gtmId = import.meta.env.PROD ? (import.meta.env.PUBLIC_GTM_ID || '').trim() : '';
 const gtmValido = /^GTM-[A-Z0-9]+$/.test(gtmId);
+// Prima del cambio di DNS (indicizzazione chiusa) il contenitore è ancora quello del sito attuale, con i
+// suoi tag e le conversioni di Ads: sullo staging GTM parte solo in anteprima, cioè quando Tag Assistant
+// apre la pagina con ?gtm_debug=… (poi la sessione se lo ricorda). Dal giorno di PUBLIC_INDICIZZA=si parte sempre.
+const guardiaGtm = indicizza ? '' : "if(!(/gtm_debug|gtm_preview/.test(location.search)||sessionStorage.getItem('gtm-anteprima')))return;sessionStorage.setItem('gtm-anteprima','1');";
 const iubenda = iubendaAttiva();
 // Versione del CSS: cambia a ogni build, così dopo un deploy il browser non tiene il foglio vecchio
 // Banner e popup anche in inglese (17/12/2026): i testi inglesi arrivano dalle colonne (EN) del foglio
@@ -86,7 +93,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titolo}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={descrizione} />
     {chiusa && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {alternati.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
@@ -99,7 +106,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     <meta property="og:site_name" content="Ristorante Passone" />
     <meta property="og:url" content={paginaUrl} />
     <meta property="og:title" content={titolo} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={descrizione} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:alt" content={ogImageAlt} />
 
@@ -137,7 +144,7 @@ _iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
         Corte. Ads e Meta dentro GTM vanno legati al consenso (Consent Mode / finalità 5).
         Da provare nel pannello Rete: prima di accettare nessuna chiamata a googletagmanager.com. */}
     {gtmValido && iubenda && (
-      <script is:inline type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4" set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`} />
+      <script is:inline type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4" set:html={`(function(w,d,s,l,i){${guardiaGtm}w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`} />
     )}
 
     {/* Senza iubenda: Consent Mode v2 tutto negato, poi GTM */}
@@ -151,8 +158,8 @@ _iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
           wait_for_update: 500
         });
       </script>
-      <script is:inline define:vars={{ gtmId }}>
-        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
+      <script is:inline define:vars={{ gtmId, indicizza }}>
+        (function(w,d,s,l,i){if(!indicizza&&!(/gtm_debug|gtm_preview/.test(location.search)||sessionStorage.getItem('gtm-anteprima')))return;sessionStorage.setItem('gtm-anteprima','1');w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
       </script>
     )}
   </head>
@@ -167,6 +174,8 @@ _iub.csLangConfiguration = ${JSON.stringify(CS_LANG_CONFIGURATION)};`} />
     {conAvvisi && <script is:inline src="/js/avvisi.js" defer></script>}
     {/* Segnalazioni di lavoro (foto provvisorie, note di revisione): da togliere a sito finito */}
     <script is:inline src="/js/caroselli.js" defer></script>
+    {/* Clic su telefono, WhatsApp, email, indicazioni e call to action → dataLayer (GTM), mai dati personali */}
+    <script is:inline src="/js/traccia.js" defer></script>
     <script is:inline src="/js/da-sistemare.js" defer></script>
   </body>
 </html>

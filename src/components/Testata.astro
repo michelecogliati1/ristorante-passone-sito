@@ -19,7 +19,9 @@ const N = navigazione(lingua);
 const l = nellaLingua(lingua);
 const { base = '', cta = en ? { testo: 'Book a table', href: N.PRENOTA } : { testo: 'Prenota un tavolo', href: N.PRENOTA } } = Astro.props;
 const VOCI = N.NAV;
-const altra = controparte(percorsoDi(Astro));
+// Le serate passate hanno indirizzi propri nelle due lingue: la pagina li mette in Astro.locals.coppia
+const coppia = (Astro.locals as { coppia?: { it: string; en: string } }).coppia;
+const altra = coppia ? (en ? coppia.it : coppia.en) : controparte(percorsoDi(Astro));
 const T = en
   ? { apri: 'Open the menu', home: 'Ristorante Passone, home page', nav: 'Main', menu: 'Site menu', lingua: 'Language', scrivi: 'Call or message us', sotto: 'Open the submenu' }
   : { apri: 'Apri il menù', home: 'Ristorante Passone, homepage', nav: 'Principale', menu: 'Menù del sito', lingua: 'Lingua', scrivi: 'Chiamaci o scrivici', sotto: 'Apri il sottomenù' };

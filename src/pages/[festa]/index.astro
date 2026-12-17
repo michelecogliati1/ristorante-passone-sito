@@ -23,7 +23,9 @@ const F = '/img/feste/';
 const N = '-ristorante-passone-montevecchia';
 const HERO = festa.foto ? `${F}${festa.foto.file}${N}-hero.webp` : undefined;
 const conMenu = Boolean(festa.menu?.length);
-const descrizione = conMenu
+const descrizione = festa.menuPrecedente
+  ? t(`${festa.nome} al Ristorante Passone di Montevecchia, ${(festa.quando ?? '').toLowerCase()}. Nuovo menù in preparazione: guarda quello dell'anno scorso.`, `${festa.nome} at Ristorante Passone in Montevecchia, ${festa.quando ?? ''}. New menu on its way: see last year's menu and book a table.`)
+  : conMenu
   ? t(`${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`, `${festa.titolo} at Ristorante Passone in Montevecchia: ${festa.quando}. The menu, prices and booking.`)
   : t(`${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`, `${festa.titolo}: the menu is coming soon. Book your table at Ristorante Passone in Montevecchia.`);
 // La festa come Event per Google, solo con il menù pubblicato e la data (audit SEO 17/12/2026).
@@ -70,6 +72,7 @@ const schemaFesta = conMenu && festa.data ? jsonLd({
 
     {conMenu && (
       <div class="festa__menu">
+        {festa.menuPrecedente && <p class="festa__avviso" role="note">{festa.menuPrecedente}</p>}
         {/* Menù come quello alla carta (17/12/2026): titoli delle portate grandi, una linea solo fra
             una portata e l'altra, nessun riquadro intorno */}
         <div class="menu-festa">

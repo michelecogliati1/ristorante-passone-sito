@@ -12,6 +12,7 @@ import Piede from '../../components/Piede.astro';
 import MenuSerata from '../../components/MenuSerata.astro';
 import { cantinaDi, coppiaSerata, giorno, heroDi, inLingua, leggiSito, mese, prezzoEn } from '../../lib/cene';
 import { lingua } from '../../i18n/rotte';
+import { titoloEntro } from '../../lib/seo';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
 const { slug = '' } = Astro.params;
@@ -22,6 +23,7 @@ if (!p || p.menu.length === 0) {
   // Foglio lento, serata tolta dall'archivio o senza menù: si torna alla pagina principale
   return Astro.redirect(l('/cene-a-tema/'), 302);
 }
+(Astro.locals as { coppia?: { it: string; en: string } }).coppia = coppiaSerata(trovata!);
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800');
 
 const prossima = d.serate[0] ? inLingua(d.serate[0], lg) : null;
@@ -30,7 +32,9 @@ const HERO = heroDi(p);
 const cta = { testo: prossima ? t('Prossima serata', 'Next evening') : t('Ricevi le anteprime', 'Get the previews'), href: prossima ? l('/cene-a-tema/#menu') : l('/cene-a-tema/#anteprime') };
 ---
 <Layout
-  title={en ? `${p.nome} · Themed dinner${p.data ? `, ${mese(p.data, lg)}` : ''} · Ristorante Passone` : `${p.nome} · Cena a tema${p.data ? ` di ${mese(p.data).toLowerCase()}` : ""} · Ristorante Passone`}
+  title={en
+    ? titoloEntro(`${p.nome} · Themed dinner${p.data ? `, ${mese(p.data, lg)}` : ''} · Ristorante Passone`, `${p.nome} · Themed dinner · Ristorante Passone`, `${p.nome} · Ristorante Passone`, p.nome)
+    : titoloEntro(`${p.nome} · Cena a tema${p.data ? ` di ${mese(p.data).toLowerCase()}` : ''} · Ristorante Passone`, `${p.nome} · Cena a tema · Ristorante Passone`, `${p.nome} · Ristorante Passone`, p.nome)}
   description={t(`Il menù e i vini della cena a tema «${p.nome}» del Ristorante Passone a Montevecchia. Scopri la prossima serata e ricevi le anteprime.`, `The menu and wines of the themed dinner «${p.nome}» at Ristorante Passone in Montevecchia. Discover the next evening and get the previews.`)}
   ogImage={HERO}
   preloadImage={HERO}

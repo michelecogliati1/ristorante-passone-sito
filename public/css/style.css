@@ -1710,6 +1710,8 @@ p.testata__lingue { margin: 0; }
 .festa__menu { max-width: var(--pagina-max); margin-inline: auto; padding: var(--s9) var(--margine-pagina) var(--s8); display: flex; flex-direction: column; gap: var(--s6); }
 .menu-carta > .menu-serata__legenda { margin-top: 0; }
 .festa__menu > * { max-width: 880px; width: 100%; }
+/* Menù dell'anno prima (San Valentino, 17/12/2026): avviso sopra il menù */
+.festa__avviso { margin: 0; padding: var(--s4) var(--s5); background: var(--o-50); border-left: 3px solid var(--colore-azione); border-radius: var(--r-card); font-weight: 600; color: var(--colore-inchiostro); }
 .menu-festa { display: flex; flex-direction: column; }
 .menu-festa__portata { padding-block: var(--s6); border-top: 1px solid var(--colore-sabbia); }
 .menu-festa__portata:first-child { border-top: 0; padding-top: 0; }

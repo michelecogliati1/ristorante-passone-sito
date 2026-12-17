@@ -29,6 +29,9 @@ export interface Festa {
   bambini?: { piatti: PiattoFesta[]; prezzo: string; nota?: string };
   /** scelta da fare nel modulo, es. sala con o senza musica */
   scelta?: { etichetta: string; opzioni: string[] };
+  /** Il menù mostrato è quello dell'anno prima: avviso «il nuovo menù è in preparazione», e la pagina
+   *  resta indicizzata come evento in arrivo (17/12/2026, San Valentino). Testo dell'avviso. */
+  menuPrecedente?: string;
 }
 
 /** «Tortino … (1,3,7)» → { nome, allergeni } */
@@ -78,7 +81,23 @@ export const FESTE_DATI: Festa[] = [
     bambini: { piatti: ['Antipasto di salumi', 'Gnocchetti fatti in casa al ragù (1,3,7,9,12)', 'Cotoletta di vitello con patatine (1,3,7)', 'Gelato misto (7)'].map(p), prezzo: '€ 50 a bambino', nota: 'Solo nelle sale senza musica.' },
     scelta: { etichetta: 'Sala', opzioni: ['Senza musica', 'Con musica dal vivo'] },
   },
-  { slug: 'san-valentino', nome: 'San Valentino', titolo: 'San Valentino al Passone', occhiello: 'San Valentino · 14 febbraio', ...IN_ARRIVO('San Valentino') },
+  {
+    // 17/12/2026: menù e prezzo di San Valentino 2026 (sabato 14 febbraio, ore 20), dati dall'utente; il menù
+    // 2027 è in preparazione. Data e ora del 2027 da confermare. Allergeni del secondo da far indicare alla cucina.
+    slug: 'san-valentino', nome: 'San Valentino', titolo: 'San Valentino al Passone', occhiello: 'San Valentino 2027 · Cena',
+    lead: 'La cena di San Valentino al Passone: cinque portate per due, a lume di candela. Il menù del 2027 è in preparazione; intanto puoi già prenotare il tuo tavolo.',
+    data: '2027-02-14', quando: 'Domenica 14 febbraio 2027 · cena',
+    menuPrecedente: 'Il menù di San Valentino 2027 è in preparazione. Qui sotto trovi quello del 2026, per farti un’idea.',
+    menu: [
+      portata('Per iniziare', 'Carpaccio di salmone con crema di avocado e caviale di cous cous al nero di seppia (1,4,6,14)'),
+      portata('Antipasto', 'Crostatina al pomodoro con insalatina di puntarelle, burrata e acciuga del Cantabrico (1,3,4,7,8)'),
+      portata('Primo', 'Lasagnetta di zafferano con code di gamberi e carciofi saltati (1,2,3,7,9,12)'),
+      portata('Secondo', 'Filetto di branzino con chips di patate, bietole rosse e olio al rosmarino'),
+      portata('Dessert', 'Semifreddo al lampone con frollino al pistacchio e salsa al cocco (1,3,7,8)'),
+    ],
+    inclusi: ['Caffè', 'Acqua e vino di nostra selezione'],
+    prezzi: [['€ 65', 'a persona (prezzo 2026)']],
+  },
   { slug: 'pasqua', nome: 'Pasqua', titolo: 'Il pranzo di Pasqua', occhiello: 'Pasqua · Pranzo', ...IN_ARRIVO('Pasqua') },
   { slug: 'ferragosto', nome: 'Ferragosto', titolo: 'Ferragosto al Passone', occhiello: 'Ferragosto · 15 agosto', ...IN_ARRIVO('Ferragosto') },
 ];
@@ -122,7 +141,21 @@ const FESTE_EN: Record<string, Partial<Festa>> = {
     bambini: { piatti: ['Cured meat platter', 'Homemade gnocchetti with ragù (1,3,7,9,12)', 'Veal cutlet with chips (1,3,7)', 'Mixed ice cream (7)'].map(p), prezzo: '€50 per child', nota: 'Only in the rooms without music.' },
     scelta: { etichetta: 'Room', opzioni: ['Without music', 'With live music'] },
   },
-  'san-valentino': { nome: 'Valentine’s Day', titolo: 'Valentine’s Day at the Passone', occhiello: 'Valentine’s Day · 14 February', lead: IN_ARRIVO_EN('Valentine’s Day') },
+  'san-valentino': {
+    nome: 'Valentine’s Day', titolo: 'Valentine’s Day at the Passone', occhiello: 'Valentine’s Day 2027 · Dinner',
+    lead: 'Valentine’s Day dinner at the Passone: five courses for two, by candlelight. The 2027 menu is being prepared; you can already book your table.',
+    quando: 'Sunday 14 February 2027 · dinner',
+    menuPrecedente: 'The 2027 Valentine’s Day menu is being prepared. Below is the 2026 menu, to give you an idea.',
+    menu: [
+      portata('To begin', 'Salmon carpaccio with avocado cream and squid-ink couscous caviar (1,4,6,14)'),
+      portata('Starter', 'Tomato tartlet with puntarelle salad, burrata and Cantabrian anchovy (1,3,4,7,8)'),
+      portata('First course', 'Saffron lasagnetta with prawn tails and sautéed artichokes (1,2,3,7,9,12)'),
+      portata('Main course', 'Sea bass fillet with potato chips, red chard and rosemary oil'),
+      portata('Dessert', 'Raspberry semifreddo with pistachio shortbread and coconut sauce (1,3,7,8)'),
+    ],
+    inclusi: ['Coffee', 'Water and wine of our selection'],
+    prezzi: [['€65', 'per person (2026 price)']],
+  },
   pasqua: { nome: 'Easter', titolo: 'Easter lunch', occhiello: 'Easter · Lunch', lead: IN_ARRIVO_EN('Easter') },
   ferragosto: { nome: 'Ferragosto', titolo: 'Ferragosto at the Passone', occhiello: 'Ferragosto · 15 August', lead: IN_ARRIVO_EN('Ferragosto') },
 };

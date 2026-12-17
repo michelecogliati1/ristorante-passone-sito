@@ -8,6 +8,7 @@
 // pagina buona; alla prima visita senza copia si vede la versione «in preparazione».
 export const prerender = false;
 
+import { titoloEntro } from '../../lib/seo';
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
@@ -55,9 +56,9 @@ const evento = serata && JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 <Layout
-  title={serata ? `${t('Cene a tema al Passone', 'Themed dinners at the Passone')} · ${serata.nome} · Montevecchia` : t('Cene a tema al Passone · Montevecchia', 'Themed dinners at the Passone · Montevecchia')}
+  title={titoloEntro(...(serata ? [`${t('Cene a tema al Passone', 'Themed dinners at the Passone')} · ${serata.nome} · Montevecchia`, `${t('Cene a tema al Passone', 'Themed dinners at the Passone')} · ${serata.nome}`] : []), t('Cene a tema a Montevecchia · Ristorante Passone', 'Themed dinners in Montevecchia · Ristorante Passone'))}
   description={serata
-    ? t(`${serata.nome}, ${quando(serata).toLowerCase()}: cinque portate, ognuna con il suo vino. Prenota online la cena a tema del Ristorante Passone a Montevecchia.`, `${serata.nome}, ${quando(serata, lg)}: five courses, each with its own wine. Book the Ristorante Passone themed dinner in Montevecchia online.`)
+    ? t(`${serata.nome}, ${quando(serata).toLowerCase()}: cinque portate, ognuna con il suo vino. Prenota online la cena a tema del Ristorante Passone.`, `${serata.nome}, ${quando(serata, lg)}: five courses, each with its own wine. Book the Ristorante Passone themed dinner online.`)
     : t('Una sera al mese, un tema: cinque portate, ognuna con il suo vino. Le cene a tema del Ristorante Passone a Montevecchia, nel Parco del Curone.', 'One evening a month, one theme: five courses, each with its own wine. The themed dinners of Ristorante Passone in Montevecchia, in the Curone Park.')}
   ogImage={HERO}
   ogImageAlt={t("Le bottiglie delle cantine delle cene a tema del Passone", "Bottles from the wineries of the Passone themed dinners")}
