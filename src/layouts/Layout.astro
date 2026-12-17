@@ -48,7 +48,7 @@ const {
   description,
   noindex = false,
   canonical,
-  ogImage = '/img/brand/logo-breve-oro-scuro.svg',
+  ogImage = '/img/brand/condivisione.png',
   ogImageAlt = 'Ristorante Passone, Montevecchia',
   preloadImage,
 } = Astro.props;
@@ -83,7 +83,7 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {alternati.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <meta name="theme-color" content="#F8F5EF" />
-    <link rel="icon" href="/img/brand/logo-breve-oro-scuro.svg" type="image/svg+xml" />
+    <link rel="icon" href="/img/brand/ufficiali/logo-breve-oro.svg" type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={OG_LOCALE[lingua]} />

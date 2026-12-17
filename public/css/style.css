@@ -746,7 +746,7 @@ html.menu-aperto { overflow: hidden; }
   padding: var(--s9) var(--margine-pagina);
 }
 .in-costruzione__testo { display: flex; flex-direction: column; gap: var(--s4); align-items: flex-start; max-width: 720px; }
-.in-costruzione__marchio { width: 240px; height: auto; opacity: .9; }
+.in-costruzione__marchio { width: auto; height: 240px; opacity: .9; }
 .pagine-vicine {
   max-width: var(--pagina-max); margin-inline: auto;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s7);
@@ -771,7 +771,7 @@ html.menu-aperto { overflow: hidden; }
 
 @media (max-width: 900px) {
   .in-costruzione { grid-template-columns: 1fr; padding-block: var(--s8); }
-  .in-costruzione__marchio { width: 140px; order: -1; }
+  .in-costruzione__marchio { width: auto; height: 140px; order: -1; }
   .mappa { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) { .mappa { grid-template-columns: 1fr; } }
