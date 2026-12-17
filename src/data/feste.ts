@@ -82,8 +82,8 @@ export const FESTE_DATI: Festa[] = [
     scelta: { etichetta: 'Sala', opzioni: ['Senza musica', 'Con musica dal vivo'] },
   },
   {
-    // 17/12/2026: menù e prezzo di San Valentino 2026 (sabato 14 febbraio, ore 20), dati dall'utente; il menù
-    // 2027 è in preparazione. Data e ora del 2027 da confermare. Allergeni del secondo da far indicare alla cucina.
+    // 17/12/2026: menù di San Valentino 2026 (sabato 14 febbraio, ore 20), dato dall'utente; il menù 2027 è in
+    // preparazione. Prezzo 2027: € 60 a persona (18/12/2026). Data e ora del 2027 da confermare. Allergeni del secondo da far indicare alla cucina.
     slug: 'san-valentino', nome: 'San Valentino', titolo: 'San Valentino al Passone', occhiello: 'San Valentino 2027 · Cena',
     lead: 'La cena di San Valentino al Passone: cinque portate per due, a lume di candela. Il menù del 2027 è in preparazione; intanto puoi già prenotare il tuo tavolo.',
     data: '2027-02-14', quando: 'Domenica 14 febbraio 2027 · cena',
@@ -96,7 +96,7 @@ export const FESTE_DATI: Festa[] = [
       portata('Dessert', 'Semifreddo al lampone con frollino al pistacchio e salsa al cocco (1,3,7,8)'),
     ],
     inclusi: ['Caffè', 'Acqua e vino di nostra selezione'],
-    prezzi: [['€ 65', 'a persona (prezzo 2026)']],
+    prezzi: [['€ 60', 'a persona']],
   },
   { slug: 'pasqua', nome: 'Pasqua', titolo: 'Il pranzo di Pasqua', occhiello: 'Pasqua · Pranzo', ...IN_ARRIVO('Pasqua') },
   { slug: 'ferragosto', nome: 'Ferragosto', titolo: 'Ferragosto al Passone', occhiello: 'Ferragosto · 15 agosto', ...IN_ARRIVO('Ferragosto') },
@@ -154,7 +154,7 @@ const FESTE_EN: Record<string, Partial<Festa>> = {
       portata('Dessert', 'Raspberry semifreddo with pistachio shortbread and coconut sauce (1,3,7,8)'),
     ],
     inclusi: ['Coffee', 'Water and wine of our selection'],
-    prezzi: [['€65', 'per person (2026 price)']],
+    prezzi: [['€60', 'per person']],
   },
   pasqua: { nome: 'Easter', titolo: 'Easter lunch', occhiello: 'Easter · Lunch', lead: IN_ARRIVO_EN('Easter') },
   ferragosto: { nome: 'Ferragosto', titolo: 'Ferragosto at the Passone', occhiello: 'Ferragosto · 15 August', lead: IN_ARRIVO_EN('Ferragosto') },

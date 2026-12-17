@@ -35,6 +35,8 @@ const oraFesta = (() => {
   if (m) return `${m[1].padStart(2, '0')}:${m[2]}`;
   return /pranzo|lunch/i.test(festa.quando || '') ? '12:30' : '20:00';
 })();
+// Prezzo per Google: il primo numero dei prezzi («€ 100», «€ 60 a persona»), in euro.
+const prezzoFesta = (() => { const m = (festa.prezzi?.[0]?.[0] || '').match(/\d+(?:[.,]\d+)?/); return m ? m[0].replace(',', '.') : undefined; })();
 const schemaFesta = conMenu && festa.data ? jsonLd({
   '@context': 'https://schema.org', '@type': 'Event',
   name: `${festa.titolo} · Ristorante Passone`, description: descrizione,
@@ -43,6 +45,7 @@ const schemaFesta = conMenu && festa.data ? jsonLd({
   location: { '@type': 'Restaurant', name: 'Ristorante Passone', address: { '@type': 'PostalAddress', streetAddress: CONTATTI.via, postalCode: '23874', addressLocality: 'Montevecchia', addressRegion: 'LC', addressCountry: 'IT' } },
   image: HERO ? new URL(HERO, Astro.site).href : undefined,
   organizer: { '@type': 'Organization', name: 'Ristorante Passone', url: Astro.site?.href },
+  offers: prezzoFesta ? { '@type': 'Offer', price: prezzoFesta, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: new URL(Astro.url.pathname, Astro.site).href } : undefined,
 }) : null;
 ---
 <Layout title={`${festa.titolo} · Ristorante Passone · Montevecchia`} description={descrizione} noindex={!conMenu} ogImage={HERO} ogImageAlt={festa.foto?.alt} preloadImage={HERO}>

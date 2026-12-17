@@ -41,7 +41,7 @@ const TESTI = {
 }[tipo];
 const documento = urlIubenda(tipo, t('it', 'en'));
 ---
-<Layout title={`${TESTI.titolo} · Ristorante Passone`} description={TESTI.descrizione} noindex={!documento}>
+<Layout title={`${TESTI.titolo}${en ? ' (English)' : ''} · Ristorante Passone`} description={TESTI.descrizione} noindex={!documento}>
   <Testata />
   <main id="contenuto">
     <section class="legale" aria-labelledby="titolo-pagina">

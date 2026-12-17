@@ -6,12 +6,16 @@
 # è lento; dalla seconda arrivano dalla cache della CDN in 0,2 s. Questo passaggio fa la prima
 # visita al posto dei clienti e di Google: legge la sitemap e chiede ogni indirizzo una volta.
 #
-# Parte quando Vercel segnala a GitHub un deploy di produzione riuscito. L'host è quello
+# Parte quando Vercel segna il commit come riuscito (evento «status», contesto «Vercel»): Vercel su
+# questo progetto non crea «deployment» su GitHub, quindi deployment_status non arrivava mai (0
+# esecuzioni fino al 18/12/2026). Lo status arriva solo per i commit di main, cioè i deploy di produzione.
+# L'host è quello
 # pubblico del sito: il giorno del cambio di DNS diventa ristorantepassone.it (piano §8).
 # ═══════════════════════════════════════════════════════════════════════
 name: Riscalda la cache
 
 on:
+  status:
   deployment_status:
   workflow_dispatch:
 
@@ -20,7 +24,10 @@ env:
 
 jobs:
   riscalda:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'status' && github.event.context == 'Vercel' && github.event.state == 'success') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
