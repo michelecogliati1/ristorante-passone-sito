@@ -1050,6 +1050,27 @@ html.popup-aperto { overflow: hidden; }
 }
 .avviso-banner__chiudi:hover { background: rgb(255 255 255 / .1); }
 .avviso-banner :focus-visible { outline-color: var(--colore-focus-scuro); }
+/* Più avvisi insieme: contatore che passa al successivo (17/12/2026) */
+.avviso-banner__conta {
+  border: 1px solid rgb(255 255 255 / .25); border-radius: var(--r-pill); padding: 2px var(--s3);
+  background: none; color: var(--colore-champagne); font: inherit; font-size: var(--t-micro); cursor: pointer; white-space: nowrap;
+}
+.avviso-banner__conta:hover { background: rgb(255 255 255 / .1); }
+/* Popup con più eventi: le schede in fila, foto piccola a sinistra */
+.popup--avvisi { width: min(640px, calc(100vw - 2 * var(--s4))); padding: var(--s6); }
+.popup--avvisi__testa { display: flex; flex-direction: column; gap: var(--s2); padding-right: var(--s7); }
+.popup--avvisi__lista { list-style: none; margin: var(--s5) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.popup--avvisi__voce { display: grid; grid-template-columns: 160px 1fr; gap: var(--s4); align-items: center; padding-top: var(--s4); border-top: var(--bordo-card); }
+.popup--avvisi__voce:not(:has(img)) { grid-template-columns: 1fr; }
+.popup--avvisi__foto { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-s); }
+.popup--avvisi__corpo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); }
+.popup--avvisi__corpo p:not(.occhiello) { margin: 0; font-size: var(--t-small); }
+.popup--avvisi__link { margin-top: var(--s1); font-weight: 600; color: var(--colore-link); }
+@media (max-width: 560px) {
+  .popup--avvisi { padding: var(--s5); }
+  .popup--avvisi__voce { grid-template-columns: 96px 1fr; gap: var(--s3); }
+  .popup--avvisi__corpo p:not(.occhiello) { display: none; }
+}
 
 @media (max-width: 900px) {
   .cene-hero { grid-template-columns: 1fr; }
