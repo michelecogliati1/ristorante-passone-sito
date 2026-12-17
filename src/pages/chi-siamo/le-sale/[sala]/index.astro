@@ -16,7 +16,7 @@ const altreSale = SALE_LG.filter((s) => s !== sala).map((s) => ({ href: s.href, 
 // la prima frase del testo, finché si sta nei 160 (audit SEO 17/12/2026)
 const baseDescr = t(`${sala.titolo} del Ristorante Passone di Montevecchia. ${sala.introTitolo}`, `${sala.titolo} at Ristorante Passone in Montevecchia. ${sala.introTitolo}`);
 const primaFrase = (sala.introTesto.match(/^[^.]*\./) || [''])[0];
-const descrSala = baseDescr.length < 110 && primaFrase && baseDescr.length + primaFrase.length + 1 <= 160 ? `${baseDescr} ${primaFrase}` : baseDescr;
+const descrSala = sala.descrizione ?? (baseDescr.length < 110 && primaFrase && baseDescr.length + primaFrase.length + 1 <= 160 ? `${baseDescr} ${primaFrase}` : baseDescr);
 ---
 <PaginaChiSiamo
   briciole={[[t('Chi siamo', 'About us'), l('/chi-siamo/')], [t('Le sale', 'Our rooms'), l('/chi-siamo/le-sale/')]]}

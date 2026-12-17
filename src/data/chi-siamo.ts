@@ -39,6 +39,8 @@ export interface Sala {
   titolo: string;            // H1
   sottotitolo: string;
   introTitolo: string; introTesto: string;
+  /** Meta description propria, quando quella composta resterebbe sotto i 110 caratteri */
+  descrizione?: string;
   numeri: [string, string][];
   card: Foto;
 }
@@ -138,6 +140,7 @@ const SALE_EN: Record<string, Omit<Sala, 'slug' | 'href' | 'card'> & { alt: stri
     "titolo": "The terraces",
     "sottotitolo": "Summer dinners in the open air",
     "introTitolo": "Two terraces overlooking the greenery of the garden.",
+    "descrizione": "The terraces at Ristorante Passone in Montevecchia: two open-air spaces overlooking the garden, for aperitifs, receptions and summer dinners.",
     "introTesto": "In summer they are the place to dine outdoors, under the stars and by candlelight.",
     "numeri": [
       [
@@ -160,6 +163,7 @@ const SALE_EN: Record<string, Omit<Sala, 'slug' | 'href' | 'card'> & { alt: stri
     "titolo": "The portico",
     "sottotitolo": "Aperitifs and dinners beneath the arches",
     "introTitolo": "On the ground floor, connected to the Zodiac Room.",
+    "descrizione": "The portico at Ristorante Passone in Montevecchia: on the ground floor, connected to the Zodiac Room, for lunches, dinners and receptions outdoors.",
     "introTesto": "Sheltered by the portico, aperitifs go ahead even when it rains, and in summer we serve lunch and dinner outdoors, among the wrought-iron lamps and the original well.",
     "numeri": [
       [
@@ -204,6 +208,7 @@ const SALE_EN: Record<string, Omit<Sala, 'slug' | 'href' | 'card'> & { alt: stri
     "titolo": "The Smoking Room",
     "sottotitolo": "Cigars and spirits, at your leisure",
     "introTitolo": "A warm, cosy little room for those who enjoy tobacco.",
+    "descrizione": "The Smoking Room at Ristorante Passone in Montevecchia: a warm, cosy little room for those who enjoy a cigar or a pipe after lunch or dinner.",
     "introTesto": "Thanks to the ventilation system you can smoke comfortably indoors, on chairs with hand-carved zodiac signs. Cuban and Dominican cigars from our collection, with rum and spirits from the grappa room.",
     "numeri": [
       [
@@ -255,6 +260,7 @@ const SALE_TUTTE: Sala[] = [
   {
     slug: 'i-terrazzini', nome: 'I terrazzini', titolo: 'I terrazzini', sottotitolo: 'Cene d’estate all’aria aperta',
     introTitolo: 'Due terrazzini affacciati sul verde del giardino.',
+    descrizione: 'I terrazzini del Ristorante Passone di Montevecchia: due spazi all’aperto affacciati sul verde del giardino, per aperitivi, rinfreschi e cene d’estate.',
     introTesto: 'D’estate sono il posto per cenare all’aperto, sotto le stelle e a lume di candela.',
     numeri: [['Due', 'terrazzini'], ['Estate', 'cene all’aperto'], ['Giardino', 'tutto attorno']],
     card: { file: 'i-terrazzini-card', alt: 'Tavoli apparecchiati sotto gli ombrelloni sul terrazzino' },
@@ -262,6 +268,7 @@ const SALE_TUTTE: Sala[] = [
   {
     slug: 'il-portico', nome: 'Il portico', titolo: 'Il portico', sottotitolo: 'Aperitivi e cene sotto le arcate',
     introTitolo: 'Al piano terra, collegato alla sala dello Zodiaco.',
+    descrizione: 'Il portico del Ristorante Passone di Montevecchia: al piano terra, collegato alla sala dello Zodiaco, per pranzi, cene e rinfreschi riparati all’aperto.',
     introTesto: 'Al riparo del porticato si fanno gli aperitivi anche quando piove, e d’estate si pranza e si cena all’aperto, tra i lampioni in ferro battuto e il pozzo originale.',
     numeri: [['Piano terra', 'accanto allo Zodiaco'], ['Coperto', 'anche con la pioggia'], ['Pozzo', 'originale']],
     card: { file: 'il-portico-card', alt: 'Il portico con i tavoli apparecchiati' },
