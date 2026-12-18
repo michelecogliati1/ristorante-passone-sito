@@ -79,7 +79,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
           if (j.ok) {
             sessionStorage.removeItem('iscrizione-codice');
             stato('ok');
-            (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_confermata', fonte: j.fonte || 'sito' });
+            window.passoneConversione({ event: 'iscrizione_cene_confermata', fonte: j.fonte || 'sito' });
             return;
           }
           stato(j.errore === 'scaduto' ? 'scaduto' : j.errore === 'non-valido' ? 'non-valido' : 'errore');

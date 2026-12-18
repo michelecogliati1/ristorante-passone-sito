@@ -51,6 +51,6 @@ const ritorno = pagina ? { href: pagina.href, testo: t(`Torna a ${pagina.titolo.
     var d = {};
     try { d = JSON.parse(segno); } catch (e) {}
     if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
-    (window.dataLayer = window.dataLayer || []).push({ event: 'richiesta_preventivo', tipo_evento: d.tipo || tipo, persone: d.persone || 0, mese_evento: d.mese || '' });
+    window.passoneConversione({ event: 'richiesta_preventivo', tipo_evento: d.tipo || tipo, persone: d.persone || 0, mese_evento: d.mese || '' });
   })();
 </script>

@@ -41,6 +41,6 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
     // tavolo dai contatti o prenotazione dalla pagina di una festa: non è confermata finché non rispondiamo
     if (d.tipo && d.tipo !== 'informazioni') document.querySelector('[data-tavolo]').hidden = false;
-    (window.dataLayer = window.dataLayer || []).push({ event: 'messaggio_contatto', motivo: d.tipo || '', persone: d.persone || 0, mese: d.mese || '' });
+    window.passoneConversione({ event: 'messaggio_contatto', motivo: d.tipo || '', persone: d.persone || 0, mese: d.mese || '' });
   })();
 </script>

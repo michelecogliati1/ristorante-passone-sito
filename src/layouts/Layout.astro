@@ -89,6 +89,19 @@ const versioneCss = (import.meta.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toStrin
 <html lang={HTML_LANG[lingua]} data-indice={noindex ? "no" : "si"}>
   <head>
     <meta charset="utf-8" />
+    {/* Conversioni delle pagine di ringraziamento (18/12/2026). Partivano al caricamento, prima che
+        GTM leggesse il consenso salvato da iubenda: i tag col consenso marketing (Meta Lead, Ads)
+        restavano bloccati. Si aspetta che GTM sia caricato, cioè che il consenso sia già aggiornato;
+        senza consenso GTM non arriva e dopo 6 secondi l'evento resta solo nel dataLayer. */}
+    <script is:inline>
+      window.passoneConversione = function (dati) {
+        var t0 = Date.now();
+        (function prova() {
+          if (window.google_tag_manager || Date.now() - t0 > 6000) (window.dataLayer = window.dataLayer || []).push(dati);
+          else setTimeout(prova, 150);
+        })();
+      };
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titolo}</title>
     <meta name="description" content={descrizione} />

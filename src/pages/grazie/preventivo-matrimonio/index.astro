@@ -38,6 +38,6 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     try { d = JSON.parse(segno); } catch (e) {}
     if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
     if (d.visita) document.querySelector('[data-visita]').hidden = false;
-    (window.dataLayer = window.dataLayer || []).push({ event: 'richiesta_preventivo', tipo_evento: d.tipo || 'matrimonio', persone: d.persone || 0, mese_evento: d.mese || '', visita: d.visita ? 'si' : 'no' });
+    window.passoneConversione({ event: 'richiesta_preventivo', tipo_evento: d.tipo || 'matrimonio', persone: d.persone || 0, mese_evento: d.mese || '', visita: d.visita ? 'si' : 'no' });
   })();
 </script>

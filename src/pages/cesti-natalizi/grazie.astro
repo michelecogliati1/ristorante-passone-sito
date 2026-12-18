@@ -65,8 +65,7 @@ const { t, l } = lingua(Astro);
       document.getElementById("g-riepilogo").hidden = false;
       document.getElementById("g-email-nota").hidden = !!r.emailOk;
       if (!r.tracciata) {
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: "richiesta_regali", codice_richiesta: r.codice, articoli: r.numero, totale_indicativo: r.totale });
+        window.passoneConversione({ event: "richiesta_regali", codice_richiesta: r.codice, articoli: r.numero, totale_indicativo: r.totale });
         r.tracciata = true;
         try { sessionStorage.setItem("passone-regali-richiesta", JSON.stringify(r)); } catch (e) {}
       }

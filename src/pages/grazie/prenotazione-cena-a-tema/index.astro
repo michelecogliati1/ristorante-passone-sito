@@ -58,6 +58,6 @@ const { t, l } = lingua(Astro);
     q('[data-ics]').setAttribute('href', URL.createObjectURL(new Blob([d.ics], { type: 'text/calendar' })));
     q('[data-stato="calendario"]').hidden = false;
     // Conversione per GTM/GA4, senza dati personali
-    (window.dataLayer = window.dataLayer || []).push(d.conversione);
+    window.passoneConversione(d.conversione);
   })();
 </script>

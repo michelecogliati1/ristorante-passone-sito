@@ -43,6 +43,6 @@ const { t, l, en, lingua: lg } = lingua(Astro);
       s.appendChild(b);
     }
     // Nel dataLayer solo la fonte, mai l'indirizzo
-    (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_richiesta', fonte: d.fonte || 'sito' });
+    window.passoneConversione({ event: 'iscrizione_cene_richiesta', fonte: d.fonte || 'sito' });
   })();
 </script>
