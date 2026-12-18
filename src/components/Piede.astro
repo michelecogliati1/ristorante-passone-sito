@@ -9,7 +9,7 @@ import { navigazione } from '../data/navigazione';
 import { linguaDi, nellaLingua, percorsoDi } from '../i18n/rotte';
 // Nel sito prenotazioni (npm.cmd run kit): base = indirizzo del sito, bottone verso il modulo,
 // e il link alle preferenze del banner cookie di quel sito.
-interface Props { base?: string; cta?: { testo: string; href: string }; preferenzeCookie?: boolean }
+interface Props { base?: string; cta?: { testo: string; href: string; traccia?: string }; preferenzeCookie?: boolean }
 const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
 const en = lingua === 'en';
 const N = navigazione(lingua);
@@ -32,7 +32,7 @@ const u = (h: string) => (/^(https?:|tel:|mailto:|#)/.test(h) ? h : base + h);
     <div class="piede__marchio">
       <img src="/img/brand/ufficiali/logo-esteso-oro-sfumato.svg" width="194" height="76" alt="Ristorante Passone" loading="lazy" />
       <p>{en ? 'Traditional Brianza cooking since 1953, in the Valle del Curone Regional Park.' : 'Cucina brianzola dal 1953 nel Parco Regionale della Valle del Curone.'}</p>
-      <a class="btn btn--chiaro btn--compatto" href={cta.href}>{cta.testo}</a>
+      <a class="btn btn--chiaro btn--compatto" href={cta.href} data-traccia={cta.traccia ?? 'cta_prenota'} data-posizione="piede">{cta.testo}</a>
     </div>
     {GRUPPI.map((g) => (
       <div class="piede__gruppo">

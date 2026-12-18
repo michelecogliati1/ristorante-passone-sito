@@ -63,7 +63,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
   title={t("Cesti natalizi, buoni regalo e prodotti · Ristorante Passone", "Christmas hampers, vouchers and gifts · Ristorante Passone")}
   description={t("Cesti natalizi componibili, buoni regalo e i prodotti dell'Agriturismo Passonino. Scegli, invia la richiesta e ritira in ristorante a Montevecchia.", "Build-your-own Christmas hampers, gift vouchers and products from Agriturismo Passonino. Choose, send a request and collect at the restaurant in Montevecchia.")}
 >
-  <Testata cta={{ testo: t("Richiedi", "Request"), href: "#richiesta" }} />
+  <Testata cta={{ testo: t("Richiedi", "Request"), href: "#richiesta", traccia: "cta_regali" }} />
   <script type="application/ld+json" is:inline set:html={schemaFaq} />
   <main class="rg" id="contenuto">
     {ANTEPRIMA && (

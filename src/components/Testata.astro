@@ -11,7 +11,7 @@ import { linguaDi, controparte, nellaLingua, percorsoDi } from '../i18n/rotte';
 
 // Gli stessi componenti girano anche nel sito prenotazioni (copiati con npm.cmd run kit):
 // lì base è l'indirizzo del sito e il bottone porta al modulo, con «Prenota online».
-interface Props { base?: string; cta?: { testo: string; href: string } }
+interface Props { base?: string; cta?: { testo: string; href: string; traccia?: string } }
 // Inglese (/en-gb/…): le stesse voci e gli stessi mega menù, tradotti; selettore IT · EN verso la stessa pagina
 const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
 const en = lingua === 'en';
@@ -91,7 +91,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
             <span aria-hidden="true"> · </span>
             {en ? <span aria-current="true">EN</span> : <a href={altra} hreflang="en" lang="en">EN</a>}
           </p>}
-      <a class="btn btn--compatto testata__prenota" href={cta.href}>{cta.testo}</a>
+      <a class="btn btn--compatto testata__prenota" href={cta.href} data-traccia={cta.traccia ?? 'cta_prenota'} data-posizione="testata">{cta.testo}</a>
     </div>
   </div>
 

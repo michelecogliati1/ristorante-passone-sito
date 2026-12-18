@@ -29,7 +29,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, s
 const prossima = d.serate[0] ? inLingua(d.serate[0], lg) : null;
 const cantina = p.cantina ? { nome: p.cantina, logo: cantinaDi(p.cantina)?.logo ?? '' } : cantinaDi(p.nome);
 const HERO = heroDi(p);
-const cta = { testo: prossima ? t('Prossima serata', 'Next evening') : t('Ricevi le anteprime', 'Get the previews'), href: prossima ? l('/cene-a-tema/#menu') : l('/cene-a-tema/#anteprime') };
+const cta = { testo: prossima ? t('Prossima serata', 'Next evening') : t('Ricevi le anteprime', 'Get the previews'), href: prossima ? l('/cene-a-tema/#menu') : l('/cene-a-tema/#anteprime'), traccia: prossima ? 'cta_prossima_serata' : 'cta_anteprime' };
 ---
 <Layout
   title={en

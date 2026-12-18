@@ -19,7 +19,7 @@ const {
   <div class="fascia-cta__azioni">
     {Astro.slots.has('azioni') ? <slot name="azioni" /> : (
       <>
-        <a class="btn" href={l(PRENOTA_HREF)}>{t('Prenota un tavolo', 'Book a table')}</a>
+        <a class="btn" href={l(PRENOTA_HREF)} data-traccia="cta_prenota" data-posizione="fascia-cta">{t('Prenota un tavolo', 'Book a table')}</a>
         <a class="btn btn--secondario-scuro" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="fascia-cta">{t('Scrivici su WhatsApp', 'Message us on WhatsApp')}</a>
       </>
     )}

@@ -29,7 +29,7 @@ Astro.response.headers.set('Cache-Control', d.ok
   : 'public, max-age=0, s-maxage=20');
 
 const cantina = serata ? cantinaDi(serata.nome + ' ' + serata.menu.map((m) => m.vino).join(' ')) : null;
-const cta = serata ? { testo: t('Prenota online', 'Book online'), href: '#prenota' } : { testo: t('Ricevi le anteprime', 'Get the previews'), href: '#anteprime' };
+const cta = serata ? { testo: t('Prenota online', 'Book online'), href: '#prenota', traccia: 'cta_prenota' } : { testo: t('Ricevi le anteprime', 'Get the previews'), href: '#anteprime', traccia: 'cta_anteprime' };
 
 const N = '-ristorante-passone-montevecchia';
 const HERO = `/img/cene-a-tema/hero-bottiglie${N}.webp`;
@@ -116,7 +116,7 @@ const evento = serata && JSON.stringify({
               {serata.prezzo && <li><img src="/img/icone/coperto.svg" width="20" height="20" alt="" />{serata.prezzo}</li>}
               <li data-posti-riga hidden><img src="/img/icone/persone.svg" width="20" height="20" alt="" /><span data-posti></span></li>
             </ul>
-            <a class="btn" href="#prenota">{t("Prenota online", "Book online")}</a>
+            <a class="btn" href="#prenota" data-traccia="cta_prenota" data-posizione="scheda-serata">{t("Prenota online", "Book online")}</a>
             <p class="t-small">{t("Oppure chiamaci allo", "Or call us on")} <a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="scheda-serata">{CONTATTI.telefono}</a>{t(", tutti i giorni tranne il mercoledì.", ", every day except Wednesday.")}</p>
             {cantina && (
               <div class="scheda-serata__vini">
@@ -232,7 +232,7 @@ const evento = serata && JSON.stringify({
         <p class="barra-prenota__titolo">{serata.nome}</p>
         <p class="t-small">{quando(serata, lg)}</p>
       </div>
-      <a class="btn btn--compatto" href="#prenota">{t("Prenota online", "Book online")}</a>
+      <a class="btn btn--compatto" href="#prenota" data-traccia="cta_prenota" data-posizione="cta-fissa">{t("Prenota online", "Book online")}</a>
     </div>
   )}
   <Piede cta={cta} />
