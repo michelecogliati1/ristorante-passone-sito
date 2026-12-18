@@ -1,34 +1,19 @@
 ---
-// Fascia «Fissiamo un appuntamento» con il modulo dei matrimoni (Kit 224:29379), più la CTA fissa
+// Fascia «Il vostro preventivo» con il modulo dei matrimoni (Kit 224:29379), più la CTA fissa
 // che ci porta. Sta nell'hub e in tutte le pagine di Matrimoni. Il modulo invia a /api/preventivo/
 // (piano §4): notifica allo staff e conferma al cliente, poi /grazie/preventivo-matrimonio/.
+// Decisione del 18/12/2026 (voce f57): preventivo per tutti, con la visita a sale e giardini facoltativa
+// (casella «visita»). Prima era una richiesta di appuntamento.
 // La barra in basso sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
 import { CONTATTI } from '../data/contatti';
 import { lingua } from '../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 ---
-{/* NOTA DI REVISIONE, da togliere quando si sceglie fra A e B (vale per hub e pagine di Matrimoni).
-    Spiega a chi rivede le pagine che il modulo qui sotto è una delle due strade possibili. */}
-<aside class="nota-revisione" aria-label="Nota di revisione">
-  <p class="nota-revisione__etichetta">Nota di revisione · ipotesi da validare</p>
-  <div class="nota-revisione__opzioni">
-    <div>
-      <p class="nota-revisione__titolo">A · Fissa un appuntamento <span>online, qui sotto</span></p>
-      <p>La coppia lascia data, ospiti e contatti. Arriva una richiesta allo staff, che la chiama per fissare giorno e ora della visita a sale e giardini. Alla coppia arriva una conferma.</p>
-    </div>
-    <div>
-      <p class="nota-revisione__titolo">B · Richiedi un preventivo <span>da valutare</span></p>
-      <p>Stesso modulo, ma con la richiesta di un preventivo. Rispondiamo con esempi di menù e i servizi accessori con le loro forbici di prezzo; i dettagli si definiscono insieme durante l’appuntamento.</p>
-    </div>
-  </div>
-  <p class="nota-revisione__piede">Scelta la strada, si aggiornano titolo, testi, bottoni ed email di tutte le pagine di Matrimoni, e questa nota sparisce.</p>
-</aside>
-
 <section class="fascia-richiesta" id="richiesta" aria-labelledby="richiesta-titolo" data-richiesta>
   <div class="fascia-richiesta__testo">
     <p class="occhiello">{t("Matrimoni al Passone", "Weddings at the Passone")}</p>
-    <h2 id="richiesta-titolo">{t("Fissiamo un appuntamento", "Let’s arrange a meeting")}</h2>
-    <p class="t-lead">{t("Visitiamo insieme sale e giardini e costruiamo il vostro giorno, dettaglio per dettaglio.", "Let’s visit the rooms and gardens together and build your day, detail by detail.")}</p>
+    <h2 id="richiesta-titolo">{t("Il vostro preventivo", "Your quote")}</h2>
+    <p class="t-lead">{t("Raccontateci data e ospiti: vi mandiamo esempi di menù e i prezzi indicativi dei servizi. E se volete, visitiamo insieme sale e giardini.", "Tell us your date and number of guests: we will send you sample menus and indicative prices for our services. And if you wish, we can visit the rooms and gardens together.")}</p>
     <hr />
     <p class="fascia-richiesta__parlarci">{t("Preferite parlarci?", "Would you rather talk to us?")}</p>
     <div class="gruppo-bottoni">
@@ -41,7 +26,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     <input type="hidden" name="tipo" value="matrimonio" />
     <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
     <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t("Campi obbligatori", "Required fields")}</p>
-    <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {t("Appuntamento per il matrimonio", "Wedding appointment")}</p>
+    <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {t("Preventivo per il matrimonio", "Wedding quote")}</p>
     <div class="modulo-richiesta__riga">
       <div class="campo">
         <label for="r-data">{t("Data del matrimonio", "Wedding date")} <span class="obbligatorio" aria-hidden="true">*</span></label>
@@ -89,12 +74,16 @@ const { t, l, en, lingua: lg } = lingua(Astro);
       <label for="r-messaggio">{t("Messaggio", "Message")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
       <textarea id="r-messaggio" name="messaggio" rows="4" placeholder={t("Allergie, orari, richieste particolari…", "Allergies, times, special requests…")}></textarea>
     </div>
+    <label class="scelta">
+      <input type="checkbox" name="visita" />
+      <span>{t("Vorremmo anche visitare sale e giardini: chiamateci per fissare il giorno", "We would also like to visit the rooms and gardens: call us to arrange a day")}</span>
+    </label>
     <label class="scelta scelta--privacy">
       <input type="checkbox" name="privacy" required />
       <span>{t("Ho letto l’", "I have read the")}<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">{t("informativa privacy", "privacy notice")}</a> {t("e acconsento al trattamento dei dati per ricevere una risposta.", "and consent to the processing of my data in order to receive a reply.")}</span>
     </label>
     <p class="campo__errore" id="r-privacy-errore">{t("Serve il consenso per poterti rispondere.", "We need your consent to be able to reply.")}</p>
-    <button class="btn" type="submit">{t("Fissa un appuntamento", "Book an appointment")}</button>
+    <button class="btn" type="submit">{t("Richiedi un preventivo", "Request a quote")}</button>
     <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
   </form>
 </section>
@@ -103,9 +92,9 @@ const { t, l, en, lingua: lg } = lingua(Astro);
 <div class="barra-prenota sezione--scura" data-cta-fissa hidden>
   <div class="barra-prenota__testo">
     <p class="barra-prenota__titolo">{t("Il vostro matrimonio", "Your wedding")}</p>
-    <p class="t-small">{t("Visitiamo insieme sale e giardini, senza impegno.", "Let’s visit the rooms and gardens together, with no obligation.")}</p>
+    <p class="t-small">{t("Preventivo e visita a sale e giardini, senza impegno.", "A quote and a visit to the rooms and gardens, with no obligation.")}</p>
   </div>
-  <a class="btn btn--compatto" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="cta-fissa">{t("Fissa un appuntamento", "Book an appointment")}</a>
+  <a class="btn btn--compatto" href="#richiesta" data-traccia="cta_preventivo" data-posizione="cta-fissa">{t("Richiedi un preventivo", "Request a quote")}</a>
 </div>
 
 <script is:inline>
@@ -203,7 +192,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
         data: f['data-da-definire'].checked ? '' : f.data.value, 'data-da-definire': f['data-da-definire'].checked,
         persone: f['persone-da-definire'].checked ? 0 : +f.persone.value, 'persone-da-definire': f['persone-da-definire'].checked,
-        messaggio: f.messaggio.value,
+        messaggio: f.messaggio.value, visita: f.visita.checked,
         privacy: true, pagina: location.pathname, lingua: EN ? 'en' : 'it',
       };
       var testoBottone = bottone.textContent;
@@ -212,8 +201,8 @@ const { t, l, en, lingua: lg } = lingua(Astro);
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {
           if (r.ok) {
-            // Per la pagina di ringraziamento: solo tipo, persone e mese, mai dati personali
-            sessionStorage.setItem('richiesta-preventivo', JSON.stringify({ tipo: dati.tipo, persone: dati.persone, mese: dati.data.slice(0, 7), conferma: r.conferma !== false }));
+            // Per la pagina di ringraziamento: solo tipo, persone, mese e visita, mai dati personali
+            sessionStorage.setItem('richiesta-preventivo', JSON.stringify({ tipo: dati.tipo, persone: dati.persone, mese: dati.data.slice(0, 7), visita: dati.visita, conferma: r.conferma !== false }));
             location.href = r.grazie || '/';
             return;
           }

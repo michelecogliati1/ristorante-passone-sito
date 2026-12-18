@@ -37,6 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
     messaggio: testoLungo(d.messaggio, 2000),
     pagina: testo(d.pagina, 120).replace(/[^\w/#.-]/g, '').slice(0, 120) || '/',
     lingua: d.lingua === 'en' ? 'en' : 'it',
+    visita: tipo === 'matrimonio' && d.visita === true,
   };
 
   const campi: string[] = [];

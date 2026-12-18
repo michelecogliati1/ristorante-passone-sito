@@ -1,7 +1,7 @@
 ---
-// Richiesta di appuntamento per il matrimonio arrivata (piano §4).
+// Richiesta di preventivo per il matrimonio arrivata (piano §4; visita facoltativa dal 18/12/2026, voce f57).
 // L'evento richiesta_preventivo parte una volta sola, se c'è il segno del modulo; nel dataLayer
-// solo tipo, persone e mese, mai dati personali.
+// solo tipo, persone, mese e visita (si/no), mai dati personali.
 import Layout from '../../../layouts/Layout.astro';
 import Testata from '../../../components/Testata.astro';
 import Piede from '../../../components/Piede.astro';
@@ -9,13 +9,13 @@ import { CONTATTI } from '../../../data/contatti';
 import { lingua } from '../../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 ---
-<Layout title={t("Richiesta ricevuta · Matrimoni · Ristorante Passone", "Request received · Weddings · Ristorante Passone")} description={t("Abbiamo ricevuto la tua richiesta di appuntamento per il matrimonio al Ristorante Passone.", "We have received your wedding appointment request at Ristorante Passone.")} noindex>
+<Layout title={t("Richiesta ricevuta · Matrimoni · Ristorante Passone", "Request received · Weddings · Ristorante Passone")} description={t("Abbiamo ricevuto la tua richiesta di preventivo per il matrimonio al Ristorante Passone.", "We have received your wedding quote request at Ristorante Passone.")} noindex>
   <Testata />
   <main id="contenuto">
     <section class="grazie">
       <p class="occhiello">{t("Matrimoni al Passone", "Weddings at the Passone")}</p>
       <h1>{t("Abbiamo ricevuto la tua richiesta", "We have received your request")}</h1>
-      <p class="t-lead">{t("Grazie! Ti ricontattiamo noi a breve per fissare la visita a sale e giardini.", "Thank you! We will be in touch shortly to arrange your visit to the rooms and gardens.")} <span data-conferma>{t("Ti abbiamo mandato anche un’email di riepilogo.", "We have also sent you a summary by email.")}</span></p>
+      <p class="t-lead">{t("Grazie! Ti mandiamo al più presto esempi di menù e i prezzi indicativi dei servizi.", "Thank you! We will send you sample menus and indicative prices for our services as soon as possible.")} <span data-visita hidden>{t("E ti chiamiamo per fissare la visita a sale e giardini.", "And we will call you to arrange your visit to the rooms and gardens.")}</span> <span data-conferma>{t("Ti abbiamo mandato anche un’email di riepilogo.", "We have also sent you a summary by email.")}</span></p>
       <ul class="grazie__note">
         <li>{t("Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».", "Can’t find the email? Check your spam folder or the «Promotions» tab too.")}</li>
         <li>{t("Per qualsiasi cosa chiamaci al", "For anything at all, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp.", "or message us on WhatsApp.")}</li>
@@ -37,6 +37,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     var d = {};
     try { d = JSON.parse(segno); } catch (e) {}
     if (d.conferma === false) document.querySelector('[data-conferma]').textContent = '';
-    (window.dataLayer = window.dataLayer || []).push({ event: 'richiesta_preventivo', tipo_evento: d.tipo || 'matrimonio', persone: d.persone || 0, mese_evento: d.mese || '' });
+    if (d.visita) document.querySelector('[data-visita]').hidden = false;
+    (window.dataLayer = window.dataLayer || []).push({ event: 'richiesta_preventivo', tipo_evento: d.tipo || 'matrimonio', persone: d.persone || 0, mese_evento: d.mese || '', visita: d.visita ? 'si' : 'no' });
   })();
 </script>

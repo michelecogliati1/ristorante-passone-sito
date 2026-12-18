@@ -1,7 +1,7 @@
 ---
 // Matrimoni (hub) — Figma v2, «Matrimoni (hub) — Desktop» 198:12665 e «— Mobile» 198:13268,
 // rifinito il 14/12/2026: foto armonizzate con lo stesso trattamento, hero nel parco,
-// «Un menù su misura», CTA fissa «Fissa un appuntamento» che porta alla fascia #richiesta.
+// «Un menù su misura», CTA fissa «Richiedi un preventivo» che porta alla fascia #richiesta (voce f57, 18/12/2026).
 // Fascia #richiesta, modulo e CTA fissa: componente RichiestaMatrimonio (invio su /api/preventivo/).
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
@@ -48,7 +48,7 @@ const passi = [
         <h1>{t("Il matrimonio al Ristorante Passone", "Your wedding at Ristorante Passone")}</h1>
         <p class="t-lead">{t("L’ambientazione ideale per il vostro giorno speciale, nel cuore del Parco del Curone.", "The ideal setting for your special day, in the heart of the Curone Park.")}</p>
         <div class="gruppo-bottoni">
-          <a class="btn" href="#richiesta" data-traccia="cta_appuntamento" data-posizione="hero">{t("Fissa un appuntamento", "Book an appointment")}</a>
+          <a class="btn" href="#richiesta" data-traccia="cta_preventivo" data-posizione="hero">{t("Richiedi un preventivo", "Request a quote")}</a>
           <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="hero">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
         </div>
       </div>

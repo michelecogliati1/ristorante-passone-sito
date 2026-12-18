@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════
-// Richieste di preventivo e di appuntamento. Piano di produzione §4.
+// Richieste di preventivo (matrimoni ed eventi) e messaggi dei contatti. Piano di produzione §4.
+// Matrimoni (18/12/2026, voce f57): preventivo per tutti, con la visita a sale e giardini facoltativa.
 //
 // Un solo endpoint, POST /api/preventivo/, per tutti i moduli «richiesta».
 // Brevo fa solo da mittente (API transazionale): l'HTML delle email si
@@ -68,19 +69,19 @@ function festa(nome: string): DatiTipo {
   };
 }
 
-/** Elenco chiuso dei tipi: matrimonio (appuntamento) e i tipi di evento della sezione 04 del Figma. */
+/** Elenco chiuso dei tipi: matrimonio (preventivo, visita facoltativa) e i tipi di evento della sezione 04 del Figma. */
 export const TIPI = {
   matrimonio: {
     etichetta: 'Matrimonio',
-    oggetto: 'Richiesta appuntamento matrimonio',
+    oggetto: 'Preventivo matrimonio',
     occhiello: 'Matrimoni al Passone',
     titolo: 'Abbiamo ricevuto la tua richiesta',
-    intro: 'grazie: la richiesta di appuntamento per il matrimonio è arrivata. Ti ricontattiamo noi a breve per fissare il giorno della visita a sale e giardini.',
+    intro: 'grazie: la richiesta di preventivo per il matrimonio è arrivata. Ti mandiamo al più presto alcuni esempi di menù e i prezzi indicativi dei servizi.',
     grazie: '/grazie/preventivo-matrimonio/',
-    // Email allo staff: si capisce subito che è una richiesta di appuntamento e cosa fare
-    occhielloStaff: 'Richiesta di appuntamento · Matrimonio',
-    richiestaStaff: 'Richiesta di appuntamento per un matrimonio: la coppia vuole venire a visitare sale e giardini.',
-    daFare: 'contatta la coppia al più presto per fissare data e ora della visita.',
+    // Email allo staff: si capisce subito che è un preventivo; se la coppia vuole la visita, lo aggiunge testiMatrimonio()
+    occhielloStaff: 'Richiesta di preventivo · Matrimonio',
+    richiestaStaff: 'Richiesta di preventivo per un matrimonio.',
+    daFare: 'manda alla coppia esempi di menù e i prezzi indicativi dei servizi, al più presto.',
     data: 'Data del matrimonio',
   },
   comunione: evento('Comunione', 'la Prima Comunione', 'comunione'),
@@ -125,7 +126,7 @@ const festaEn = (nome: string): TestiEn => ({
 });
 const TIPI_EN: Record<Tipo, TestiEn> = {
   matrimonio: { etichetta: 'Wedding', occhiello: 'Weddings at the Passone', titolo: 'We have received your request',
-    intro: 'thank you: your wedding appointment request has arrived. We will be in touch shortly to arrange your visit to the rooms and gardens.', data: 'Wedding date' },
+    intro: 'thank you: your wedding quote request has arrived. We will send you some sample menus and indicative prices for our services as soon as possible.', data: 'Wedding date' },
   comunione: evEn('First Communion', 'the First Communion'),
   cresima: evEn('Confirmation', 'the Confirmation'),
   battesimo: evEn('Christening', 'the christening'),
@@ -144,6 +145,21 @@ const TIPI_EN: Record<Tipo, TestiEn> = {
 };
 /** Pagina di ringraziamento nella lingua del modulo */
 export const paginaGrazie = (tipo: Tipo, lingua: 'it' | 'en') => lingua === 'en' ? percorsoEn(TIPI[tipo].grazie) : TIPI[tipo].grazie;
+/** Testi del tipo, con le aggiunte per la visita a sale e giardini (solo matrimoni). */
+function testi(r: Richiesta): DatiTipo {
+  const t: DatiTipo = TIPI[r.tipo];
+  if (r.tipo !== 'matrimonio' || !r.visita) return t;
+  return {
+    ...t,
+    oggetto: 'Preventivo matrimonio + visita',
+    occhielloStaff: 'Preventivo e visita · Matrimonio',
+    richiestaStaff: 'Richiesta di preventivo per un matrimonio: la coppia vuole anche visitare sale e giardini.',
+    daFare: 'chiama la coppia per fissare giorno e ora della visita, e manda esempi di menù e prezzi indicativi dei servizi.',
+    intro: `${t.intro} Ti chiamiamo anche per fissare insieme il giorno della visita a sale e giardini.`,
+  };
+}
+const INTRO_VISITA_EN = ' We will also call you to arrange a day to visit the rooms and gardens together.';
+
 export function leggiTipo(v: unknown): Tipo | null {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(TIPI, v) ? (v as Tipo) : null;
 }
@@ -160,6 +176,8 @@ export interface Richiesta {
   messaggio: string;
   pagina: string;    // percorso da cui arriva, per lo staff
   lingua?: 'it' | 'en';
+  /** Matrimoni: la coppia vuole anche visitare sale e giardini */
+  visita?: boolean;
 }
 
 /** Messaggio libero: tiene gli a capo, toglie i caratteri di controllo. */
@@ -231,6 +249,7 @@ function righe(r: Richiesta, cliente = false): [string, string][] {
       [e.data, r.data || 'not decided yet'],
       ...(r.momento ? [['Lunch or dinner', r.momento === 'Pranzo' ? 'Lunch' : 'Dinner'] as [string, string]] : []),
       ['Expected guests', r.persone ? String(r.persone) : 'not decided yet'],
+      ...(r.tipo === 'matrimonio' ? [['Visit to rooms and gardens', r.visita ? 'yes' : 'no'] as [string, string]] : []),
     ];
   }
   return [
@@ -241,6 +260,7 @@ function righe(r: Richiesta, cliente = false): [string, string][] {
     [TIPI[r.tipo].data, r.data || 'ancora da definire'],
     ...(r.momento ? [['Pranzo o cena', r.momento] as [string, string]] : []),
     ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],
+    ...(r.tipo === 'matrimonio' ? [['Visita a sale e giardini', r.visita ? 'sì' : 'no'] as [string, string]] : []),
     ...(r.lingua === 'en' ? [['Lingua', 'inglese (rispondi in inglese)'] as [string, string]] : []),
   ];
 }
@@ -279,7 +299,7 @@ ${corpo}
 }
 
 export function emailStaff(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
-  const t = TIPI[r.tipo];
+  const t = testi(r);
   const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.data || 'data da definire', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
   const corpo = `
 <tr><td class="inchiostro" style="padding:24px 28px 4px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
@@ -300,7 +320,7 @@ ${r.messaggio ? `<tr><td class="inchiostro" style="padding:8px 28px 20px;font:15
 
 export function emailCliente(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
   if (r.lingua === 'en') return emailClienteEn(r, sito);
-  const t = TIPI[r.tipo];
+  const t = testi(r);
   const corpo = `
 <tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
   Ciao ${esc(r.nome)}, ${esc(t.intro)}
@@ -319,7 +339,8 @@ ${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15
 }
 
 function emailClienteEn(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
-  const t = TIPI_EN[r.tipo];
+  const base = TIPI_EN[r.tipo];
+  const t = r.tipo === 'matrimonio' && r.visita ? { ...base, intro: base.intro + INTRO_VISITA_EN } : base;
   const corpo = `
 <tr><td class="inchiostro" style="padding:28px 28px 8px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
   Dear ${esc(r.nome)}, ${esc(t.intro)}
