@@ -115,7 +115,7 @@ export const PRODOTTI: Prodotto[] = [
       "Formaggini di Montevecchia sott'olio, Az. Maggioni Amabile",
       "Salame artigianale 500 g",
       "Miele Az. Agr. Cazzaniga Angelo 500 g",
-      "Composta fatta in casa 250 g, di more selvatiche oppure di kiwi e alloro",
+      "Composta fatta in casa 250 g, di kiwi e alloro",
       "Giardiniera fatta in casa 300 g",
     ],
     prezzo: 75, immagine: IMG + "cesto-rustico.webp",

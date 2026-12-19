@@ -54,7 +54,7 @@ export const PRODOTTI_EN: Record<string, TestiProdotto> = {
       "Montevecchia cheeses in oil, Az. Maggioni Amabile",
       "Artisan salami 500 g",
       "Honey, Az. Agr. Cazzaniga Angelo 500 g",
-      "Homemade compote 250 g, wild blackberry or kiwi and bay leaf",
+      "Homemade compote 250 g, kiwi and bay leaf",
       "Homemade giardiniera 300 g",
     ],
   },
