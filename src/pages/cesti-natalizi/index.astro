@@ -34,7 +34,7 @@ const testoWa = t("Ciao, vorrei informazioni sui regali di Natale del Passone.",
 const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
 
 // Il catalogo serve anche allo script (prezzi per il totale indicativo)
-const catalogo = JSON.stringify(PROD.map((p) => ({ id: p.id, nome: p.nome, produttore: p.produttore || "", prezzo: p.prezzo, buono: !!p.buono, suMisura: !!p.suMisura, componibile: componibile(p), immagine: p.immagine }))).replace(/</g, "\\u003c");
+const catalogo = JSON.stringify(PROD.map((p) => ({ id: p.id, nome: p.nome, produttore: p.produttore || "", prezzo: p.prezzo, buono: !!p.buono, suMisura: !!p.suMisura, componibile: componibile(p), esaurito: !!p.esaurito, immagine: p.immagine }))).replace(/</g, "\\u003c");
 // Le categorie che entrano nel cesto su misura, con i loro prodotti
 const perIlCesto = CAT.map((c) => ({ ...c, prodotti: PROD.filter((p) => p.categoria === c.id && componibile(p)) })).filter((c) => c.prodotti.length);
 const ritiro = JSON.stringify({ ...RITIRO, fasce: FASCE }).replace(/</g, "\\u003c");
@@ -116,7 +116,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
           </header>
           <ul class={`rg-griglia${c.id === "cesti" ? " due" : ""}`}>
             {PROD.filter((p) => p.categoria === c.id).map((p) => (
-              <li class={`rg-scheda${p.info ? " girabile" : ""}`} data-prodotto={p.id}>
+              <li class={`rg-scheda${p.info ? " girabile" : ""}${p.esaurito ? " esaurita" : ""}`} data-prodotto={p.id}>
                 {/* Le schede con le regole d'uso hanno due facce: la «i» le gira, la × le rigira (regali.js) */}
                 <div class="giro">
                 <div class="faccia fronte">
@@ -125,6 +125,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
                     aria-label={`${p.info.titolo}: ${p.nome}`}><span aria-hidden="true">i</span></button>
                 )}
                 <img src={p.immagine} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+                {p.esaurito && <p class="rg-soldout">Sold out</p>}
                 <div class="corpo">
                   <h3>{p.nome}</h3>
                   {p.produttore && <p class="produttore">{p.produttore}</p>}
@@ -140,6 +141,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
                   ) : (
                   <div class="piede-scheda">
                     <p class="prezzo">{euro(p.prezzo ?? 0)}</p>
+                    {p.esaurito ? <p class="rg-finito">{t("Non disponibile", "Unavailable")}</p> : (
                     <div class="azione" data-azione={p.id}>
                       <button type="button" class="btn btn--compatto btn--secondario aggiungi" data-aggiungi={p.id}
                         aria-label={t(`Aggiungi alla richiesta: ${p.nome}`, `Add to request: ${p.nome}`)}>{t("Aggiungi", "Add")}</button>
@@ -149,6 +151,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
                         <button type="button" data-piu={p.id} aria-label={t(`Uno in più: ${p.nome}`, `One more: ${p.nome}`)}>+</button>
                       </div>
                     </div>
+                    )}
                   </div>
                   )}
                 </div>
@@ -180,14 +183,16 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
                   <h4>{g.titolo}</h4>
                   <ul>
                     {g.prodotti.map((p) => (
-                      <li data-cesto-riga={p.id}>
+                      <li data-cesto-riga={p.esaurito ? undefined : p.id} class:list={[{ esaurita: p.esaurito }]}>
                         <span class="nome">{p.nome}{p.produttore && <small> · {p.produttore}</small>}</span>
                         <span class="prezzo">{euro(p.prezzo ?? 0)}</span>
+                        {p.esaurito ? <span class="rg-soldout">Sold out</span> : (
                         <div class="qta" role="group" aria-label={t(`Nel cesto: ${p.nome}`, `In the hamper: ${p.nome}`)}>
                           <button type="button" data-cesto-meno={p.id} aria-label={t(`Uno in meno nel cesto: ${p.nome}`, `One less in the hamper: ${p.nome}`)} disabled>−</button>
                           <output data-cesto-qta={p.id} aria-live="polite">0</output>
                           <button type="button" data-cesto-piu={p.id} aria-label={t(`Uno in più nel cesto: ${p.nome}`, `One more in the hamper: ${p.nome}`)}>+</button>
                         </div>
+                        )}
                       </li>
                     ))}
                   </ul>

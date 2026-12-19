@@ -46,11 +46,11 @@
   // ─── 1. La scelta ───
   var scelta = {};
   try { scelta = JSON.parse(sessionStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) {}
-  Object.keys(scelta).forEach(function (id) { if (!perId[id] || perId[id].suMisura || !(scelta[id] >= 1)) delete scelta[id]; });
+  Object.keys(scelta).forEach(function (id) { if (!perId[id] || perId[id].esaurito || perId[id].suMisura || !(scelta[id] >= 1)) delete scelta[id]; });
   // Il contenuto del cesto su misura: { id: quantità }
   var cesto = {};
   try { cesto = JSON.parse(sessionStorage.getItem(CHIAVE_CESTO) || "{}") || {}; } catch (e) {}
-  Object.keys(cesto).forEach(function (id) { if (!perId[id] || !perId[id].componibile || !(cesto[id] >= 1)) delete cesto[id]; });
+  Object.keys(cesto).forEach(function (id) { if (!perId[id] || perId[id].esaurito || !perId[id].componibile || !(cesto[id] >= 1)) delete cesto[id]; });
   // Quanti cesti su misura uguali
   var copie = 1;
   try { copie = Math.min(50, Math.max(1, parseInt(sessionStorage.getItem(CHIAVE_COPIE), 10) || 1)); } catch (e) {}

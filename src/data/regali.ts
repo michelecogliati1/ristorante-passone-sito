@@ -40,6 +40,9 @@ export interface Prodotto {
   suMisura?: boolean;
   /** Regole d'uso: la scheda ha una «i» e si gira per mostrarle */
   info?: InfoBuono;
+  /** Sold out: la scheda resta con la sua descrizione e l'etichetta, ma non si può più
+      aggiungere, nemmeno al cesto su misura. Per rimetterlo in vendita si toglie la riga. */
+  esaurito?: boolean;
 }
 
 export interface InfoBuono {
@@ -142,7 +145,7 @@ export const PRODOTTI: Prodotto[] = [
   { id: "crema-inverno", categoria: "delizie", nome: "Crema Inverno 200 g", produttore: "Il Nocciolaio", descrizione: "Crema spalmabile alle nocciole IGP ed estratti di fiori invernali delle Langhe.", prezzo: 12, immagine: IMG + "crema-inverno.webp" },
 
   // ─── Dalla nostra terra ───
-  { id: "composta-more", categoria: "terra", nome: "Composta di more selvatiche 250 g", produttore: "Fatta in casa", descrizione: "More selvatiche dei nostri terreni, preparate e confezionate da noi.", prezzo: 7, immagine: IMG + "composta-more.webp" },
+  { id: "composta-more", categoria: "terra", nome: "Composta di more selvatiche 250 g", produttore: "Fatta in casa", descrizione: "More selvatiche dei nostri terreni, preparate e confezionate da noi.", prezzo: 7, immagine: IMG + "composta-more.webp", esaurito: true },
   { id: "composta-kiwi", categoria: "terra", nome: "Composta di kiwi e alloro 250 g", produttore: "Fatta in casa", descrizione: "Kiwi e alloro dei nostri terreni, preparati e confezionati da noi.", prezzo: 7, immagine: IMG + "composta-kiwi.webp" },
   { id: "olio-franco-250", categoria: "terra", nome: "Olio Franco 250 ml", produttore: "Agriturismo Passonino", descrizione: "Extravergine di nostra produzione, fruttato e delicato: a crudo su insalate e verdure.", prezzo: 9, immagine: IMG + "olio-franco-250.webp" },
   { id: "olio-franco-500", categoria: "terra", nome: "Olio Franco 500 ml", produttore: "Agriturismo Passonino", descrizione: "Extravergine di nostra produzione, dal gusto persistente.", prezzo: 18, immagine: IMG + "olio-franco-500.webp" },

@@ -25,6 +25,7 @@ const MESSAGGI_EN: Record<string, string> = {
   campi: "Some details are missing: check the highlighted fields.",
   vuota: "Your request is empty: add at least one gift, or build your hamper.",
   data: "Choose a valid collection day: at least two days from today, by Christmas Eve, not a Wednesday.",
+  esaurito: "One of the products you chose has just sold out. Reload the page: we will remove it from your request and you can send the rest.",
   occupato: "We are receiving a lot of requests right now. Please try again in a few seconds.",
   "in-verifica": "Sending is taking longer than usual. Check your email: if the receipt has arrived, your request is recorded. Otherwise press «Send request» again: it won't be recorded twice.",
   generico: "We couldn't send your request. Please try again shortly, or message us on WhatsApp.",
@@ -33,6 +34,7 @@ const MESSAGGI_IT: Record<string, string> = {
   campi: "Mancano alcuni dati: controlla i campi segnati.",
   vuota: "La richiesta è vuota: aggiungi almeno un regalo, oppure componi il tuo cesto.",
   data: "Scegli un giorno di ritiro valido: almeno due giorni da oggi, entro la vigilia, non di mercoledì.",
+  esaurito: "Uno dei prodotti scelti è appena andato sold out. Ricarica la pagina: lo togliamo dalla richiesta e puoi inviarla con gli altri.",
   occupato: "In questo momento stiamo ricevendo molte richieste. Riprova tra qualche secondo.",
   "in-verifica": "L'invio sta impiegando più del solito. Controlla la tua email: se è arrivata la ricevuta, la richiesta è registrata. Altrimenti premi di nuovo «Invia la richiesta»: non verrà registrata due volte.",
   generico: "Non siamo riusciti a inviare la richiesta. Riprova tra poco, oppure scrivici su WhatsApp.",
@@ -78,6 +80,10 @@ export const POST: APIRoute = async ({ request }) => {
     return righe;
   };
   const nomeDi = (id: string) => { const p = PRODOTTI_PER_ID[id]; return p.produttore ? `${p.nome} · ${p.produttore}` : p.nome; };
+  // Un prodotto andato sold out mentre la pagina era aperta: lo diciamo, non lo togliamo in silenzio
+  const richiesti = [...leggi(corpo.articoli, () => true), ...leggi(corpo.cesto, () => true)];
+  if (richiesti.some((a) => PRODOTTI_PER_ID[a.id].esaurito)) return json({ ok: false, errore: "esaurito", messaggio: MESSAGGI.esaurito }, 409);
+
   const sciolti = leggi(corpo.articoli, (id) => !PRODOTTI_PER_ID[id].suMisura);
   const nelCesto = leggi(corpo.cesto, (id) => componibile(PRODOTTI_PER_ID[id]));
 

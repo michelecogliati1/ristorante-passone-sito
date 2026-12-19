@@ -1893,6 +1893,12 @@ p.testata__lingue { margin: 0; }
 .rg .rg-scheda .piede-scheda .btn--compatto{min-width:0; padding-inline:var(--s5)}
 .rg .rg-scheda .prezzo{font-family:var(--f-display); font-size:21px; color:var(--bordeaux)}
 .rg .rg-scheda .btn-compatto{min-width:0}
+/* Sold out (esaurito in regali.ts): etichetta sulla foto, al posto di «Aggiungi» e nel riquadro del cesto */
+.rg .rg-scheda.esaurita .fronte{position:relative}
+.rg .rg-scheda.esaurita img{filter:grayscale(.55); opacity:.75}
+.rg .rg-soldout{display:inline-block; padding:6px 14px; border-radius:var(--r-pill); background:var(--amaranto); color:var(--avorio); font-size:13px; line-height:1.3; font-weight:600; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap}
+.rg .rg-scheda .rg-soldout{position:absolute; top:var(--s3); left:var(--s3); z-index:1}
+.rg .rg-scheda .rg-finito{display:flex; align-items:center; min-height:44px; font-size:15px; font-weight:600}
 
 /* ══ schede che si girano: buoni con le regole d'uso ══
    Bordo e fondo passano alle due facce; il retro copre il fronte e, se il
