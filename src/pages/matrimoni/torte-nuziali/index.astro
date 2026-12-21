@@ -18,4 +18,9 @@ const { t, l, en, lingua: lg } = lingua(Astro);
   hero="torte-nuziali" heroAlt={t("Torta nuziale a due piani decorata con ortensie e foglie d’edera", "Two-tier wedding cake decorated with hydrangeas and ivy leaves")} avvisoHero="Placeholder da cambiare"
 >
   <FasceServizio id="torte-titolo" titolo={t("Le nostre torte nuziali personalizzate", "Our personalised wedding cakes")} voci={torte(lg)} />
+  {/* NOTA DI LAVORO, da togliere prima di andare online (richiesta del 21/12/2026) */}
+  <aside class="nota-revisione nota-revisione--pagina" aria-label="Nota di lavoro">
+    <p class="nota-revisione__etichetta">Nota interna · da decidere</p>
+    <p>Se non troviamo abbastanza foto, la pagina cambia così: una sezione con l’elenco delle tipologie di torta e una sola foto, poi un carosello con tutte le foto disponibili. In ogni caso va detto che le torte si possono personalizzare.</p>
+  </aside>
 </SottopaginaMatrimonio>

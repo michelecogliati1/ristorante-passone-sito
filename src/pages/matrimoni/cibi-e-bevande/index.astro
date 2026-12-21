@@ -15,7 +15,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
 
 const C = categorie(lg).find((c) => c.id === 'cibi-e-bevande')!;
 const M = '/img/matrimoni/';
-const HERO = `${M}cibi-e-bevande-hero-ristorante-passone-montevecchia.webp`;
+const HERO = `${M}cibi-e-bevande-piatto-hero-ristorante-passone-montevecchia.webp`;
 ---
 <Layout
   title={t("Cibi e bevande per il matrimonio · Ristorante Passone · Montevecchia", "Food and drinks for your wedding · Ristorante Passone · Montevecchia")}
@@ -37,13 +37,13 @@ const HERO = `${M}cibi-e-bevande-hero-ristorante-passone-montevecchia.webp`;
         </div>
       </div>
       <picture>
-        <source media="(max-width: 900px)" srcset={`${M}cibi-e-bevande-hero-mobile-ristorante-passone-montevecchia.webp`} width="780" height="560" />
-        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("Il vino bianco e il rosso della casa con porcini, salumi e pomodorini", "The house white and red wine with porcini mushrooms, cured meats and cherry tomatoes")} fetchpriority="high" />
+        <source media="(max-width: 900px)" srcset={`${M}cibi-e-bevande-piatto-hero-mobile-ristorante-passone-montevecchia.webp`} width="780" height="560" />
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={t("Un piatto del Passone sulla tavola apparecchiata, con un calice di vino rosso", "A Passone dish on the laid table, with a glass of red wine")} fetchpriority="high" />
       </picture>
     </section>
 
     <section class="matrimoni-intro">
-      <p class="t-lead">{t("La cucina del Passone costruisce con voi ogni momento del ricevimento: l’aperitivo in giardino, il menù servito al tavolo, il buffet dei dolci e la torta, con i vini della nostra cantina. Tutto si assaggia prima, durante la prova menù.", "The Passone kitchen builds every moment of the reception with you: the aperitif in the garden, the menu served at the table, the dessert buffet and the cake, with wines from our cellar. You taste everything beforehand, at the menu tasting.")}</p>
+      <p class="t-lead">{t("La cucina del Passone cura con voi ogni momento del ricevimento: l’aperitivo in giardino, il menù servito al tavolo, il buffet dei dolci e la torta, con i vini della nostra cantina. Tutto si assaggia prima, durante la prova menù.", "The Passone kitchen plans every moment of the reception with you: the aperitif in the garden, the menu served at the table, the dessert buffet and the cake, with wines from our cellar. You taste everything beforehand, at the menu tasting.")}</p>
     </section>
 
     <section class="matrimoni-sezione matrimoni-categoria" aria-labelledby="servizi-titolo">

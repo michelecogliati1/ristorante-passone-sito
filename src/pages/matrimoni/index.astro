@@ -61,7 +61,7 @@ const passi = [
     </section>
 
     <section class="matrimoni-intro">
-      <p class="t-lead">{t("Il matrimonio al Ristorante Passone si trasforma in un sogno realizzato. Nel cuore del Parco del Curone, curiamo l’allestimento di ogni matrimonio con eleganza e attenzione, garantendo una cucina eccellente e un’atmosfera incantevole che rende ogni momento indimenticabile.", "A wedding at Ristorante Passone becomes a dream come true. In the heart of the Curone Park, we style every wedding with elegance and care, with excellent cooking and an enchanting atmosphere that makes every moment unforgettable.")}</p>
+      <p class="t-lead">{t("Una giornata che vi somiglia, con la cucina e l’accoglienza della nostra famiglia. Curiamo con voi ogni dettaglio, dai tavoli ai fiori, così a voi resta il tempo di godervi la festa.", "A day that feels like you, with our family’s cooking and hospitality. We look after every detail with you, from the tables to the flowers, so you have time to enjoy the celebration.")}</p>
     </section>
 
     <section class="matrimoni-sezione matrimoni-ragioni" aria-labelledby="ragioni-titolo">
@@ -85,7 +85,7 @@ const passi = [
         <div class="matrimoni-sezione__testa">
           <p class="occhiello">{t("Servizi per il matrimonio", "Wedding services")}</p>
           <h2 id={`${c.id}-titolo`}>{c.titolo}</h2>
-          <a class="link-freccia" href={c.href}>Vedi la pagina {c.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
+          <a class="link-freccia" href={c.href}>{t('Vedi la pagina', 'See the page:')} {c.titolo.toLowerCase()} <img src="/img/icone/freccia-destra-16.svg" width="16" height="16" alt="" /></a>
         </div>
         <div class:list={['griglia-card', { 'griglia-card--quattro': c.quattro }]}>
           {c.voci.map((v) => (
