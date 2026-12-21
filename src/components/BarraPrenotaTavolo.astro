@@ -8,12 +8,13 @@
 import { CONTATTI } from '../data/contatti';
 import { lingua } from '../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
-interface Props { posizione: string }
-const { posizione } = Astro.props;
+// breve: la scritta su mobile (le pagine di campagna usano «Prenota un tavolo»)
+interface Props { posizione: string; breve?: string }
+const { posizione, breve = t("Prenota il tuo tavolo", "Book your table") } = Astro.props;
 ---
 <div class="barra-prenota barra-tavolo sezione--scura" data-barra-tavolo hidden>
   <div class="barra-prenota__testo">
-    <p class="barra-prenota__titolo"><span class="barra-tavolo__lungo">{t("Ti aspettiamo al Passone", "We look forward to seeing you at the Passone")}</span><span class="barra-tavolo__breve">{t("Prenota il tuo tavolo", "Book your table")}</span></p>
+    <p class="barra-prenota__titolo"><span class="barra-tavolo__lungo">{t("Ti aspettiamo al Passone", "We look forward to seeing you at the Passone")}</span><span class="barra-tavolo__breve">{breve}</span></p>
     <p class="t-small">{t("Chiamaci o scrivici su WhatsApp.", "Call us or message us on WhatsApp.")}</p>
   </div>
   <div class="barra-tavolo__azioni">

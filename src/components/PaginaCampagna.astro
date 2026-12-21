@@ -1,0 +1,80 @@
+---
+// Pagina di campagna Google Ads (Figma v2, sezione 07, 557:35980): hero, informazioni utili,
+// introduzione, due fasce foto/testo, galleria e la barra fissa per prenotare un tavolo, che prende il
+// posto del riquadro «Prenotazioni» in fondo (richiesta del 21/12/2026). Testi in src/data/campagne.ts.
+// Testata e piede restano per ora: toglierli è una prova da fare più avanti.
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import Galleria from './Galleria.astro';
+import BarraPrenotaTavolo from './BarraPrenotaTavolo.astro';
+import { CONTATTI } from '../data/contatti';
+import { PRENOTA_HREF } from '../data/navigazione';
+import { fotoChiSiamo } from '../data/chi-siamo';
+import type { Campagna } from '../data/campagne';
+
+interface Props { campagna: Campagna }
+const { campagna: c } = Astro.props;
+const HERO = fotoChiSiamo(c.hero.file);
+// Solo in italiano: il selettore IT · EN porta alla home inglese
+(Astro.locals as { coppia?: { it: string; en: string } }).coppia = { it: `/${c.slug}/`, en: '/en-gb/' };
+---
+<Layout title={c.title} description={c.descrizione} preloadImage={HERO} noindex>
+  <Testata />
+  <main id="contenuto">
+    <section class="cene-hero sezione--cerimonie" data-hero>
+      <div class="cene-hero__testo">
+        <p class="occhiello">{c.occhiello}</p>
+        <h1>{c.h1}</h1>
+        <p class="t-lead">{c.lead}</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={PRENOTA_HREF} data-traccia="cta_prenota" data-posizione="hero">Prenota un tavolo</a>
+          <a class="btn btn--secondario" href="/menu-alla-carta/">Scopri il menù</a>
+        </div>
+      </div>
+      <div class="cene-hero__cornice">
+        <img class="cene-hero__foto" src={HERO} width="694" height="600" alt={c.hero.alt} fetchpriority="high" />
+      </div>
+    </section>
+
+    <section class="info-utili" aria-label="Informazioni utili">
+      <div class="info-utili__voce">
+        <img src="/img/icone/orari.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Orari</p><p>Pranzo 12.00–14.30 · Cena 19.30–22.00 · Chiuso il mercoledì</p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/luogo.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Dove siamo</p><p>{CONTATTI.via}, Montevecchia (LC) · <a href={CONTATTI.mappa} target="_blank" rel="noopener" data-traccia="contatto_indicazioni" data-posizione="info-utili">Indicazioni</a></p></div>
+      </div>
+      <div class="info-utili__voce">
+        <img src="/img/icone/telefono-22.svg" width="22" height="22" alt="" />
+        <div><p class="occhiello">Prenotazioni</p><p><a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="info-utili">{CONTATTI.telefono}</a> · anche su <a href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="info-utili">WhatsApp</a></p></div>
+      </div>
+    </section>
+
+    <section class="chi-intro" aria-labelledby="intro-titolo">
+      <h2 id="intro-titolo">{c.introTitolo}</h2>
+      <p class="t-lead">{c.introTesto}</p>
+      <ul class="in-breve">
+        {c.numeri.map(([n, x]) => <li><span class="in-breve__numero">{n}</span><span class="in-breve__testo">{x}</span></li>)}
+      </ul>
+    </section>
+
+    <div class="campagna-fasce">
+      {c.fasce.map((f, i) => (
+        <section class:list={['alternanza', i === 0 && 'alternanza--rovescia']} aria-labelledby={`fascia-${i + 1}`}>
+          <img class="alternanza__foto" src={f.foto} width={f.larghezza} height={f.altezza} alt={f.alt} loading="lazy" decoding="async" />
+          <div class="alternanza__testo">
+            <p class="occhiello">{f.occhiello}</p>
+            <h2 class="t-h3" id={`fascia-${i + 1}`}>{f.titolo}</h2>
+            <p class="t-lead">{f.testo}</p>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <Galleria foto={c.galleria} titolo={c.galleriaTitolo} />
+  </main>
+  <BarraPrenotaTavolo posizione={`barra-${c.slug}`} breve="Prenota un tavolo" />
+  <Piede />
+</Layout>

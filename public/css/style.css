@@ -984,6 +984,8 @@ html.menu-aperto { overflow: hidden; }
   .barra-tavolo__breve { display: inline; }
   .barra-tavolo__icona { display: grid; }
   .barra-tavolo { justify-content: space-between; }
+  /* Il tasto delle preferenze cookie (iubenda) sale sopra la barra: altrimenti copre WhatsApp */
+  body:has(.barra-tavolo:not([hidden])) .iubenda-tp-btn { bottom: 76px !important; }
 }
 
 /* Popup (dialog): prenotazione, anteprime, eventi dal foglio */
@@ -1606,6 +1608,10 @@ html.popup-aperto { overflow: hidden; }
 .chi-approfondimento { grid-template-columns: 41.667% 1fr; padding-block: var(--s9); }
 .chi-approfondimento .alternanza__testo { padding: var(--s5) 152px var(--s5) 88px; }
 
+/* Pagine di campagna: prima fascia con la foto a sinistra, seconda a destra; su mobile foto sempre sopra */
+.campagna-fasce { padding-block: var(--s6) var(--s9); }
+.campagna-fasce .alternanza:not(.alternanza--rovescia) .alternanza__foto { order: 2; }
+
 .chi-scopri { padding-block: var(--s9); }
 .galleria__voce { position: relative; }
 
@@ -1620,6 +1626,9 @@ html.popup-aperto { overflow: hidden; }
   .chi-approfondimento .alternanza__foto { height: auto; aspect-ratio: 4 / 3; }
   .chi-approfondimento .alternanza__testo { padding: var(--s6) var(--margine-pagina) 0; }
   .chi-scopri { padding-block: var(--s8); }
+  .campagna-fasce { padding-block: 0 var(--s8); }
+  .campagna-fasce .alternanza .alternanza__foto, .campagna-fasce .alternanza:not(.alternanza--rovescia) .alternanza__foto { order: 0; aspect-ratio: 4 / 3; }
+  .campagna-fasce .alternanza .alternanza__testo { padding: var(--s5) var(--margine-pagina) var(--s7); }
 }
 @media (max-width: 1200px) and (min-width: 901px) {
   .linea-tempo ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
