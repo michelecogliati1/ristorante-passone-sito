@@ -33,15 +33,16 @@ const cta = serata ? { testo: t('Prenota online', 'Book online'), href: '#prenot
 
 const N = '-ristorante-passone-montevecchia';
 const HERO = `/img/cene-a-tema/hero-bottiglie${N}.webp`;
+// 4, 7 e 8 scelte dall'utente nella libreria foto del Figma (21/12/2026)
 const giardino = [
-  t('Il giardino con la scalinata e i cipressi', 'The garden with the steps and cypress trees'),
-  t('Il prato fiorito del giardino del Passone', 'The flowering lawn of the Passone garden'),
-  t('Il giardino all’italiana con le aiuole di bosso', 'The Italian garden with its box hedge beds'),
-  t('Tavoli all’aperto sotto gli alberi', 'Outdoor tables beneath the trees'),
-  t('Il viale del giardino', 'The garden avenue'),
-  t('Il giardino d’estate', 'The garden in summer'),
-  t('Il parco del Passone', 'The Passone park'),
-  t('Fiori e siepi del giardino', 'Flowers and hedges in the garden'),
+  ['giardino-1', t('Tavoli all’aperto sotto gli alberi e gli ombrelloni', 'Outdoor tables beneath the trees and parasols')],
+  ['giardino-2', t('Il prato del parco con la scalinata', 'The park lawn with the flight of steps')],
+  ['giardino-3', t('Il prato fiorito del giardino del Passone', 'The flowering lawn of the Passone garden')],
+  ['giardino-4-ombrelloni', t('Un tavolo apparecchiato sotto l’ombrellone, tra gli alberi', 'A table laid under a parasol, among the trees')],
+  ['giardino-5', t('L’acqua della sorgente nella vasca in pietra', 'Spring water flowing into the stone basin')],
+  ['giardino-6', t('Il cancello in ferro battuto del giardino', 'The wrought-iron garden gate')],
+  ['giardino-7-cancello-fiori', t('Le colonne del cancello tra le siepi e i cespugli in fiore', 'The gate pillars among hedges and flowering shrubs')],
+  ['giardino-8-lampione', t('I tavoli del giardino attorno al lampione', 'Garden tables around the lamp post')],
 ];
 
 // Dati strutturati della prossima serata: un evento con prezzo e luogo (Google)
@@ -90,7 +91,7 @@ const evento = serata && JSON.stringify({
     <section class="cene-intro">
       <p class="t-h2">{t("Una sera al mese, un tema: cinque portate, ognuna con il suo vino.", "One evening a month, one theme: five courses, each with its own wine.")}</p>
       <ul class="cene-punti">
-        <li><span class="cene-punti__icona"><img src="/img/icone/coperto.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("Cinque portate, cinque vini", "Five courses, five wines")}</h2><p>{t("Un menù costruito sul tema della serata, con un vino in abbinamento a ogni portata.", "A menu built around the theme of the evening, with a wine paired with each course.")}</p></div></li>
+        <li><span class="cene-punti__icona"><img src="/img/icone/coperto.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("Cinque portate, cinque vini", "Five courses, five wines")}</h2><p>{t("Un menù pensato sul tema della serata, con un vino in abbinamento a ogni portata.", "A menu designed around the theme of the evening, with a wine paired with each course.")}</p></div></li>
         <li><span class="cene-punti__icona"><img src="/img/icone/calendario.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("Prenoti online in un minuto", "Book online in a minute")}</h2><p>{t("Scegli la serata, indica quante persone siete e ricevi subito la conferma via email.", "Choose the evening, tell us how many you are and receive the confirmation by email straight away.")}</p></div></li>
         <li><span class="cene-punti__icona"><img src="/img/icone/persone.svg" width="22" height="22" alt="" /></span><div><h2 class="t-h4">{t("I vini, da portare a casa", "Wines to take home")}</h2><p>{t("Dopo cena puoi acquistare i vini degustati a condizioni riservate agli ospiti della serata.", "After dinner you can buy the wines you tasted, on terms reserved for the evening’s guests.")}</p></div></li>
       </ul>
@@ -155,7 +156,7 @@ const evento = serata && JSON.stringify({
       </div>
       <div class="galleria__corpo">
         <ul class="galleria__traccia" data-traccia>
-          {giardino.map((alt, i) => <li><img src={`/img/cene-a-tema/giardino-${i + 1}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
+          {giardino.map(([f, alt]) => <li><img src={`/img/cene-a-tema/${f}${N}.webp`} width="420" height="560" alt={alt} loading="lazy" decoding="async" /></li>)}
         </ul>
       </div>
     </section>

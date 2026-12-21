@@ -19,9 +19,9 @@ export interface Capitolo { slug: string; href: string; titolo: string; card: Fo
 const CAPITOLI_TUTTI = [
   { slug: 'il-ristorante', titolo: 'Il ristorante', card: { file: 'il-ristorante-card', alt: 'L’ingresso del ristorante con lo scalone e il bancone' }, en: { titolo: 'The restaurant', alt: 'The restaurant entrance with the staircase and the counter' } },
   { slug: 'la-storia', titolo: 'La storia', card: { file: 'la-storia-card', alt: 'La famiglia e la brigata del Passone in una foto in bianco e nero' }, en: { titolo: 'Our story', alt: 'The Passone family and kitchen team in a black-and-white photo' } },
-  { slug: 'le-sale', titolo: 'Le sale', card: { file: 'le-sale-card', alt: 'Tavolo apparecchiato con le sedie rosse' }, en: { titolo: 'Our rooms', alt: 'A table laid with red chairs' } },
+  { slug: 'le-sale', titolo: 'Le sale', card: { file: 'le-sale-camino-card', alt: 'Il salotto con il camino e le travi dipinte' }, en: { titolo: 'Our rooms', alt: 'The lounge with the fireplace and painted beams' } },
   { slug: 'la-cucina', titolo: 'La cucina', card: { file: 'la-cucina-card', alt: 'Baccalà in crosta con verdure e salsa' }, en: { titolo: 'The kitchen', alt: 'Salt cod in a crust with vegetables and sauce' } },
-  { slug: 'la-cantina', titolo: 'La cantina', card: { file: 'la-cantina-card', alt: 'La cantina con gli scaffali di bottiglie e il tavolo di degustazione' }, en: { titolo: 'The wine cellar', alt: 'The cellar with its shelves of bottles and the tasting table' } },
+  { slug: 'la-cantina', titolo: 'La cantina', card: { file: 'la-cantina-volta-card', alt: 'La cantina con gli scaffali di bottiglie e la porta ad arco in mattoni' }, en: { titolo: 'The wine cellar', alt: 'The cellar with its shelves of bottles and the brick archway' } },
   { slug: 'il-parco-e-i-giardini', titolo: 'Il parco e i giardini', card: { file: 'il-parco-e-i-giardini-card', alt: 'Il prato del parco con la scalinata in pietra' }, en: { titolo: 'The park and gardens', alt: 'The park lawn with the stone steps' } },
   { slug: 'i-dintorni', titolo: 'I dintorni', card: { file: 'i-dintorni-card', alt: 'Il santuario di Montevecchia sulla collina, visto dall’alto' }, en: { titolo: 'The surroundings', alt: 'The Montevecchia sanctuary on the hill, seen from above' } },
 ];
@@ -139,8 +139,8 @@ const SALE_EN: Record<string, Omit<Sala, 'slug' | 'href' | 'card'> & { alt: stri
     "nome": "The terraces",
     "titolo": "The terraces",
     "sottotitolo": "Summer dinners in the open air",
-    "introTitolo": "Two terraces overlooking the greenery of the garden.",
-    "descrizione": "The terraces at Ristorante Passone in Montevecchia: two open-air spaces overlooking the garden, for aperitifs, receptions and summer dinners.",
+    "introTitolo": "Two terraces overlooking the greenery of the Passone park.",
+    "descrizione": "The terraces at Ristorante Passone in Montevecchia: two open-air spaces overlooking the park, for aperitifs, receptions and summer dinners.",
     "introTesto": "In summer they are the place to dine outdoors, under the stars and by candlelight.",
     "numeri": [
       [
@@ -259,8 +259,8 @@ const SALE_TUTTE: Sala[] = [
   },
   {
     slug: 'i-terrazzini', nome: 'I terrazzini', titolo: 'I terrazzini', sottotitolo: 'Cene d’estate all’aria aperta',
-    introTitolo: 'Due terrazzini affacciati sul verde del giardino.',
-    descrizione: 'I terrazzini del Ristorante Passone di Montevecchia: due spazi all’aperto affacciati sul verde del giardino, per aperitivi, rinfreschi e cene d’estate.',
+    introTitolo: 'Due terrazzini affacciati sul verde del parco del Passone.',
+    descrizione: 'I terrazzini del Ristorante Passone di Montevecchia: due spazi all’aperto affacciati sul verde del parco, per aperitivi, rinfreschi e cene d’estate.',
     introTesto: 'D’estate sono il posto per cenare all’aperto, sotto le stelle e a lume di candela.',
     numeri: [['Due', 'terrazzini'], ['Estate', 'cene all’aperto'], ['Giardino', 'tutto attorno']],
     card: { file: 'i-terrazzini-card', alt: 'Tavoli apparecchiati sotto gli ombrelloni sul terrazzino' },
@@ -303,7 +303,22 @@ const FOTO_SALA: Record<string, number> = {
   'sala-zodiaco': 6, 'sala-quattro-stagioni': 8, 'sala-torce': 9, 'sala-ovale': 5,
   'i-terrazzini': 7, 'il-portico': 7, 'sala-conferenze': 4, 'sala-fumatori': 6,
 };
-export const heroSala = (sala: Sala, lingua: Lingua = 'it'): Foto => ({ file: `${sala.slug}-hero`, alt: lingua === 'en' ? `${sala.titolo} at Ristorante Passone, laid for a meal` : `${sala.titolo} del Ristorante Passone, apparecchiata` });
+/** Hero con un nome proprio: scelta dall'utente nella libreria foto del Figma (21/12/2026) */
+const HERO_SALA: Record<string, string> = { 'sala-torce': 'sala-torce-tavolate-hero' };
+export const heroSala = (sala: Sala, lingua: Lingua = 'it'): Foto => ({ file: HERO_SALA[sala.slug] ?? `${sala.slug}-hero`, alt: lingua === 'en' ? `${sala.titolo} at Ristorante Passone, laid for a meal` : `${sala.titolo} del Ristorante Passone, apparecchiata` });
+/** Titolo del carosello, legato alla sala (21/12/2026) */
+const SGUARDO: Record<string, [string, string]> = {
+  'sala-zodiaco': ['alla sala dello Zodiaco', 'the Zodiac Room'],
+  'sala-quattro-stagioni': ['alla sala delle Quattro Stagioni', 'the Four Seasons Room'],
+  'sala-torce': ['alla sala delle Torce', 'the Torch Room'],
+  'sala-ovale': ['alla sala Ovale', 'the Oval Room'],
+  'i-terrazzini': ['ai terrazzini', 'the terraces'],
+  'il-portico': ['al portico', 'the portico'],
+  'sala-conferenze': ['alla sala Conferenze', 'the Conference Room'],
+  'sala-fumatori': ['alla sala Fumatori', 'the Smoking Room'],
+};
+export const titoloGalleriaSala = (sala: Sala, lingua: Lingua = 'it') =>
+  lingua === 'en' ? `A glimpse of ${SGUARDO[sala.slug][1]}` : `Uno sguardo ${SGUARDO[sala.slug][0]}`;
 export const galleriaSala = (sala: Sala, lingua: Lingua = 'it'): Foto[] =>
   Array.from({ length: FOTO_SALA[sala.slug] ?? 0 }, (_, i) => ({
     file: `${sala.slug}-${String(i + 1).padStart(2, '0')}`,

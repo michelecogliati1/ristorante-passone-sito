@@ -28,6 +28,8 @@ interface Props {
   introTitolo: string;
   introTesto?: string;
   numeri?: [string, string][];
+  /** titolo del carosello, legato alla pagina: «Uno sguardo alla sala delle Torce» (21/12/2026) */
+  galleriaTitolo: string;
   galleria: Foto[];
   /** capitolo da togliere da «Scopri il Passone» (quello della pagina) */
   capitolo?: string;
@@ -36,7 +38,7 @@ interface Props {
   /** pagine delle sale: le altre sette sale, prima di «Scopri il Passone» (richiesta del 17/12/2026) */
   altreSale?: { href: string; titolo: string; foto: string; alt: string }[];
 }
-const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleria, capitolo, scopri = true, altreSale } = Astro.props;
+const { briciole, breve, titolo, sottotitolo, descrizione, hero, introTitolo, introTesto, numeri, galleriaTitolo, galleria, capitolo, scopri = true, altreSale } = Astro.props;
 const HERO = fotoChiSiamo(hero.file);
 const altri = capitoli(lg).filter((c) => c.slug !== capitolo).slice(0, 6);
 const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
@@ -79,7 +81,7 @@ const posizione = `barra-${breve.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 
     <slot />
 
-    <Galleria foto={galleria} />
+    <Galleria foto={galleria} titolo={galleriaTitolo} />
 
     {altreSale && (
       <section class="matrimoni-sezione chi-scopri" aria-labelledby="altre-sale-titolo">

@@ -5,18 +5,16 @@ import { lingua } from '../../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
 const galleria = [
-  { file: 'galleria-esterno-ristorante', alt: t('Il Ristorante Passone visto dal parcheggio', 'Ristorante Passone seen from the car park') },
+  { file: 'galleria-salone-camino', alt: t('Il salotto con il camino, sotto le travi dipinte', 'The lounge with the fireplace, beneath the painted beams') },
   { file: 'galleria-ingresso-cancello', alt: t('Il cancello in ferro battuto e la porta d’ingresso', 'The wrought-iron gate and the front door') },
-  { file: 'galleria-viale-acciottolato', alt: t('Il viale in acciottolato con il disegno in pietra', 'The cobbled avenue with its stone pattern') },
+  { file: 'galleria-giardino-lampione', alt: t('I tavoli del giardino attorno al lampione', 'Garden tables around the lamp post') },
   { file: 'galleria-ingresso-scalone', alt: t('L’ingresso con lo scalone e il bancone', 'The entrance with the staircase and the counter') },
   { file: 'galleria-sala-camino', alt: t('La sala col camino e le vetrate sul giardino', 'The dining room with the fireplace and windows onto the garden') },
   { file: 'galleria-sala-tavoli-rotondi', alt: t('Tavolo rotondo apparecchiato con le sedie rosse', 'A round table laid with red chairs') },
   { file: 'galleria-sala-veranda', alt: t('La sala veranda con i tavoli apparecchiati', 'The veranda room with its laid tables') },
-  { file: 'galleria-piatto-stemma', alt: t('Il piatto con lo stemma del Passone', 'The plate with the Passone crest') },
-  { file: 'galleria-sala-travi', alt: t('Sala con le travi a vista e le tavolate', 'A room with exposed beams and long tables') },
-  { file: 'galleria-sala-volta', alt: t('La sala con la volta in mattoni', 'The room with the brick vault') },
+  { file: 'galleria-piatto-decorato', alt: t('Un piatto con i gamberi, servito nel piatto decorato del Passone', 'A prawn dish, served on a decorated Passone plate') },
+  { file: 'galleria-tavolo-fiore', alt: t('Un tavolo apparecchiato con un fiore rosso', 'A table laid with a red flower') },
   { file: 'galleria-terrazza-ombrelloni', alt: t('Il terrazzino con i tavoli sotto gli ombrelloni', 'The terrace with tables under parasols') },
-  { file: 'galleria-portico-tavoli', alt: t('Il portico con i tavoli apparecchiati', 'The portico with laid tables') },
 ];
 ---
 <PaginaChiSiamo
@@ -28,7 +26,8 @@ const galleria = [
   hero={{ file: 'il-ristorante-hero', alt: t('L’edificio del Ristorante Passone tra gli alberi', 'The Ristorante Passone building among the trees') }}
   introTitolo={t("Una vecchia osteria cresciuta accanto alle mura di un convento.", "An old inn that grew up beside the walls of a convent.")}
   introTesto={t("Cucina brianzola, servizio attento e l’ospitalità schietta di sempre, sul versante più soleggiato di Montevecchia.", "Brianza cooking, attentive service and the same honest hospitality as ever, on the sunniest slope of Montevecchia.")}
-  numeri={[[t('Parco', 'Park'), t('curato per le cerimonie', 'cared for, for ceremonies')], [t('Sala', 'Room'), t('conferenze e meeting', 'conferences and meetings')], [t('Serate', 'Evenings'), t('a tema sui piatti della tradizione', 'themed around traditional dishes')]]}
+  numeri={[[t('Parco', 'Park'), t('curato per le cerimonie', 'cared for, for ceremonies')], [t('8 Sale', '8 rooms'), t('per ogni tipo di evento', 'for every kind of event')], [t('Serate', 'Evenings'), t('a tema sui piatti della tradizione', 'themed around traditional dishes')]]}
+  galleriaTitolo={t("Uno sguardo al ristorante", "A glimpse of the restaurant")}
   galleria={galleria}
   capitolo="il-ristorante"
 />

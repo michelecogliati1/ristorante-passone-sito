@@ -86,7 +86,7 @@ export const CAMPAGNE = {
       { occhiello: 'Come arrivare', titolo: 'Parcheggi e sei al Passone', testo: 'Siamo in Via del Pertevano 10, a Montevecchia. Il parcheggio è nel verde, con accesso diretto al ristorante.', foto: chi('galleria-viale-parcheggio'), larghezza: 450, altezza: 600, alt: 'Il viale alberato verso il parcheggio' },
       { occhiello: 'Le sale', titolo: 'Una sala per ogni occasione', testo: 'Dalla cena per due al pranzo con tutta la famiglia: sale luminose, travi a vista e, d’estate, i terrazzini.', foto: chi('sala-quattro-stagioni-hero'), larghezza: 694, altezza: 600, alt: 'La sala Quattro Stagioni con le vetrate sul verde' },
     ],
-    galleriaTitolo: 'Uno sguardo al Passone',
+    galleriaTitolo: 'Uno sguardo al ristorante e al parco',
     galleria: [
       { file: 'galleria-ingresso-cancello', alt: 'L’ingresso del ristorante con il cancello verde' },
       { file: 'galleria-ingresso-scalone', alt: 'L’ingresso con lo scalone e il bancone' },

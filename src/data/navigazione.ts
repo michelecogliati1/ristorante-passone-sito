@@ -127,7 +127,7 @@ export const NAV_PRINCIPALE: VoceNav[] = [
 export const PIEDE: Gruppo[] = [
   {
     titolo: 'Il Ristorante',
-    voci: [{ etichetta: 'Chi siamo', href: '/chi-siamo/' }, ...CHI_SIAMO.voci.filter((v) => v.href !== '/chi-siamo/il-ristorante/')],
+    voci: [{ etichetta: 'Chi siamo', href: '/chi-siamo/' }, ...CHI_SIAMO.voci],
   },
   {
     titolo: 'Menù e strutture',

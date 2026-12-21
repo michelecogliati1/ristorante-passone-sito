@@ -1,12 +1,12 @@
 ---
-// Galleria «Uno sguardo al Passone» (Figma v2, carosello alto con frecce, sezione Chi siamo):
+// Galleria «Uno sguardo a…», con il titolo della pagina (Figma v2, carosello alto con frecce, sezione Chi siamo):
 // foto verticali, scorre di una foto per clic; su mobile si scorre col dito, niente frecce.
 // Stesso disegno della galleria in homepage. Più gallerie nella stessa pagina non si danno noia.
 import { fotoChiSiamo, type Foto } from '../data/chi-siamo';
 import { lingua } from '../i18n/rotte';
-interface Props { foto: Foto[]; occhiello?: string; titolo?: string; id?: string }
+interface Props { foto: Foto[]; occhiello?: string; titolo: string; id?: string }
 const { en, t } = lingua(Astro);
-const { foto, occhiello = t('Galleria', 'Gallery'), titolo = t('Uno sguardo al Passone', 'A glimpse of the Passone'), id = 'titolo-galleria' } = Astro.props;
+const { foto, occhiello = t('Galleria', 'Gallery'), titolo, id = 'titolo-galleria' } = Astro.props;
 ---
 <section class="galleria sezione--cerimonie" aria-labelledby={id} data-galleria-blocco>
   <div class="galleria__testa">
