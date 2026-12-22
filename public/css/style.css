@@ -729,9 +729,23 @@ html.menu-aperto { overflow: hidden; }
   .piede__marchio { flex-basis: 100%; }
 }
 
-/* Agriturismo Passonino (Figma 201:26267 / 201:26591): hero come Cene a tema, poi testo e fascia */
-.passonino-intro { max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) var(--s2); display: flex; flex-direction: column; gap: 20px; }
+/* Agriturismo Passonino (Figma 201:26267 / 201:26591): hero come Cene a tema, poi testo con la foto
+   delle bottiglie e i recapiti come nella pagina Contatti (22/12/2026, al posto della fascia CTA) */
+.passonino-intro {
+  max-width: var(--pagina-max); margin-inline: auto; padding: 88px var(--margine-pagina) var(--s2);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--s8); align-items: center;
+}
+.passonino-intro__testo { display: flex; flex-direction: column; gap: 20px; }
 .passonino-intro .t-lead { max-width: 760px; }
+.passonino-intro__foto { width: 100%; height: auto; border-radius: var(--r-m); }
+.passonino-contatti { align-items: start; }
+.passonino-contatti__testo { display: flex; flex-direction: column; gap: var(--s4); align-items: flex-start; }
+.passonino-contatti__testo .gruppo-bottoni { margin-top: var(--s2); }
+.passonino-contatti .contatti__voci a { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .passonino-intro { grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s8); }
+  .passonino-intro__foto { max-width: 420px; }
+}
 
 /* ═══ 15. Briciole, pagine in costruzione, mappa del sito ═══ */
 .contenuto-largo { max-width: var(--pagina-max); margin-inline: auto; padding-inline: var(--margine-pagina); }

@@ -1,11 +1,10 @@
 ---
 // Agriturismo Passonino — Figma v2, «Agriturismo Passonino — Desktop» 201:26267 e «— Mobile» 201:26591.
 // Pagina breve ripresa da quella della Corte (/altre-strutture/agriturismo-passonino/), approvata
-// il 14/12/2026. Quando il Passonino avrà il suo sito, questa pagina diventa un redirect 301 verso di esso.
+// il 14/12/2026. Il 22/12/2026 la fascia CTA è diventata una sezione di recapiti come in Contatti. Quando il Passonino avrà il suo sito, questa pagina diventa un redirect 301 verso di esso.
 import Layout from '../../layouts/Layout.astro';
 import Testata from '../../components/Testata.astro';
 import Piede from '../../components/Piede.astro';
-import FasciaCta from '../../components/FasciaCta.astro';
 import { lingua } from '../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
@@ -15,6 +14,8 @@ const TEL_HREF = 'tel:+393509701649';
 const WA_HREF = 'https://wa.me/393509701649';
 const EMAIL = 'info@aziendaagricolapassonino.it';
 const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecchia-hero.webp';
+// Bottiglie di Passonino bianco e rosso (22/12/2026). Piccola, 388 px: va sostituita da un originale più grande
+const FOTO_VINO = '/img/passonino/vino-passonino-bianco-rosso-ristorante-passone-montevecchia.webp';
 ---
 <Layout
   title={t("Agriturismo Passonino · Montevecchia · Il mondo Passone", "Agriturismo Passonino · Montevecchia · The Passone world")}
@@ -39,22 +40,41 @@ const FOTO = '/img/passonino/passeggiata-a-cavallo-ristorante-passone-montevecch
     </section>
 
     <section class="passonino-intro">
-      <h2>{t("La campagna del Passone", "The Passone countryside")}</h2>
-      <p class="t-lead">{t("Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.", "The Passonino is the farming side of the family story: here the Passone tale leaves the table and returns to vineyards, fields and horses. The farm stay and horse riding follow the calendar and the seasons.")}</p>
+      <div class="passonino-intro__testo">
+        <h2>{t("La campagna del Passone", "The Passone countryside")}</h2>
+        <p class="t-lead">{t("Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.", "The Passonino is the farming side of the family story: here the Passone tale leaves the table and returns to vineyards, fields and horses. The farm stay and horse riding follow the calendar and the seasons.")}</p>
+      </div>
+      <img class="passonino-intro__foto" src={FOTO_VINO} width="388" height="259" alt={t("Le bottiglie di Passonino bianco e rosso", "Bottles of white and red Passonino")} loading="lazy" decoding="async" />
     </section>
 
-    <section class="invito" id="prima-di-andare">
-      <FasciaCta
-        occhiello={t("Prima di andare", "Before you go")}
-        titolo={t("Chiama il Passonino", "Call the Passonino")}
-        testo={t(`Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura. Via Passone, 23874 Montevecchia (LC) · ${TEL}, anche su WhatsApp, oppure ${EMAIL}.`, `Activities change during the year: for availability, access and up-to-date directions, please contact the farm directly. Via Passone, 23874 Montevecchia (LC) · ${TEL}, also on WhatsApp, or ${EMAIL}.`)}
-      >
-        <Fragment slot="azioni">
-          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="fascia-cta">{t("Chiama il Passonino", "Call the Passonino")}</a>
-          <a class="btn btn--secondario-scuro" href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="fascia-cta">{t("Scrivi su WhatsApp", "Message on WhatsApp")}</a>
-          <a class="btn btn--secondario-scuro" href={`mailto:${EMAIL}`} data-traccia="email_passonino" data-posizione="fascia-cta">{t("Scrivi un’email", "Send an email")}</a>
-        </Fragment>
-      </FasciaCta>
+    <section class="contatti passonino-contatti" id="prima-di-andare" aria-labelledby="prima-di-andare-titolo">
+      <div class="passonino-contatti__testo">
+        <p class="occhiello">{t("Prima di andare", "Before you go")}</p>
+        <h2 id="prima-di-andare-titolo">{t("Chiama il Passonino", "Call the Passonino")}</h2>
+        <p class="t-lead">{t("Le attività cambiano nel corso dell’anno: per disponibilità, accesso e indicazioni aggiornate contatta direttamente la struttura.", "Activities change during the year: for availability, access and up-to-date directions, please contact the farm directly.")}</p>
+        <div class="gruppo-bottoni">
+          <a class="btn" href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="contatti">{t("Chiama il Passonino", "Call the Passonino")}</a>
+          <a class="btn btn--secondario" href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="contatti">{t("Scrivi su WhatsApp", "Message on WhatsApp")}</a>
+        </div>
+      </div>
+      <ul class="contatti__voci">
+        <li>
+          <span class="contatti__icona"><img src="/img/icone/luogo.svg" width="22" height="22" alt="" /></span>
+          <div><p class="occhiello">{t("Indirizzo", "Address")}</p><p>Via Passone<br />23874 Montevecchia (LC)</p></div>
+        </li>
+        <li>
+          <span class="contatti__icona"><img src="/img/icone/telefono.svg" width="22" height="22" alt="" /></span>
+          <div><p class="occhiello">{t("Telefono", "Phone")}</p><p><a href={TEL_HREF} data-traccia="contatto_passonino" data-posizione="recapiti">{TEL}</a></p></div>
+        </li>
+        <li>
+          <span class="contatti__icona"><img src="/img/icone/whatsapp.svg" width="22" height="22" alt="" /></span>
+          <div><p class="occhiello">WhatsApp</p><p><a href={WA_HREF} target="_blank" rel="noopener" data-traccia="whatsapp_passonino" data-posizione="recapiti">{TEL}</a></p></div>
+        </li>
+        <li>
+          <span class="contatti__icona"><img src="/img/icone/email.svg" width="22" height="22" alt="" /></span>
+          <div><p class="occhiello">Email</p><p><a href={`mailto:${EMAIL}`} data-traccia="email_passonino" data-posizione="recapiti">{EMAIL}</a></p></div>
+        </li>
+      </ul>
     </section>
 
   </main>
