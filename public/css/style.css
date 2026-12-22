@@ -993,8 +993,11 @@ html.menu-aperto { overflow: hidden; }
   .barra-tavolo__breve { display: inline; }
   .barra-tavolo__icona { display: grid; }
   .barra-tavolo { justify-content: space-between; }
-  /* Il tasto delle preferenze cookie (iubenda) sale sopra la barra: altrimenti copre WhatsApp */
-  body:has(.barra-tavolo:not([hidden])) .iubenda-tp-btn { bottom: 76px !important; }
+}
+@media (max-width: 900px) {
+  /* Il tasto delle preferenze cookie (iubenda) sale sopra le barre fisse: altrimenti copre WhatsApp o il bottone.
+     L'attributo ripetuto serve a vincere sul «bottom: 0 !important» di iubenda, che ha un selettore più specifico */
+  body:has(.barra-prenota:not([hidden])) .iubenda-tp-btn[data-tp-float][data-tp-float][data-tp-float] { bottom: 76px !important; }
 }
 
 /* Popup (dialog): prenotazione, anteprime, eventi dal foglio */
