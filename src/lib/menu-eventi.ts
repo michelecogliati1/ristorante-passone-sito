@@ -7,11 +7,13 @@
 // Come per il menù alla carta, le pagine sono server con cache della CDN (5 minuti) e, se il
 // foglio non risponde o manca la variabile, si usa la copia di riserva in src/data/menu-eventi.ts.
 // I testi del foglio entrano sempre come testo, mai come HTML.
+// Dal 22/12/2026 si gestiscono nel portale (src/lib/portale.ts): il foglio resta solo come riserva.
 // ═══════════════════════════════════════════════════════════════════════
+import { menuPortale, portaleAttivo } from './portale';
 import { MENU_EVENTI, type MenuEvento } from '../data/menu-eventi';
 
 export type { MenuEvento };
-export interface DatiMenuEvento { ok: boolean; fonte: 'foglio' | 'riserva'; menu: MenuEvento[] }
+export interface DatiMenuEvento { ok: boolean; fonte: 'portale' | 'foglio' | 'riserva'; menu: MenuEvento[] }
 
 const URL_SCRIPT = (import.meta.env.MENU_EVENTI_SCRIPT_URL || process.env.MENU_EVENTI_SCRIPT_URL || '').trim();
 const STAGIONI = ['Autunno-inverno', 'Primavera-estate'];
@@ -44,6 +46,12 @@ function pulisci(menu: unknown): MenuEvento[] {
 /** I menù di un evento. Mai un'eccezione: se il foglio non risponde, la riserva. */
 export async function leggiMenuEvento(evento: string, ms = 10000): Promise<DatiMenuEvento> {
   const riserva: DatiMenuEvento = { ok: false, fonte: 'riserva', menu: MENU_EVENTI[evento] ?? [] };
+  let certo = true;
+  if (portaleAttivo()) {
+    const m = await menuPortale(evento), menu = pulisci(m.valore);
+    if (menu.length) return { ok: m.ok, fonte: 'portale', menu };
+    certo = m.ok;
+  }
   if (!URL_SCRIPT) return riserva;
   try {
     const r = await fetch(`${URL_SCRIPT}?azione=menu&evento=${encodeURIComponent(evento)}`, { signal: AbortSignal.timeout(ms), redirect: 'follow' });
@@ -51,7 +59,7 @@ export async function leggiMenuEvento(evento: string, ms = 10000): Promise<DatiM
     const j = await r.json();
     const menu = j?.ok ? pulisci(j.menu) : [];
     if (!menu.length) throw new Error(j?.errore || 'nessun menù');
-    return { ok: true, fonte: 'foglio', menu };
+    return { ok: certo, fonte: 'foglio', menu };
   } catch (e) {
     console.error(`Menù eventi «${evento}»: foglio non raggiungibile, uso la riserva`, e);
     return riserva;

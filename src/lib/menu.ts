@@ -9,13 +9,15 @@
 // una modifica nel foglio si vede da sola. Se il foglio non risponde, o in
 // locale senza MENU_SCRIPT_URL, si usa la copia di riserva in src/data/.
 // I testi del foglio entrano sempre come testo, mai come HTML.
+// Dal 22/12/2026 il menù si gestisce nel portale (src/lib/portale.ts): il foglio resta solo come riserva.
 // ═══════════════════════════════════════════════════════════════════════
+import { menuPortale, portaleAttivo } from './portale';
 import { PORTATE as RISERVA_ALLA_CARTA } from '../data/menu-alla-carta';
 import { titoloPortataEn } from '../data/en';
 
 export interface Piatto { nome: string; descrizione: string; allergeni: number[]; prezzo: string; en?: { nome: string; descrizione: string } }
 export interface Portata { id: string; titolo: string; titoloEn?: string; piatti: Piatto[] }
-export interface DatiMenu { ok: boolean; fonte: 'foglio' | 'riserva'; portate: Portata[]; aggiornato?: string }
+export interface DatiMenu { ok: boolean; fonte: 'portale' | 'foglio' | 'riserva'; portate: Portata[]; aggiornato?: string }
 
 const URL_SCRIPT = (import.meta.env.MENU_SCRIPT_URL || process.env.MENU_SCRIPT_URL || '').trim();
 
@@ -55,6 +57,12 @@ export const portateIn = (portate: Portata[], lingua: 'it' | 'en'): Portata[] =>
 /** Il menù di una scheda del foglio. Mai un'eccezione: se il foglio non risponde, la riserva. */
 export async function leggiMenu(id: string, ms = 10000): Promise<DatiMenu> {
   const riserva: DatiMenu = { ok: false, fonte: 'riserva', portate: RISERVE[id] ?? [] };
+  let certo = true;
+  if (portaleAttivo()) {
+    const m = await menuPortale(id), portate = pulisci(m.valore);
+    if (portate.length) return { ok: m.ok, fonte: 'portale', portate };
+    certo = m.ok; // portale muto e nessuna copia: il foglio, ma con cache corta
+  }
   if (!URL_SCRIPT) return riserva;
   try {
     const r = await fetch(`${URL_SCRIPT}?azione=menu&menu=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(ms), redirect: 'follow' });
@@ -62,7 +70,7 @@ export async function leggiMenu(id: string, ms = 10000): Promise<DatiMenu> {
     const j = await r.json();
     const portate = j?.ok ? pulisci(j.menu?.portate) : [];
     if (!portate.length) throw new Error(j?.errore || 'menù vuoto');
-    return { ok: true, fonte: 'foglio', portate, aggiornato: j.aggiornato };
+    return { ok: certo, fonte: 'foglio', portate, aggiornato: j.aggiornato };
   } catch (e) {
     console.error(`Menù «${id}»: foglio non raggiungibile, uso la riserva`, e);
     return riserva;

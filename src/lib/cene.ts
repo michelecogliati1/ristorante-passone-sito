@@ -17,6 +17,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import { SERATE_PASSATE_SITO } from '../data/serate-passate';
 import { percorsoEn, type Lingua } from '../i18n/rotte';
+import { diPortale, leggiPortale, portaleAttivo, prenotaPortale } from './portale';
 
 export type Disponibilita = 'aperta' | 'pochi' | 'telefono' | 'completa';
 export interface Portata { portata: string; piatto: string; vino: string }
@@ -50,7 +51,7 @@ export interface DatiPrenotazione {
   lingua: 'it' | 'en';
 }
 export interface RispostaPrenotazione {
-  ok: boolean; errore?: string; codice?: string; massimo?: number; email?: string; serata?: Serata;
+  ok: boolean; errore?: string; codice?: string; gestisci?: string; massimo?: number; email?: string; serata?: Serata;
 }
 
 const URL_SCRIPT = (import.meta.env.CENE_SCRIPT_URL || process.env.CENE_SCRIPT_URL || '').trim();
@@ -84,7 +85,23 @@ export function inLingua<T extends { nome: string; descrizione: string; menu: Po
 
 /** Tutto quello che serve al sito. Mai un'eccezione: se il foglio non risponde, ok = false. */
 export async function leggiSito(ms = 15000): Promise<DatiSito> {
-  return conArchivioSito(await leggiFoglio(ms));
+  const portale = portaleAttivo() ? await leggiPortale() : null;
+  if (portale?.soloPortale) return conArchivioSito({ ok: portale.ok, serate: portale.serate, passate: portale.passate, avvisi: portale.avvisi });
+  const foglio = await leggiFoglio(ms);
+  return conArchivioSito(portale ? unisci(foglio, portale) : foglio);
+}
+
+/** Solo durante il passaggio (soloPortale = false): il foglio dà archivio e avvisi. Le serate in calendario sono quelle del portale appena ne ha una:
+ *  due fonti insieme venderebbero gli stessi posti due volte. Se il portale non risponde e non c'è una
+ *  copia buona, nessuna serata: la pagina resta «in preparazione» per pochi secondi. */
+function unisci(foglio: DatiSito, p: Awaited<ReturnType<typeof leggiPortale>>): DatiSito {
+  const slug = new Set(p.passate.map((x) => x.slug));
+  return {
+    ...foglio, ok: foglio.ok && p.ok,
+    avvisi: p.ok ? foglio.avvisi : [], // portale muto: meglio nessun avviso che uno vecchio del foglio
+    serate: p.serate.length || !p.ok ? p.serate : foglio.serate,
+    passate: [...p.passate, ...foglio.passate.filter((x) => !slug.has(x.slug))],
+  };
 }
 
 async function leggiFoglio(ms: number): Promise<DatiSito> {
@@ -103,6 +120,7 @@ async function leggiFoglio(ms: number): Promise<DatiSito> {
 }
 
 export async function inviaPrenotazione(d: DatiPrenotazione): Promise<RispostaPrenotazione> {
+  if (diPortale(d.serata)) return prenotaPortale(d);
   if (PROVA) return prenotaDiProva(d);
   if (!URL_SCRIPT || !SEGRETO) return { ok: false, errore: 'non-configurato' };
   const r = await fetch(URL_SCRIPT, {

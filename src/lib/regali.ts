@@ -11,6 +11,10 @@
 // Senza REGALI_SCRIPT_URL, e solo in sviluppo, risponde una richiesta di prova.
 // ═══════════════════════════════════════════════════════════════════════
 
+import { portaleAttivo, regaliPortale } from "./portale";
+
+// Dal 22/12/2026, con PORTALE_URL, le richieste vanno nel portale; il foglio resta per quando manca.
+
 export interface ArticoloRichiesta { id: string; nome: string; qta: number; prezzo: number | null }
 
 /** Una parte della richiesta (Cesti, Buoni regalo, Prodotti sciolti) con le sue informazioni: serve alle email. */
@@ -44,6 +48,8 @@ export interface DatiRichiestaRegali {
   utm_source: string;
   utm_medium: string;
   utm_campaign: string;
+  /** Lingua della pagina, per la ricevuta */
+  lingua?: "it" | "en";
 }
 
 export interface RispostaRichiestaRegali { ok: boolean; codice?: string; email?: string; ripetuta?: boolean; errore?: string; campi?: string[] }
@@ -53,6 +59,7 @@ export interface RispostaRichiestaRegali { ok: boolean; codice?: string; email?:
 const TIMEOUT_MS = 50000;
 
 export async function inviaRichiestaRegali(dati: DatiRichiestaRegali): Promise<RispostaRichiestaRegali> {
+  if (portaleAttivo()) return regaliPortale(dati);
   const url = (import.meta.env.REGALI_SCRIPT_URL || process.env.REGALI_SCRIPT_URL || "").trim();
   const segreto = (import.meta.env.REGALI_SCRIPT_SEGRETO || process.env.REGALI_SCRIPT_SEGRETO || "").trim();
   if (!url && import.meta.env.DEV) {

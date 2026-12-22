@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { emailValida, json, testo, variabile } from '../../lib/iscrizione';
+import { copiaPreventivo } from '../../lib/portale';
 import {
   paginaGrazie, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPersone, leggiTipo,
   telefonoValido, testoLungo, type Richiesta,
@@ -70,13 +71,13 @@ export const POST: APIRoute = async ({ request }) => {
   if (!staff.ok) return json({ ok: false, errore: 'invio' }, 502);
 
   const c = emailCliente(r, sito);
-  const cliente = await inviaBrevo({
+  const [cliente] = await Promise.all([inviaBrevo({
     sender: mittente,
     to: [{ email: r.email, name: `${r.nome} ${r.cognome}` }],
     replyTo: { email: 'info@ristorantepassone.it' },
     subject: c.oggetto, htmlContent: c.html, textContent: c.testo,
     tags: ['preventivo-conferma', `evento-${tipo}`],
-  });
+  }), copiaPreventivo(r)]);
   if (!cliente.ok) console.error('[preventivo] conferma al cliente non partita', cliente.errore);
 
   return json({ ok: true, grazie: paginaGrazie(tipo, r.lingua ?? 'it'), conferma: cliente.ok });

@@ -28,7 +28,8 @@ const { t, l } = lingua(Astro);
       </div>
       <ul class="grazie__note">
         <li>{t("Non trovi l’email? Guarda anche nella posta indesiderata o nella scheda «Promozioni».", "Can’t find the email? Check your spam folder or the «Promotions» tab too.")}</li>
-        <li>{t("Per modificare o disdire chiamaci al", "To change or cancel, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp. Se non puoi venire, avvisaci: liberiamo il posto per un’altra persona.", "or message us on WhatsApp. If you can’t make it, please let us know so we can offer your place to someone else.")}</li>
+        <li data-gestisci hidden>{t("Se cambi programma,", "If your plans change,")} <a data-gestisci-link>{t("modifica o disdici la prenotazione", "change or cancel your booking")}</a>{t(": il link è anche nell’email.", ": the link is in the email too.")}</li>
+        <li data-chiama>{t("Per modificare o disdire chiamaci al", "To change or cancel, call us on")} {CONTATTI.telefono} {t("o scrivici su WhatsApp. Se non puoi venire, avvisaci: liberiamo il posto per un’altra persona.", "or message us on WhatsApp. If you can’t make it, please let us know so we can offer your place to someone else.")}</li>
       </ul>
       <div class="gruppo-bottoni">
         <a class="btn btn--secondario" href={l("/cene-a-tema/")}>{t("Torna alle cene a tema", "Back to the themed dinners")}</a>
@@ -57,6 +58,11 @@ const { t, l } = lingua(Astro);
     q('[data-google-calendar]').setAttribute('href', d.calendario);
     q('[data-ics]').setAttribute('href', URL.createObjectURL(new Blob([d.ics], { type: 'text/calendar' })));
     q('[data-stato="calendario"]').hidden = false;
+    // Serate gestite dal portale: si modifica e si disdice dal link personale
+    if (/^https?:\/\//.test(d.gestisci || '')) {
+      q('[data-gestisci-link]').setAttribute('href', d.gestisci);
+      q('[data-gestisci]').hidden = false; q('[data-chiama]').hidden = true;
+    }
     // Conversione per GTM/GA4, senza dati personali
     window.passoneConversione(d.conversione);
   })();

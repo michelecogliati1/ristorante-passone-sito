@@ -229,7 +229,7 @@
     // Se il browser non tiene la sessione, si resta qui con il riepilogo nel popup.
     try {
       sessionStorage.setItem('passone-prenotazione', JSON.stringify({
-        nome: dati.nome, email: dati.email, codice: esito.codice || '', emailOk: emailOk,
+        nome: dati.nome, email: dati.email, codice: esito.codice || '', gestisci: esito.gestisci || '', emailOk: emailOk,
         riepilogo: q('[data-fatto-riepilogo]').textContent, calendario: q('[data-google-calendar]').getAttribute('href'),
         ics: ics, conversione: conversione
       }));
