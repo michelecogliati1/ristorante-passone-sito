@@ -11,13 +11,18 @@ import { linguaDi, controparte, nellaLingua, percorsoDi } from '../i18n/rotte';
 
 // Gli stessi componenti girano anche nel sito prenotazioni (copiati con npm.cmd run kit):
 // lì base è l'indirizzo del sito e il bottone porta al modulo, con «Prenota online».
-interface Props { base?: string; cta?: { testo: string; href: string; traccia?: string } }
+// preventivo: nelle pagine Matrimoni ed Eventi il bottone porta al modulo #richiesta della pagina (22/12/2026);
+// breve è la scritta su mobile, dove lo spazio è poco.
+interface Props { base?: string; preventivo?: boolean; cta?: { testo: string; breve?: string; href: string; traccia?: string } }
 // Inglese (/en-gb/…): le stesse voci e gli stessi mega menù, tradotti; selettore IT · EN verso la stessa pagina
 const lingua = Astro.props.base ? 'it' : linguaDi(percorsoDi(Astro));
 const en = lingua === 'en';
 const N = navigazione(lingua);
 const l = nellaLingua(lingua);
-const { base = '', cta = en ? { testo: 'Book a table', href: N.PRENOTA } : { testo: 'Prenota un tavolo', href: N.PRENOTA } } = Astro.props;
+const { base = '', preventivo = false } = Astro.props;
+const cta: NonNullable<Props['cta']> = Astro.props.cta ?? (preventivo
+  ? { testo: en ? 'Request a quote' : 'Richiedi preventivo', breve: en ? 'Quote' : 'Preventivo', href: '#richiesta', traccia: 'cta_preventivo' }
+  : { testo: en ? 'Book a table' : 'Prenota un tavolo', href: N.PRENOTA });
 const VOCI = N.NAV;
 // Le serate passate hanno indirizzi propri nelle due lingue: la pagina li mette in Astro.locals.coppia
 const coppia = (Astro.locals as { coppia?: { it: string; en: string } }).coppia;
@@ -91,7 +96,7 @@ const MEGA: Record<'matrimoni' | 'eventi', {
             <span aria-hidden="true"> · </span>
             {en ? <span aria-current="true">EN</span> : <a href={altra} hreflang="en" lang="en">EN</a>}
           </p>}
-      <a class="btn btn--compatto testata__prenota" href={cta.href} data-traccia={cta.traccia ?? 'cta_prenota'} data-posizione="testata">{cta.testo}</a>
+      <a class="btn btn--compatto testata__prenota" href={cta.href} data-traccia={cta.traccia ?? 'cta_prenota'} data-posizione="testata">{cta.breve ? <><span class="testata__cta-lunga">{cta.testo}</span><span class="testata__cta-breve">{cta.breve}</span></> : cta.testo}</a>
     </div>
   </div>
 

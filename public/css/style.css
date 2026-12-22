@@ -383,6 +383,7 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
 }
 .testata__contatti a:hover { color: var(--colore-link); }
 .testata__logo img { width: 174px; height: auto; transition: width var(--t-std) var(--ease); }
+.testata__cta-breve { display: none; }
 .testata__lingue { font-size: .8125rem; font-weight: 600; letter-spacing: .1em; color: var(--colore-link); }
 .testata__hamburger {
   display: none;
@@ -513,7 +514,8 @@ html.menu-aperto { overflow: hidden; }
   .testata__logo { justify-self: center; }
   .testata__logo img, .testata--compatta .testata__logo img { width: 108px; }
   .testata__hamburger { display: inline-flex; }
-  .testata__contatti, .testata__lingue, .testata__nav { display: none; }
+  .testata__contatti, .testata__lingue, .testata__nav, .testata__cta-lunga { display: none; }
+  .testata__cta-breve { display: inline; }
   /* «Prenota un tavolo» (17/12/2026) deve stare nella colonna anche a 360px: testo piccolo, padding stretto */
   .testata__prenota.btn--compatto { min-width: 96px; height: 40px; padding: 0 var(--s2); font-size: var(--t-small); white-space: nowrap; }
 }
@@ -975,6 +977,8 @@ html.menu-aperto { overflow: hidden; }
   box-shadow: 0 -8px 16px rgb(46 36 31 / .16);
 }
 .barra-prenota[hidden] { display: none; }
+/* Matrimoni ed Eventi: su desktop il preventivo sta già nella testata, sempre visibile (22/12/2026) */
+@media (min-width: 901px) { .barra-prenota[data-cta-fissa] { display: none; } }
 .barra-prenota .btn { flex: none; white-space: nowrap; }
 .barra-prenota__titolo { font-family: var(--font-display); font-size: var(--t-h4); line-height: 1.2; color: var(--colore-oro-luce); }
 
