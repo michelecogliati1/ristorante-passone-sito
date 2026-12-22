@@ -39,12 +39,13 @@ const FOTO_VINO = '/img/passonino/vino-passonino-bianco-rosso-ristorante-passone
       <picture><img class="cene-hero__foto" src={FOTO} width="1080" height="608" alt={t("Passeggiata a cavallo nei prati del Passonino", "A horse ride through the meadows of the Passonino")} fetchpriority="high" /></picture>
     </section>
 
-    <section class="passonino-intro">
-      <div class="passonino-intro__testo">
+    <section class="alternanza alternanza--rovescia">
+      <img class="alternanza__foto passonino__foto-vino" src={FOTO_VINO} width="388" height="259" alt={t("Le bottiglie di Passonino bianco e rosso", "Bottles of white and red Passonino")} loading="lazy" decoding="async" />
+      <div class="alternanza__testo">
+        <p class="occhiello">{t("Vigne, campi e cavalli", "Vineyards, fields and horses")}</p>
         <h2>{t("La campagna del Passone", "The Passone countryside")}</h2>
         <p class="t-lead">{t("Il Passonino è il lato agricolo della storia di famiglia: qui il racconto del Passone esce dalla tavola e torna fra vigne, campi e cavalli. Agriturismo e ippoturismo seguono il calendario e le stagioni.", "The Passonino is the farming side of the family story: here the Passone tale leaves the table and returns to vineyards, fields and horses. The farm stay and horse riding follow the calendar and the seasons.")}</p>
       </div>
-      <img class="passonino-intro__foto" src={FOTO_VINO} width="388" height="259" alt={t("Le bottiglie di Passonino bianco e rosso", "Bottles of white and red Passonino")} loading="lazy" decoding="async" />
     </section>
 
     <section class="contatti passonino-contatti" id="prima-di-andare" aria-labelledby="prima-di-andare-titolo">
