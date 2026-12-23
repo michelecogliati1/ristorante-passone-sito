@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { emailValida, json, testo, variabile } from '../../lib/iscrizione';
 import { copiaPreventivo } from '../../lib/portale';
 import {
-  paginaGrazie, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPersone, leggiTipo,
+  paginaGrazie, destinatariStaff, emailCliente, emailStaff, inviaBrevo, leggiData, leggiMomento, leggiPeriodo, leggiPersone, leggiTipo,
   telefonoValido, testoLungo, type Richiesta,
 } from '../../lib/preventivo';
 
@@ -33,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
     email: testo(d.email, 120).toLowerCase(),
     telefono: testo(d.telefono, 30),
     data: leggiData(d.data),
+    periodo: leggiData(d.data) ? '' : leggiPeriodo(d.periodo),
     persone: leggiPersone(d.persone),
     momento: leggiMomento(d.momento),
     messaggio: testoLungo(d.messaggio, 2000),
@@ -46,7 +47,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!r.cognome) campi.push('cognome');
   if (!emailValida(r.email)) campi.push('email');
   if (!telefonoValido(r.telefono)) campi.push('telefono');
-  // Data e ospiti: un valore valido oppure «ancora da definire» spuntato
+  // Data (o mese indicativo) e ospiti: un valore valido oppure «ancora da definire» spuntato
   if (!r.data && d['data-da-definire'] !== true) campi.push('data');
   if (!r.persone && d['persone-da-definire'] !== true) campi.push('persone');
   if (d.privacy !== true) campi.push('privacy');
@@ -78,7 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
     subject: c.oggetto, htmlContent: c.html, textContent: c.testo,
     tags: ['preventivo-conferma', `evento-${tipo}`],
   });
-  await copiaPreventivo(r, cliente.ok ? { messaggioId: cliente.messaggioId, messaggioOggetto: c.oggetto } : {});
+  if (tipo !== 'informazioni') await copiaPreventivo(r, cliente.ok ? { messaggioId: cliente.messaggioId, messaggioOggetto: c.oggetto } : {});
   if (!cliente.ok) console.error('[preventivo] conferma al cliente non partita', cliente.errore);
 
   return json({ ok: true, grazie: paginaGrazie(tipo, r.lingua ?? 'it'), conferma: cliente.ok });

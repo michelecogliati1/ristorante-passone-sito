@@ -171,6 +171,7 @@ export interface Richiesta {
   email: string;
   telefono: string;
   data: string;      // gg/mm/aaaa oppure ''
+  periodo?: string;  // mese indicativo, «maggio 2027», solo senza data
   persone: number;   // 0 = non indicato
   momento: string;   // «Pranzo», «Cena» o '' (solo eventi)
   messaggio: string;
@@ -194,6 +195,20 @@ export function leggiData(v: unknown): string {
   const oggi = Date.now() - 86400000;
   if (d.getTime() < oggi || d.getTime() > oggi + 5 * 366 * 86400000) return '';
   return `${m[3]}/${m[2]}/${m[1]}`;
+}
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+/** Mese indicativo scelto nel modulo: «maggio 2027». Elenco chiuso. */
+export function leggiPeriodo(v: unknown): string {
+  const m = typeof v === 'string' ? v.match(/^([a-z]+) (20\d{2})$/) : null;
+  return m && MESI.includes(m[1]) ? m[0] : '';
+}
+/** «domenica 9 maggio 2027» oppure «maggio 2027 (periodo indicativo)» */
+function dataEstesa(r: Richiesta, lg: 'it' | 'en' = 'it'): string {
+  const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lg === 'en' ? 'en-GB' : 'it-IT', { ...o, timeZone: 'UTC' }).format(d);
+  if (r.data) { const [g, m, a] = r.data.split('/').map(Number); return f(new Date(Date.UTC(a, m - 1, g)), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  if (!r.periodo) return '';
+  const [m, a] = r.periodo.split(' ');
+  return f(new Date(Date.UTC(+a, MESI.indexOf(m), 1)), { month: 'long', year: 'numeric' }) + (lg === 'en' ? ' (approximate)' : ' (periodo indicativo)');
 }
 export function leggiPersone(v: unknown): number {
   const n = Math.round(Number(v));
@@ -246,9 +261,9 @@ function righe(r: Richiesta, cliente = false): [string, string][] {
       ['Email', r.email],
       ['Phone', r.telefono],
       ...(r.tipo === 'matrimonio' ? [] : [[e.voce ?? 'Event', e.etichetta] as [string, string]]),
-      [e.data, r.data || 'not decided yet'],
+      ...(r.tipo === 'informazioni' ? [] : [[e.data, dataEstesa(r, 'en') || 'not decided yet'] as [string, string]]),
       ...(r.momento ? [['Lunch or dinner', r.momento === 'Pranzo' ? 'Lunch' : 'Dinner'] as [string, string]] : []),
-      ['Expected guests', r.persone ? String(r.persone) : 'not decided yet'],
+      ...(r.tipo === 'informazioni' ? [] : [['Number of guests', r.persone ? String(r.persone) : 'not decided yet'] as [string, string]]),
       ...(r.tipo === 'matrimonio' ? [['Visit to rooms and gardens', r.visita ? 'yes' : 'no'] as [string, string]] : []),
     ];
   }
@@ -257,9 +272,9 @@ function righe(r: Richiesta, cliente = false): [string, string][] {
     ['Email', r.email],
     ['Telefono', r.telefono],
     ...(r.tipo === 'matrimonio' ? [] : [[(TIPI[r.tipo] as DatiTipo).voce ?? 'Evento', TIPI[r.tipo].etichetta] as [string, string]]),
-    [TIPI[r.tipo].data, r.data || 'ancora da definire'],
+    ...(r.tipo === 'informazioni' ? [] : [[TIPI[r.tipo].data, dataEstesa(r) || 'ancora da definire'] as [string, string]]),
     ...(r.momento ? [['Pranzo o cena', r.momento] as [string, string]] : []),
-    ['Ospiti previsti', r.persone ? String(r.persone) : 'ancora da definire'],
+    ...(r.tipo === 'informazioni' ? [] : [['Numero ospiti', r.persone ? String(r.persone) : 'ancora da definire'] as [string, string]]),
     ...(r.tipo === 'matrimonio' ? [['Visita a sale e giardini', r.visita ? 'sì' : 'no'] as [string, string]] : []),
     ...(r.lingua === 'en' ? [['Lingua', 'inglese (rispondi in inglese)'] as [string, string]] : []),
   ];
@@ -300,7 +315,7 @@ ${corpo}
 
 export function emailStaff(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
   const t = testi(r);
-  const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.data || 'data da definire', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
+  const oggetto = [t.oggetto, `${r.nome} ${r.cognome}`, r.tipo === 'informazioni' ? '' : r.data || r.periodo || 'data da definire', r.persone ? `${r.persone} persone` : ''].filter(Boolean).join(' - ');
   const corpo = `
 <tr><td class="inchiostro" style="padding:24px 28px 4px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">
   <b>${esc(t.richiestaStaff)}</b>

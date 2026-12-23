@@ -5,6 +5,7 @@
 // Decisione del 18/12/2026 (voce f57): preventivo per tutti, con la visita a sale e giardini facoltativa
 // (casella «visita»). Prima era una richiesta di appuntamento.
 // La barra in basso sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
+import CampoQuando from './CampoQuando.astro';
 import { CONTATTI } from '../data/contatti';
 import { lingua } from '../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
@@ -27,24 +28,17 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     <p class="modulo-iscrizione__trappola" aria-hidden="true"><label>{t("Sito web", "Website")} <input name="sito-web" tabindex="-1" autocomplete="off" /></label></p>
     <p class="legenda-obbligatori"><span aria-hidden="true">*</span> {t("Campi obbligatori", "Required fields")}</p>
     <p class="modulo-richiesta__tipo"><img src="/img/icone/calendario.svg" width="18" height="18" alt="" /> {t("Preventivo per il matrimonio", "Wedding quote")}</p>
-    <div class="modulo-richiesta__riga">
+    <CampoQuando etichetta={t("Quando sarà il matrimonio?", "When is the wedding?")} />
       <div class="campo">
-        <label for="r-data">{t("Data del matrimonio", "Wedding date")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-        <input id="r-data" name="data" type="date" />
-        <label class="scelta scelta--piccola"><input type="checkbox" name="data-da-definire" data-da-definire="data" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
-        <p class="campo__errore" id="r-data-errore">{t("Scegli una data, oppure spunta «Ancora da definire».", "Choose a date, or tick «Not decided yet».")}</p>
-      </div>
-      <div class="campo">
-        <label for="r-persone" id="r-ospiti-etichetta">{t("Ospiti previsti", "Expected guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
+        <label for="r-persone" id="r-ospiti-etichetta">{t("Numero ospiti", "Number of guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
         <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
           <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Dieci ospiti in meno", "Ten fewer guests")}</span></button>
-          <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="80" />
+          <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder={t("Es. 80, anche indicativo", "E.g. 80, even approximate")} data-parti="80" />
           <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Dieci ospiti in più", "Ten more guests")}</span></button>
         </div>
         <label class="scelta scelta--piccola"><input type="checkbox" name="persone-da-definire" data-da-definire="persone" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
         <p class="campo__errore" id="r-persone-errore">{t("Scrivi il numero degli ospiti (da 1 a 1000), oppure spunta «Ancora da definire».", "Enter the number of guests (from 1 to 1000), or tick «Not decided yet».")}</p>
       </div>
-    </div>
     <div class="modulo-richiesta__riga">
       <div class="campo">
         <label for="r-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label>
@@ -112,7 +106,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     });
 
     // Ospiti: si scrive il numero (tastiera numerica) o si usano − e +, a passi di 10.
-    // «Ancora da definire» spegne il campo accanto, per la data e per gli ospiti.
+    // «Ancora da definire» spegne il campo. La data è in CampoQuando.
     var cont = document.querySelector('[data-contatore]');
     var ospiti = cont.querySelector('input');
     function aggiorna() {
@@ -123,6 +117,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     function passo(d) {
       var n = parseInt(ospiti.value, 10) || 0;
       n = d > 0 ? Math.floor(n / 10) * 10 + 10 : Math.ceil(n / 10) * 10 - 10;
+      if (!ospiti.value) n = +ospiti.dataset.parti;
       ospiti.value = Math.max(10, Math.min(1000, n)); aggiorna();
       if (ospiti.getAttribute('aria-invalid') === 'true') segna('persone');
     }
@@ -131,8 +126,7 @@ const { t, l, en, lingua: lg } = lingua(Astro);
     ospiti.addEventListener('input', function () { ospiti.value = ospiti.value.replace(/\D/g, '').slice(0, 4); aggiorna(); });
     document.querySelectorAll('[data-da-definire]').forEach(function (c) {
       c.addEventListener('change', function () {
-        var campo = c.dataset.daDefinire === 'data' ? document.getElementById('r-data') : ospiti;
-        campo.disabled = c.checked;
+        ospiti.disabled = c.checked;
         cont.classList.toggle('contatore--spento', ospiti.disabled);
         aggiorna(); segna(c.dataset.daDefinire);
       });
@@ -148,7 +142,6 @@ const { t, l, en, lingua: lg } = lingua(Astro);
       cognome: function (v) { return v.trim().length > 0; },
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
       telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
-      data: function (v) { return form.elements['data-da-definire'].checked || /^\d{4}-\d{2}-\d{2}$/.test(v); },
       persone: function (v) { var n = +v; return form.elements['persone-da-definire'].checked || (/^\d+$/.test(v) && n >= 1 && n <= 1000); },
     };
     function segna(nome) {
@@ -163,7 +156,6 @@ const { t, l, en, lingua: lg } = lingua(Astro);
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { form.elements[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
-    form.elements.data.addEventListener('change', function () { segna('data'); });
     var EN = document.documentElement.lang === 'en-GB';
     var MESSAGGI = EN ? {
       campi: 'Please check the highlighted fields and try again.',
@@ -185,18 +177,19 @@ const { t, l, en, lingua: lg } = lingua(Astro);
       var privacy = form.elements.privacy.checked;
       document.getElementById('r-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
       if (!privacy && !primo) primo = form.elements.privacy;
+      if (!form.scelteQuando.valido() && (!primo || primo === form.elements.persone || form.elements.persone.compareDocumentPosition(primo) & 4)) { form.scelteQuando.fuoco(); return; }
       if (primo) { primo.focus(); return; }
       var f = form.elements;
       var dati = {
         tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
-        data: f['data-da-definire'].checked ? '' : f.data.value, 'data-da-definire': f['data-da-definire'].checked,
         persone: f['persone-da-definire'].checked ? 0 : +f.persone.value, 'persone-da-definire': f['persone-da-definire'].checked,
         messaggio: f.messaggio.value, visita: f.visita.checked,
         privacy: true, pagina: location.pathname, lingua: EN ? 'en' : 'it',
       };
       var testoBottone = bottone.textContent;
       bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = EN ? 'Sending…' : 'Invio in corso…';
+      Object.assign(dati, form.scelteQuando.valori());
       fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {

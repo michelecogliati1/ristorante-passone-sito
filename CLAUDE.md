@@ -39,6 +39,8 @@ Una pagina si costruisce **solo dopo il via sul suo frame** in Figma.
 | `src/lib/cene.ts` | Lettura del foglio delle cene (Apps Script `?azione=sito`): serate, menù, archivio, banner e popup. In locale `CENE_PROVA=si` usa dati di prova |
 | `src/lib/menu.ts`, `apps-script/` | Menù dal foglio «Menù · Sito Ristorante Passone» (una scheda per menù), `MENU_SCRIPT_URL`. Lo script del foglio sta in `apps-script/Codice.gs`; se il foglio non risponde si usa la copia in `src/data/` |
 | `src/lib/portale.ts` | Con `PORTALE_URL` e `PORTALE_SEGRETO` cene, archivio, banner, menù, regali e preventivi passano dal portale (`01. passone-cene-prenotazioni`, ramo `tavoli`), non dai fogli. Senza, valgono i fogli |
+| `src/components/CampoQuando.astro`, `public/js/quando.js`, `src/pages/api/festa.ts` | Data dei moduli: giorno certo, periodo o da definire. Se il giorno scelto è una festa a menù fisso avvisa e porta alla sua pagina. `/api/festa/` legge il giorno dal portale e prenota il tavolo della festa. `data-it.js` è una copia di quello del portale |
+| `src/pages/contatti/index.astro` | Il modulo manda solo «Informazioni», per email e non nel portale. Tavolo: telefono e WhatsApp. Matrimonio ed eventi: link al modulo della pagina giusta |
 | `src/pages/cene-a-tema/` | Pagina e serate passate, server con cache della CDN (piano §14) |
 | `src/pages/api/` | `prenota` (popup), `sito` (posti e avvisi dal vivo), `iscrizione` (anteprime) |
 | `public/js/avvisi.js` | Banner in testata e popup degli eventi, date controllate nel browser |

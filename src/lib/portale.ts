@@ -4,11 +4,14 @@
 //   GET  /api/contenuti/?menu=…  → menù alla carta e menù degli eventi
 //   POST /api/regali/            → richieste di regali di Natale (email comprese)
 //   POST /api/serate/prenota/    → prenotazione: posti, email e disdetta li gestisce il portale
+//   GET  /api/tavoli/giorno/     → orari liberi e menù fisso di un giorno (pagine delle feste, moduli)
+//   POST /api/tavoli/prenota/    → prenotazione di un tavolo dalla pagina di una festa
 //   POST /api/eventi/richiesta/  → copia dei preventivi nella scheda «Eventi»
 // Variabili: PORTALE_URL e PORTALE_SEGRETO (lo stesso del portale). Senza, il sito usa solo il foglio.
 // ═══════════════════════════════════════════════════════════════════════
 import { createHash } from 'node:crypto';
 import { variabile } from './iscrizione';
+import { percorsoEn } from '../i18n/rotte';
 import type { Avviso, DatiPrenotazione, RispostaPrenotazione, Serata, SerataPassata } from './cene';
 import type { DatiRichiestaRegali, RispostaRichiestaRegali } from './regali';
 import type { Richiesta } from './preventivo';
@@ -67,9 +70,20 @@ export async function prenotaPortale(d: DatiPrenotazione): Promise<RispostaPreno
 export async function copiaPreventivo(r: Richiesta, conferma: { messaggioId?: string; messaggioOggetto?: string } = {}): Promise<void> {
   if (!portaleAttivo()) return;
   // Stessa richiesta mandata due volte nello stesso giorno: una pratica sola
-  const rif = createHash('sha256').update([new Date().toISOString().slice(0, 10), r.email, r.tipo, r.data, r.persone, r.messaggio].join('|')).digest('hex').slice(0, 32);
+  const rif = createHash('sha256').update([new Date().toISOString().slice(0, 10), r.email, r.tipo, r.data, r.periodo ?? '', r.persone, r.messaggio].join('|')).digest('hex').slice(0, 32);
   try {
     const x = await manda('/api/eventi/richiesta/', { ...r, ...conferma, rif }, 6000);
     if (!x.ok && x.status !== 400) throw new Error(`portale ${x.status}`);
   } catch (e) { console.error('[preventivo] copia nel portale non riuscita', e instanceof Error ? e.message : e); }
+}
+
+/** Un giorno in sala: servizi, orari liberi, menù fisso. Le pagine delle feste diventano indirizzi di questo sito. */
+export async function giornoPortale(data: string, persone: number, ms = 8000) {
+  const r = await fetch(`${base()}/api/tavoli/giorno/?data=${data}&persone=${persone}`, { signal: AbortSignal.timeout(ms) });
+  const j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(`portale ${r.status}`);
+  return { ...j, servizi: j.servizi.map(({ pagina, ...s }: any) => ({ ...s, percorso: pagina ? new URL(pagina).pathname : '', percorsoEn: pagina ? percorsoEn(new URL(pagina).pathname) : '' })) };
+}
+export async function prenotaTavoloPortale(d: Record<string, unknown>): Promise<Record<string, any>> {
+  return (await manda('/api/tavoli/prenota/', d, 30000)).json();
 }

@@ -5,6 +5,7 @@
 // /grazie/preventivo-<tipo>/ (piano §4).
 // Nelle pagine di un evento il tipo è fisso (campo nascosto); nell'hub si sceglie dalla tendina.
 // La barra in basso sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
+import CampoQuando from './CampoQuando.astro';
 import { CONTATTI } from '../data/contatti';
 import { tipiEvento } from '../data/eventi';
 import { lingua } from '../i18n/rotte';
@@ -50,30 +51,22 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
           <p class="campo__errore" id="r-tipo-errore">{t("Scegli il tipo di evento.", "Please choose the type of event.")}</p>
         </div>
       )}
-    <div class="modulo-richiesta__riga">
+    <CampoQuando />
       <div class="campo">
-        <label for="r-data">{t("Data indicativa", "Approximate date")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-        <input id="r-data" name="data" type="date" />
-        <label class="scelta scelta--piccola"><input type="checkbox" name="data-da-definire" data-da-definire="data" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
-        <p class="campo__errore" id="r-data-errore">{t("Scegli una data, oppure spunta «Ancora da definire».", "Choose a date, or tick «Not decided yet».")}</p>
-      </div>
-      <div class="campo">
-        <label for="r-momento">{t("Pranzo o cena", "Lunch or dinner")}</label>
+        <label for="r-momento">{t("Pranzo o cena", "Lunch or dinner")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
         <select id="r-momento" name="momento">
           <option value="">{t("Scegli…", "Choose…")}</option>
           <option value="pranzo">{t("Pranzo", "Lunch")}</option>
           <option value="cena">{t("Cena", "Dinner")}</option>
         </select>
       </div>
-    </div>
     <div class="campo">
-      <label for="r-persone" id="r-ospiti-etichetta">{t("Quanti ospiti?", "How many guests?")} <span class="obbligatorio" aria-hidden="true">*</span></label>
+      <label for="r-persone" id="r-ospiti-etichetta">{t("Numero ospiti", "Number of guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
       <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
         <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Cinque ospiti in meno", "Five fewer guests")}</span></button>
-        <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="20" aria-describedby="r-persone-aiuto" />
+        <input id="r-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder={t("Es. 20, anche indicativo", "E.g. 20, even approximate")} data-parti="20" />
         <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t("Cinque ospiti in più", "Five more guests")}</span></button>
       </div>
-      <p class="campo__aiuto" id="r-persone-aiuto">{t("Indicativo: lo confermiamo insieme.", "Approximate: we will confirm it together.")}</p>
       <label class="scelta scelta--piccola"><input type="checkbox" name="persone-da-definire" data-da-definire="persone" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
       <p class="campo__errore" id="r-persone-errore">{t("Scrivi il numero degli ospiti (da 1 a 1000), oppure spunta «Ancora da definire».", "Enter the number of guests (from 1 to 1000), or tick «Not decided yet».")}</p>
     </div>
@@ -140,7 +133,7 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
     });
 
     // Ospiti: si scrive il numero (tastiera numerica) o si usano − e +, a passi di 5.
-    // «Ancora da definire» spegne il campo accanto, per la data e per gli ospiti.
+    // «Ancora da definire» spegne il campo. La data è in CampoQuando.
     var PASSO = 5;
     var cont = document.querySelector('[data-contatore]');
     var ospiti = cont.querySelector('input');
@@ -152,6 +145,7 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
     function passo(d) {
       var n = parseInt(ospiti.value, 10) || 0;
       n = d > 0 ? Math.floor(n / PASSO) * PASSO + PASSO : Math.ceil(n / PASSO) * PASSO - PASSO;
+      if (!ospiti.value) n = +ospiti.dataset.parti;
       ospiti.value = Math.max(PASSO, Math.min(1000, n)); aggiorna();
       if (ospiti.getAttribute('aria-invalid') === 'true') segna('persone');
     }
@@ -160,8 +154,7 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
     ospiti.addEventListener('input', function () { ospiti.value = ospiti.value.replace(/\D/g, '').slice(0, 4); aggiorna(); });
     document.querySelectorAll('[data-da-definire]').forEach(function (c) {
       c.addEventListener('change', function () {
-        var campo = c.dataset.daDefinire === 'data' ? document.getElementById('r-data') : ospiti;
-        campo.disabled = c.checked;
+        ospiti.disabled = c.checked;
         cont.classList.toggle('contatore--spento', ospiti.disabled);
         aggiorna(); segna(c.dataset.daDefinire);
       });
@@ -178,7 +171,6 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       cognome: function (v) { return v.trim().length > 0; },
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
       telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
-      data: function (v) { return form.elements['data-da-definire'].checked || /^\d{4}-\d{2}-\d{2}$/.test(v); },
       persone: function (v) { var n = +v; return form.elements['persone-da-definire'].checked || (/^\d+$/.test(v) && n >= 1 && n <= 1000); },
     };
     if (sceltaTipo) controlli.tipo = function (v) { return v !== ''; };
@@ -194,7 +186,6 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { form.elements[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
-    form.elements.data.addEventListener('change', function () { segna('data'); });
     if (sceltaTipo) sceltaTipo.addEventListener('change', function () { segna('tipo'); });
     var EN = document.documentElement.lang === 'en-GB';
     var MESSAGGI = EN ? {
@@ -214,16 +205,16 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       mostra('');
       var primo = null;
       // in ordine di pagina: prima il tipo, poi gli altri campi
-      ['tipo', 'data', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (controlli[n] && !segna(n) && !primo) primo = form.elements[n]; });
+      ['tipo', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (controlli[n] && !segna(n) && !primo) primo = form.elements[n]; });
       var privacy = form.elements.privacy.checked;
       document.getElementById('r-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
       if (!privacy && !primo) primo = form.elements.privacy;
+      if (!form.scelteQuando.valido() && (!primo || primo === form.elements.persone || form.elements.persone.compareDocumentPosition(primo) & 4)) { form.scelteQuando.fuoco(); return; }
       if (primo) { primo.focus(); return; }
       var f = form.elements;
       var dati = {
         tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
-        data: f['data-da-definire'].checked ? '' : f.data.value, 'data-da-definire': f['data-da-definire'].checked,
         momento: f.momento.value,
         persone: f['persone-da-definire'].checked ? 0 : +f.persone.value, 'persone-da-definire': f['persone-da-definire'].checked,
         messaggio: f.messaggio.value,
@@ -231,6 +222,7 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       };
       var testoBottone = bottone.textContent;
       bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = EN ? 'Sending…' : 'Invio in corso…';
+      Object.assign(dati, form.scelteQuando.valori());
       fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {

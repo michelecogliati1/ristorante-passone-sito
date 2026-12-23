@@ -5,7 +5,8 @@
 // con telefono e WhatsApp. Fuori dai menù: ci si arriva da banner e popup (scheda «Sito · Banner e
 // popup» del foglio delle cene). Una festa senza menù resta in noindex.
 // Il modulo usa /api/preventivo/ con il tipo della festa: email allo staff, conferma al cliente,
-// poi /grazie/contatto/. La prenotazione si conferma sempre a mano.
+// poi /grazie/contatto/, e la conferma è a mano. Se la festa si prenota online (scheda «Feste» del portale) il modulo
+// chiede l'orario e prenota nel portale (/api/festa/), con conferma subito o dopo il controllo del personale.
 import Layout from '../layouts/Layout.astro';
 import Testata from './Testata.astro';
 import Piede from './Piede.astro';
@@ -114,7 +115,7 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
       <div class="fascia-richiesta__testo">
         <p class="occhiello">{festa.nome} {t('al Passone', 'at the Passone')}</p>
         <h2 id="prenota-titolo">{t("Prenota il tuo tavolo", "Book your table")}</h2>
-        <p class="t-lead">{t("Lasciaci i tuoi dati: ti confermiamo noi il tavolo, per telefono o per email. I posti sono limitati.", "Leave us your details: we will confirm your table by phone or email. Places are limited.")}</p>
+        <p class="t-lead">{t("Lasciaci i tuoi dati: ti scriviamo per email. I posti sono limitati.", "Leave us your details: we will write to you by email. Places are limited.")}</p>
         <hr />
         <p class="fascia-richiesta__parlarci">{t("Preferisci parlarci?", "Would you rather talk to us?")}</p>
         <div class="gruppo-bottoni">
@@ -130,12 +131,20 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
         <div class="modulo-richiesta__riga">
           <div class="campo">
             <label for="f-persone">{t("Adulti", "Adults")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-            <input id="f-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="2" required />
+            <div class="contatore contatore--largo" role="group" aria-label={t('Adulti', 'Adults')} data-passi>
+              <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t('Un adulto in meno', 'One adult fewer')}</span></button>
+              <input id="f-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="2" data-min="1" required />
+              <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t('Un adulto in più', 'One more adult')}</span></button>
+            </div>
             <p class="campo__errore" id="f-persone-errore">{t("Scrivi quante persone (da 1 a 200).", "Enter the number of people (from 1 to 200).")}</p>
           </div>
           <div class="campo">
             <label for="f-bambini">{t("Bambini", "Children")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
-            <input id="f-bambini" name="bambini" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" />
+            <div class="contatore contatore--largo" role="group" aria-label={t('Bambini', 'Children')} data-passi>
+              <button type="button" data-meno><img src="/img/icone/meno.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t('Un bambino in meno', 'One child fewer')}</span></button>
+              <input id="f-bambini" name="bambini" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="0" data-min="0" />
+              <button type="button" data-piu><img src="/img/icone/piu.svg" width="20" height="20" alt="" /><span class="solo-lettori">{t('Un bambino in più', 'One more child')}</span></button>
+            </div>
           </div>
         </div>
         {festa.scelta && (
@@ -146,6 +155,19 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
             </select>
           </div>
         )}
+        {/* Solo se la festa si prenota online dal portale: orario, o invito a chiamare quando i posti sono finiti */}
+        <div class="contatti__altra" data-festa-telefono hidden>
+          <p><strong>{t("Per questa giornata si prenota al telefono o su WhatsApp.", "For this day, please book by phone or on WhatsApp.")}</strong> {t("Ti diciamo subito se c’è posto.", "We will tell you straight away whether there is room.")}</p>
+          <div class="gruppo-bottoni">
+            <a class="btn" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="festa-piena" data-telefono-link>{t('Chiama', 'Call')} {CONTATTI.telefono}</a>
+            <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="festa-piena">WhatsApp</a>
+          </div>
+        </div>
+        <div data-festa-parte="campi">
+        <div class="campo" data-festa-ora hidden>
+          <label for="f-ora">{t("Orario di arrivo", "Arrival time")} <span class="obbligatorio" aria-hidden="true">*</span></label>
+          <select id="f-ora" name="ora"></select>
+        </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
             <label for="f-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label>
@@ -171,8 +193,12 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
           </div>
         </div>
         <div class="campo">
+          <label for="f-allergie">{t("Allergie o intolleranze", "Allergies or intolerances")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
+          <input id="f-allergie" name="allergie" maxlength="300" placeholder={t("Es. una persona celiaca", "E.g. one coeliac guest")} />
+        </div>
+        <div class="campo">
           <label for="f-messaggio">{t("Messaggio", "Message")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
-          <textarea id="f-messaggio" name="messaggio" rows="3" placeholder={t("Allergie, seggioloni, richieste particolari…", "Allergies, high chairs, special requests…")}></textarea>
+          <textarea id="f-messaggio" name="messaggio" rows="3" placeholder={t("Seggioloni, richieste particolari…", "High chairs, special requests…")}></textarea>
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
@@ -181,7 +207,14 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
         <p class="campo__errore" id="f-privacy-errore">{t("Serve il consenso per poterti rispondere.", "We need your consent to be able to reply.")}</p>
         <button class="btn" type="submit">{t("Invia la richiesta", "Send the request")}</button>
         <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
+        </div>
       </form>
+      <div class="modulo-richiesta" data-festa-fatto hidden tabindex="-1">
+        <h3 class="t-h3" data-fatto-titolo></h3>
+        <p data-fatto-testo></p>
+        <p>{t("Codice prenotazione:", "Booking code:")} <strong data-fatto-codice></strong></p>
+        <a class="btn btn--secondario" data-fatto-gestisci hidden>{t("Modifica o disdici", "Change or cancel")}</a>
+      </div>
     </section>
 
   </main>
@@ -192,7 +225,38 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
   (function () {
     var form = document.querySelector('[data-modulo-festa]');
     var f = form.elements, esito = form.querySelector('[data-esito]'), bottone = form.querySelector('[type="submit"]');
-    ['persone', 'bambini'].forEach(function (n) { f[n].addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
+    var EN = document.documentElement.lang === 'en-GB';
+    ['persone', 'bambini'].forEach(function (n) { f[n].addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); aspetta(); }); });
+    form.querySelectorAll('[data-passi]').forEach(function (b) {
+      var campo = b.querySelector('input');
+      function passo(k) { campo.value = Math.max(+campo.dataset.min, Math.min(200, (+campo.value || 0) + k)); aspetta(); }
+      b.querySelector('[data-meno]').addEventListener('click', function () { passo(-1); });
+      b.querySelector('[data-piu]').addEventListener('click', function () { passo(1); });
+    });
+    // Il portale dice se la festa si prenota online, a che ora e se per tutte queste persone c'è posto.
+    // Se non risponde resta la richiesta via email, come per una festa senza giorno.
+    var servizio = null, timer;
+    function totale() { return (+f.persone.value || 0) + (+f.bambini.value || 0); }
+    function aspetta() { clearTimeout(timer); timer = setTimeout(controllaPosti, 350); }
+    function controllaPosti() {
+      if (!form.dataset.data) return;
+      var n = totale();
+      return fetch('/api/festa/?data=' + form.dataset.data + '&persone=' + n).then(function (r) { return r.json(); }).then(function (r) {
+        if (n !== totale() || !r.ok) return;
+        var s = r.servizi.filter(function (x) { return x.fisso; })[0];
+        if (!s) return;
+        servizio = s.aperto && s.orari.length ? s : null;
+        form.querySelector('[data-festa-telefono]').hidden = !!servizio;
+        form.querySelector('[data-festa-parte="campi"]').hidden = !servizio;
+        form.querySelector('[data-festa-ora]').hidden = !servizio;
+        if (!servizio) return;
+        var prima = f.ora.value;
+        f.ora.replaceChildren.apply(f.ora, s.orari.map(function (o) { return new Option(o, o); }));
+        if (s.orari.indexOf(prima) >= 0) f.ora.value = prima;
+        bottone.textContent = s.conferma ? (EN ? 'Send the request' : 'Invia la richiesta') : (EN ? 'Confirm the booking' : 'Conferma la prenotazione');
+      }).catch(function () {});
+    }
+    controllaPosti();
     var controlli = {
       persone: function (v) { return +v >= 1 && +v <= 200; },
       nome: function (v) { return v.trim().length > 0; },
@@ -207,12 +271,26 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
       return ok;
     }
     Object.keys(controlli).forEach(function (n) { f[n].addEventListener('blur', function () { if (this.value) segna(n); }); });
-    var EN = document.documentElement.lang === 'en-GB';
     var MESSAGGI = {
       campi: EN ? 'Please check the highlighted fields and try again.' : 'Controlla i campi evidenziati e riprova.',
       invio: EN ? 'Your request could not be sent because of a technical problem. Please try again shortly, or call us or message us on WhatsApp.' : 'La richiesta non è partita per un problema tecnico. Riprova fra poco, oppure chiamaci o scrivici su WhatsApp.',
       'non-configurato': EN ? 'The form is not active yet. Call us or message us on WhatsApp.' : 'Il modulo non è ancora attivo. Chiamaci o scrivici su WhatsApp.',
     };
+    function prenotaOnline(note, testo) {
+      function sblocca(m) { mostra(m); bottone.disabled = false; bottone.removeAttribute('aria-busy'); bottone.textContent = testo; }
+      var dati = { data: form.dataset.data, pasto: servizio.pasto, ora: f.ora.value, persone: totale(), nome: f.nome.value, cognome: f.cognome.value, telefono: f.telefono.value, email: f.email.value, allergie: f.allergie.value, preferenze: note, privacy: true, 'sito-web': f['sito-web'].value, lingua: EN ? 'en' : 'it' };
+      fetch('/api/festa/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) { (r.campi || []).forEach(function (n) { if (controlli[n]) segna(n); }); sblocca(r.messaggio || MESSAGGI.invio); if (r.errore) controllaPosti(); return; }
+        var fatto = document.querySelector('[data-festa-fatto]'), attesa = r.stato === 'richiesta', q = function (n) { return fatto.querySelector('[data-fatto-' + n + ']'); };
+        q('titolo').textContent = attesa ? (EN ? 'Request received' : 'Richiesta ricevuta') : (EN ? 'We look forward to seeing you' : 'Ti aspettiamo');
+        q('testo').textContent = attesa ? (EN ? 'We will check the room and reply by email: until then the table is not confirmed.' : 'Controlliamo la sala e ti rispondiamo per email: fino ad allora il tavolo non è confermato.')
+          : r.email === false ? (EN ? 'Your table is booked, but the email did not go out: please note the code.' : 'Il tavolo è prenotato, ma l’email non è partita: tieni nota del codice.') : (EN ? 'Your table is booked. We have sent you the confirmation by email.' : 'Il tavolo è prenotato. Ti abbiamo mandato la conferma per email.');
+        q('codice').textContent = r.codice;
+        if (/^https?:\/\//.test(r.gestisci || '')) { q('gestisci').href = r.gestisci; q('gestisci').hidden = false; }
+        form.hidden = true; fatto.hidden = false; fatto.focus(); fatto.scrollIntoView({ block: 'center' });
+        window.passoneConversione({ event: 'prenotazione_festa', festa: form.dataset.festa, persone: dati.persone, mese: dati.data.slice(0, 7), stato: r.stato });
+      }).catch(function () { sblocca(MESSAGGI.invio); });
+    }
     function mostra(t) { esito.textContent = t; esito.hidden = !t; }
     form.addEventListener('submit', function (e) {
       e.preventDefault(); mostra('');
@@ -224,8 +302,9 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
       if (primo) { primo.focus(); return; }
       // Bambini e sala nel messaggio: lo staff li legge nell'email, il server non ha campi apposta
       var righe = [];
-      if (f.bambini.value) righe.push((EN ? 'Children: ' : 'Bambini: ') + f.bambini.value);
+      if (+f.bambini.value) righe.push((EN ? 'Children: ' : 'Bambini: ') + f.bambini.value);
       if (f.scelta) righe.push((EN ? 'Room: ' : 'Sala: ') + f.scelta.value);
+      if (!servizio && f.allergie.value.trim()) righe.push((EN ? 'Allergies: ' : 'Allergie: ') + f.allergie.value.trim());
       if (f.messaggio.value.trim()) righe.push(f.messaggio.value.trim());
       var data = form.dataset.data;
       var dati = {
@@ -236,6 +315,7 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
       };
       var testo = bottone.textContent;
       bottone.disabled = true; bottone.setAttribute('aria-busy', 'true'); bottone.textContent = EN ? 'Sending…' : 'Invio in corso…';
+      if (servizio) return prenotaOnline(righe.join('. '), testo);
       fetch('/api/preventivo/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
         .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
         .then(function (r) {

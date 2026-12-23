@@ -1,0 +1,26 @@
+---
+// «Quando?» dei moduli eventi e matrimoni: un giorno preciso, un mese indicativo o ancora da definire (23/12/2026).
+// Il comportamento è in public/js/quando.js: controlla, legge i valori e avvisa se quel giorno c'è il menù fisso.
+import { lingua } from '../i18n/rotte';
+const { t } = lingua(Astro);
+const { etichetta = t('Quando?', 'When?') } = Astro.props as { etichetta?: string };
+const scelte = [['giorno', t('Ho una data', 'I have a date')], ['periodo', t('Ho un periodo in mente', 'I have a period in mind')], ['definire', t('Ancora da definire', 'Not decided yet')]];
+---
+<fieldset class="quando" data-quando>
+  <legend class="campo__etichetta">{etichetta} <span class="obbligatorio" aria-hidden="true">*</span></legend>
+  <div class="quando__scelte">
+    {scelte.map(([v, testo], i) => <label><input type="radio" name="quando" value={v} checked={i === 0} /><span>{testo}</span></label>)}
+  </div>
+  <div class="campo" data-quando-parte="giorno">
+    <label class="solo-lettori" for="r-data">{t('Giorno', 'Day')}</label>
+    <input id="r-data" name="data" type="date" />
+  </div>
+  <div class="campo" data-quando-parte="periodo" hidden>
+    <label class="solo-lettori" for="r-periodo">{t('Mese indicativo', 'Approximate month')}</label>
+    <select id="r-periodo" name="periodo"><option value="">{t('Scegli il mese…', 'Choose the month…')}</option></select>
+  </div>
+  <p class="campo__errore" id="r-data-errore">{t('Scegli un giorno o un mese, oppure «Ancora da definire».', 'Choose a day or a month, or «Not decided yet».')}</p>
+  <p class="contatti__suggerimento" data-quando-festa hidden aria-live="polite"></p>
+</fieldset>
+<script is:inline src="/js/data-it.js" defer></script>
+<script is:inline src="/js/quando.js" defer></script>

@@ -1,10 +1,8 @@
 ---
 // Contatti — Figma v2, «Contatti — Desktop» 201:24721 e «— Mobile» 201:25089.
 // Hero: al posto della striscia panoramica troppo ingrandita, l'ingresso col cancello (16/12/2026).
-// Modulo: stessa logica dei preventivi (POST /api/preventivo/, notifica allo staff, conferma al
-// cliente con l'email chiara, poi /grazie/contatto/ o la pagina del preventivo). Il motivo si sceglie
-// dalla tendina (Kit «Modulo richiesta», tipo Contatti). Data e ospiti obbligatori come negli altri
-// moduli, con «Ancora da definire»; per «Informazioni» non si chiedono (17/12/2026).
+// Modulo (23/12/2026): si invia solo per «Informazioni», che va via email e non entra nel portale. Per un tavolo restano
+// telefono e WhatsApp; matrimonio ed eventi portano al preventivo della loro pagina (#richiesta), con data e ospiti.
 // Mappa: visibile subito (richiesta del 17/12/2026), caricata in lazy. Google Maps scrive cookie:
 // quando arriva iubenda va bloccata fino al consenso (classe _iub_cs_activate, come GTM alla Corte).
 import Layout from '../../layouts/Layout.astro';
@@ -17,13 +15,13 @@ import { lingua } from '../../i18n/rotte';
 const { t, l, en, lingua: lg } = lingua(Astro);
 
 const HERO = fotoChiSiamo('contatti-hero');
-// Motivi (17/12/2026): tavolo, matrimonio, ogni tipo di evento, informazioni. Gli eventi vanno ai
-// preventivi delle loro pagine (stesse email, stesse pagine di ringraziamento).
-const MOTIVI: [string, string][] = [
-  ['tavolo', t('Prenotare un tavolo', 'Book a table')],
-  ['matrimonio', t('Matrimonio', 'Wedding')],
-  ...tipiEvento(lg).map((x): [string, string] => [x.tipo, x.titolo]),
+// Motivo, etichetta e, per matrimonio ed eventi, la pagina con il suo modulo
+const MOTIVI: [string, string, string?][] = [
   ['informazioni', t('Informazioni', 'Information')],
+  ['tavolo', t('Prenotare un tavolo', 'Book a table')],
+  ['matrimonio', t('Matrimonio', 'Wedding'), l('/matrimoni/')],
+  ...tipiEvento(lg).map((x): [string, string, string] => [x.tipo, x.titolo, x.href]),
+  ['evento', t('Altro evento', 'Other event'), l('/eventi/')],
 ];
 const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Pertevano+10,+Montevecchia&output=embed';
 ---
@@ -85,39 +83,23 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
           <label for="c-tipo">{t("Motivo del contatto", "Reason for contacting us")} <span class="obbligatorio" aria-hidden="true">*</span></label>
           <select id="c-tipo" name="tipo" required aria-describedby="c-tipo-aiuto">
             <option value="">{t("Scegli…", "Choose…")}</option>
-            {MOTIVI.map(([v, t]) => <option value={v}>{t}</option>)}
+            {MOTIVI.map(([v, nome, href]) => <option value={v} data-href={href && `${href}#richiesta`}>{nome}</option>)}
           </select>
           <p class="campo__aiuto" id="c-tipo-aiuto">{t("Tavolo, matrimonio, evento o informazioni.", "Table, wedding, event or information.")}</p>
           <p class="campo__errore" id="c-tipo-errore">{t("Scegli il motivo del contatto.", "Please choose the reason for contacting us.")}</p>
         </div>
-        <p class="contatti__suggerimento" data-suggerimento="tavolo" hidden>{t("Per stasera o domani è più sicuro chiamarci al", "For tonight or tomorrow it is safer to call us on")} <a href={CONTATTI.telefonoHref} data-telefono-link>{CONTATTI.telefono}</a>.</p>
-        <p class="contatti__suggerimento" data-suggerimento="matrimonio" hidden>{t("Ti richiamiamo per fissare la visita a sale e giardini. Tutto sul matrimonio è nella", "We will call you back to arrange a visit to the rooms and gardens. Everything about weddings is on the")} <a href={l("/matrimoni/")}>{t("pagina dei matrimoni", "weddings page")}</a>.</p>
-        {/* Data, pranzo o cena, ospiti: come nei moduli di eventi e matrimoni. Per «Informazioni» spariscono,
-            per il matrimonio non c'è «pranzo o cena» (come nel suo modulo). */}
-        <div data-dettagli hidden>
-          <div class="modulo-richiesta__riga">
-            <div class="campo">
-              <label for="c-data">{t("Data indicativa", "Approximate date")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-              <input id="c-data" name="data" type="date" />
-              <label class="scelta scelta--piccola"><input type="checkbox" name="data-da-definire" data-da-definire="data" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
-              <p class="campo__errore" id="c-data-errore">{t("Scegli una data, oppure spunta «Ancora da definire».", "Choose a date, or tick «Not decided yet».")}</p>
-            </div>
-            <div class="campo" data-momento>
-              <label for="c-momento">{t("Pranzo o cena", "Lunch or dinner")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
-              <select id="c-momento" name="momento">
-                <option value="">{t("Scegli…", "Choose…")}</option>
-                <option value="pranzo">{t("Pranzo", "Lunch")}</option>
-                <option value="cena">{t("Cena", "Dinner")}</option>
-              </select>
-            </div>
-          </div>
-          <div class="campo">
-            <label for="c-persone">{t("Ospiti", "Guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-            <input id="c-persone" name="persone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
-            <label class="scelta scelta--piccola"><input type="checkbox" name="persone-da-definire" data-da-definire="persone" /> <span>{t("Ancora da definire", "Not decided yet")}</span></label>
-            <p class="campo__errore" id="c-persone-errore">{t("Scrivi il numero degli ospiti (da 1 a 1000), oppure spunta «Ancora da definire».", "Enter the number of guests (from 1 to 1000), or tick «Not decided yet».")}</p>
+        <div class="contatti__altra" data-altra="tavolo" hidden>
+          <p><strong>{t("Per un tavolo chiamaci o scrivici.", "To book a table, call or message us.")}</strong> {t("Ti diciamo subito se c’è posto.", "We will tell you straight away whether there is room.")}</p>
+          <div class="gruppo-bottoni">
+            <a class="btn" href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="contatti-tavolo" data-telefono-link>{t('Chiama', 'Call')} {CONTATTI.telefono}</a>
+            <a class="btn btn--secondario" href={CONTATTI.whatsappHref} target="_blank" rel="noopener" data-traccia="contatto_whatsapp" data-posizione="contatti-tavolo">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
           </div>
         </div>
+        <div class="contatti__altra" data-altra="evento" hidden>
+          <p><strong>{t("C’è un modulo apposta.", "There is a dedicated form.")}</strong> {t("Ci dici data, numero di ospiti e, se vuoi, chiedi di visitare le sale: ti mandiamo il preventivo.", "Tell us the date, the number of guests and, if you wish, ask to visit the rooms: we will send you a quote.")}</p>
+          <a class="btn" href={l('/eventi/')} data-vai data-traccia="cta_preventivo" data-posizione="contatti">{t("Vai al modulo", "Go to the form")}</a>
+        </div>
+        <div class="contatti__campi" data-campi hidden>
         <div class="modulo-richiesta__riga">
           <div class="campo">
             <label for="c-nome">{t("Nome", "First name")} <span class="obbligatorio" aria-hidden="true">*</span></label>
@@ -145,7 +127,7 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
         </div>
         <div class="campo">
           <label for="c-messaggio">{t("Messaggio", "Message")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
-          <textarea id="c-messaggio" name="messaggio" rows="4" placeholder={t("Allergie, orari, richieste particolari…", "Allergies, times, special requests…")}></textarea>
+          <textarea id="c-messaggio" name="messaggio" rows="4" placeholder={t("Scrivi qui la tua domanda…", "Write your question here…")}></textarea>
         </div>
         <label class="scelta scelta--privacy">
           <input type="checkbox" name="privacy" required />
@@ -154,6 +136,7 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
         <p class="campo__errore" id="c-privacy-errore">{t("Serve il consenso per poterti rispondere.", "We need your consent to be able to reply.")}</p>
         <button class="btn" type="submit">{t("Invia la richiesta", "Send the request")}</button>
         <p class="modulo-richiesta__esito" data-esito role="alert" hidden></p>
+        </div>
       </form>
     </section>
 
@@ -167,24 +150,18 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
     var esito = form.querySelector('[data-esito]');
     var bottone = form.querySelector('[type="submit"]');
     var f = form.elements;
-    // Suggerimento sotto la tendina per tavolo e matrimonio
-    var dettagli = form.querySelector('[data-dettagli]');
-    function conDettagli() { return f.tipo.value !== '' && f.tipo.value !== 'informazioni'; }
-    f.tipo.addEventListener('change', function () {
-      form.querySelectorAll('[data-suggerimento]').forEach(function (p) { p.hidden = p.dataset.suggerimento !== f.tipo.value; });
-      dettagli.hidden = !conDettagli();
-      form.querySelector('[data-momento]').hidden = f.tipo.value === 'matrimonio';
-      segna('tipo');
-    });
-    // «Ancora da definire» spegne il campo, come nei moduli di eventi e matrimoni
-    form.querySelectorAll('[data-da-definire]').forEach(function (c) {
-      c.addEventListener('change', function () { f[c.dataset.daDefinire].disabled = c.checked; segna(c.dataset.daDefinire); });
-    });
-    f.persone.addEventListener('input', function () { f.persone.value = f.persone.value.replace(/\D/g, '').slice(0, 4); });
+    // Il modulo compare solo per «Informazioni»; per il resto, il pulsante giusto
+    function mostraMotivo() {
+      var v = f.tipo.value, href = f.tipo.selectedOptions[0].dataset.href;
+      form.querySelector('[data-campi]').hidden = v !== 'informazioni';
+      form.querySelector('[data-altra="tavolo"]').hidden = v !== 'tavolo';
+      form.querySelector('[data-altra="evento"]').hidden = !href;
+      if (href) form.querySelector('[data-vai]').href = href;
+    }
+    f.tipo.addEventListener('change', function () { mostraMotivo(); segna('tipo'); });
+    mostraMotivo();
     var controlli = {
       tipo: function (v) { return v !== ''; },
-      data: function (v) { return !conDettagli() || f['data-da-definire'].checked || /^\d{4}-\d{2}-\d{2}$/.test(v); },
-      persone: function (v) { return !conDettagli() || f['persone-da-definire'].checked || (/^\d+$/.test(v) && +v >= 1 && +v <= 1000); },
       nome: function (v) { return v.trim().length > 0; },
       cognome: function (v) { return v.trim().length > 0; },
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); },
@@ -217,21 +194,19 @@ const MAPPA = 'https://www.google.com/maps?q=Ristorante+Passone,+Via+del+Perteva
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (f.tipo.value && f.tipo.value !== 'informazioni') return;
       mostra('');
       var primo = null;
-      ['tipo', 'data', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (!segna(n) && !primo) primo = f[n]; });
+      ['tipo', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (!segna(n) && !primo) primo = f[n]; });
       var privacy = f.privacy.checked;
       document.getElementById('c-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
       if (!privacy && !primo) primo = f.privacy;
       if (primo) { primo.focus(); return; }
-      // Per «Informazioni» data e ospiti non si chiedono: valgono «ancora da definire»
-      var dd = !conDettagli() || f['data-da-definire'].checked, pd = !conDettagli() || f['persone-da-definire'].checked;
       var dati = {
         tipo: f.tipo.value, 'sito-web': f['sito-web'].value,
         nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, telefono: f.telefono.value,
-        data: dd ? '' : f.data.value, 'data-da-definire': dd,
-        persone: pd ? 0 : +f.persone.value, 'persone-da-definire': pd,
-        momento: conDettagli() && f.tipo.value !== 'matrimonio' ? f.momento.value : '',
+        // Per «Informazioni» data e ospiti non si chiedono
+        data: '', 'data-da-definire': true, persone: 0, 'persone-da-definire': true,
         messaggio: f.messaggio.value, privacy: true, pagina: location.pathname, lingua: EN ? 'en' : 'it',
       };
       var testoBottone = bottone.textContent;
