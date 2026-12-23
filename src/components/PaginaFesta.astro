@@ -1,30 +1,30 @@
 ---
-// Feste dell'anno: /natale/, /capodanno/, /pasqua/… — dati in src/data/feste.ts (17/12/2026).
+// Pagina di una festa: /natale/, /capodanno/, /san-valentino/, /pasqua/, /ferragosto/. Giorno, menù e prezzi
+// arrivano dal portale (src/lib/feste.ts, 23/12/2026); nomi e foto da src/data/feste.ts.
 // Pagina semplice come il menù alla carta: apertura, menù con allergeni, prezzi, modulo di prenotazione
 // con telefono e WhatsApp. Fuori dai menù: ci si arriva da banner e popup (scheda «Sito · Banner e
 // popup» del foglio delle cene). Una festa senza menù resta in noindex.
 // Il modulo usa /api/preventivo/ con il tipo della festa: email allo staff, conferma al cliente,
 // poi /grazie/contatto/. La prenotazione si conferma sempre a mano.
-import Layout from '../../layouts/Layout.astro';
-import Testata from '../../components/Testata.astro';
-import Piede from '../../components/Piede.astro';
-import { CONTATTI } from '../../data/contatti';
-import LegendaAllergeni from '../../components/LegendaAllergeni.astro';
-import { FESTE_DATI, festaIn, type Festa } from '../../data/feste';
-import { lingua } from '../../i18n/rotte';
-import { jsonLd } from '../../data/schema';
-const { t, l, en, lingua: lg } = lingua(Astro);
+import Layout from '../layouts/Layout.astro';
+import Testata from './Testata.astro';
+import Piede from './Piede.astro';
+import { CONTATTI } from '../data/contatti';
+import LegendaAllergeni from './LegendaAllergeni.astro';
+import type { Festa } from '../data/feste';
+import { lingua } from '../i18n/rotte';
+import { jsonLd } from '../data/schema';
+const { t, l, en } = lingua(Astro);
 
-export function getStaticPaths() {
-  return FESTE_DATI.map((festa) => ({ params: { festa: festa.slug }, props: { festa } }));
-}
-const festa = festaIn((Astro.props as { festa: Festa }).festa, lg);
+interface Props { festa: Festa }
+const { festa } = Astro.props;
+const quando = festa.quando ? `, ${festa.quando.charAt(0).toLowerCase()}${festa.quando.slice(1)}` : '';
 const F = '/img/feste/';
 const N = '-ristorante-passone-montevecchia';
 const HERO = festa.foto ? `${F}${festa.foto.file}${N}-hero.webp` : undefined;
 const conMenu = Boolean(festa.menu?.length);
 const descrizione = festa.menuPrecedente
-  ? t(`${festa.nome} al Ristorante Passone di Montevecchia, ${(festa.quando ?? '').toLowerCase()}. Nuovo menù in preparazione: guarda quello dell'anno scorso.`, `${festa.nome} at Ristorante Passone in Montevecchia, ${festa.quando ?? ''}. New menu on its way: see last year's menu and book a table.`)
+  ? t(`${festa.nome} al Ristorante Passone di Montevecchia${quando}. Nuovo menù in preparazione: guarda l'ultimo e prenota il tuo tavolo.`, `${festa.nome} at Ristorante Passone in Montevecchia${festa.quando ? `, ${festa.quando}` : ''}. New menu on its way: see the latest one and book a table.`)
   : conMenu
   ? t(`${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`, `${festa.titolo} at Ristorante Passone in Montevecchia: ${festa.quando}. The menu, prices and booking.`)
   : t(`${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`, `${festa.titolo}: the menu is coming soon. Book your table at Ristorante Passone in Montevecchia.`);
@@ -37,10 +37,12 @@ const oraFesta = (() => {
 })();
 // Prezzo per Google: il primo numero dei prezzi («€ 100», «€ 60 a persona»), in euro.
 const prezzoFesta = (() => { const m = (festa.prezzi?.[0]?.[0] || '').match(/\d+(?:[.,]\d+)?/); return m ? m[0].replace(',', '.') : undefined; })();
-const schemaFesta = conMenu && festa.data ? jsonLd({
+// L'ora legale cambia lo scarto: a Pasqua e Ferragosto è +02:00
+const scarto = festa.data ? new Intl.DateTimeFormat('en', { timeZone: 'Europe/Rome', timeZoneName: 'longOffset' }).formatToParts(new Date(`${festa.data}T12:00:00Z`)).find((x) => x.type === 'timeZoneName')!.value.replace('GMT', '') : '';
+const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
   '@context': 'https://schema.org', '@type': 'Event',
   name: `${festa.titolo} · Ristorante Passone`, description: descrizione,
-  startDate: `${festa.data}T${oraFesta}:00+01:00`,
+  startDate: `${festa.data}T${oraFesta}:00${scarto}`,
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
   location: { '@type': 'Restaurant', name: 'Ristorante Passone', address: { '@type': 'PostalAddress', streetAddress: CONTATTI.via, postalCode: '23874', addressLocality: 'Montevecchia', addressRegion: 'LC', addressCountry: 'IT' } },
   image: HERO ? new URL(HERO, Astro.site).href : undefined,
@@ -93,7 +95,7 @@ const schemaFesta = conMenu && festa.data ? jsonLd({
               <ul class="menu-festa__piatti">
                 {festa.bambini.piatti.map((v) => <li class="t-piatto">{v.nome}{v.allergeni.length > 0 && <span class="menu-carta__allergeni"> ({v.allergeni.join(', ')})</span>}</li>)}
               </ul>
-              <p class="festa__inclusi">{festa.bambini.prezzo}{festa.bambini.nota && ` · ${festa.bambini.nota}`}</p>
+              <p class="festa__inclusi">{[festa.bambini.prezzo, festa.bambini.nota].filter(Boolean).join(' · ')}</p>
             </section>
           )}
           <LegendaAllergeni en={en} numeri={[...festa.menu!, { titolo: '', piatti: festa.bambini?.piatti ?? [] }].flatMap((p) => p.piatti.flatMap((v) => v.allergeni))} />

@@ -1,0 +1,11 @@
+---
+// /capodanno/ — pagina server con cache: il menù si gestisce nel portale, scheda «Feste nazionali».
+export const prerender = false;
+
+import PaginaFesta from '../../components/PaginaFesta.astro';
+import { leggiFesta } from '../../lib/feste';
+import { lingua } from '../../i18n/rotte';
+const { festa, cache } = await leggiFesta('capodanno', lingua(Astro).lingua);
+Astro.response.headers.set('Cache-Control', cache);
+---
+<PaginaFesta festa={festa} />

@@ -71,13 +71,14 @@ export const POST: APIRoute = async ({ request }) => {
   if (!staff.ok) return json({ ok: false, errore: 'invio' }, 502);
 
   const c = emailCliente(r, sito);
-  const [cliente] = await Promise.all([inviaBrevo({
+  const cliente = await inviaBrevo({
     sender: mittente,
     to: [{ email: r.email, name: `${r.nome} ${r.cognome}` }],
     replyTo: { email: 'info@ristorantepassone.it' },
     subject: c.oggetto, htmlContent: c.html, textContent: c.testo,
     tags: ['preventivo-conferma', `evento-${tipo}`],
-  }), copiaPreventivo(r)]);
+  });
+  await copiaPreventivo(r, cliente.ok ? { messaggioId: cliente.messaggioId, messaggioOggetto: c.oggetto } : {});
   if (!cliente.ok) console.error('[preventivo] conferma al cliente non partita', cliente.errore);
 
   return json({ ok: true, grazie: paginaGrazie(tipo, r.lingua ?? 'it'), conferma: cliente.ok });

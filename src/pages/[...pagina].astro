@@ -12,7 +12,7 @@ import { CONTATTI } from '../data/contatti';
 
 export function getStaticPaths() {
   // Pagine già costruite davvero: l'elenco COSTRUITE sta in src/data/navigazione.ts
-  // Le feste hanno la loro pagina (src/pages/[festa]/), anche quando il menù non c'è ancora
+  // Le feste hanno la loro pagina (src/components/PaginaFesta.astro), anche quando il menù non c'è ancora
   return PAGINE.filter((p) => !COSTRUITE.includes(p.href) && !FESTE.some((f) => f.href === p.href)).map((p) => ({
     params: { pagina: p.href.replace(/^\/|\/$/g, '') },
     props: { pagina: p },

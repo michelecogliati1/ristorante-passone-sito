@@ -1,6 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import { createHash } from 'node:crypto';
+
+// Con questa chiave il portale fa rifare subito una pagina dopo un salvataggio (là: src/lib/tavoli/aggiorna-sito.ts)
+const segreto = process.env.PORTALE_SEGRETO || '';
+const bypassToken = segreto.length >= 32 ? createHash('sha256').update(`cache:${segreto}`).digest('hex') : undefined;
 
 // Sito del Ristorante Passone, redesign v2 (Figma Rt9mSsqSXgmxnGxtgj8SKB).
 //
@@ -24,7 +29,7 @@ export default defineConfig({
     // exclude: le API restano fuori dall'ISR. L'adapter le registra senza lo slash finale
     // (^/api/sito$) e con trailingSlash 'always' /api/sito/ andava in 404: le corregge
     // scripts/rotte-api.mjs dopo la build.
-    isr: { expiration: 3600, exclude: [/^\/api\//] },
+    isr: { expiration: 3600, bypassToken, exclude: [/^\/api\//] },
   }),
   trailingSlash: 'always',
 });

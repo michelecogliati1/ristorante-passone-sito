@@ -213,11 +213,11 @@ export function destinatariStaff(): { email: string }[] {
 }
 
 /** Invio con un solo nuovo tentativo su 429 e 5xx. Restituisce lo stato e un codice d'errore leggibile nei log. */
-export async function inviaBrevo(corpo: unknown): Promise<{ ok: boolean; stato: number; errore?: string }> {
+export async function inviaBrevo(corpo: unknown): Promise<{ ok: boolean; stato: number; errore?: string; messaggioId?: string }> {
   for (let tentativo = 0; tentativo < 2; tentativo++) {
     try {
       const r = await chiamaBrevo('/smtp/email', corpo);
-      if (r.ok) return { ok: true, stato: r.status };
+      if (r.ok) return { ok: true, stato: r.status, messaggioId: (await r.json().catch(() => null))?.messageId };
       const dettaglio = (await r.text()).slice(0, 300);
       const errore = r.status === 401 && /ip/i.test(dettaglio) ? 'BREVO_IP_BLOCKED'
         : r.status === 401 ? 'BREVO_CHIAVE' : r.status === 402 ? 'BREVO_QUOTA'

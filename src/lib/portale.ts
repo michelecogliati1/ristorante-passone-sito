@@ -64,12 +64,12 @@ export async function prenotaPortale(d: DatiPrenotazione): Promise<RispostaPreno
 }
 
 /** Copia di un preventivo. Non blocca mai il cliente: l'email allo staff è già partita. */
-export async function copiaPreventivo(r: Richiesta): Promise<void> {
+export async function copiaPreventivo(r: Richiesta, conferma: { messaggioId?: string; messaggioOggetto?: string } = {}): Promise<void> {
   if (!portaleAttivo()) return;
   // Stessa richiesta mandata due volte nello stesso giorno: una pratica sola
   const rif = createHash('sha256').update([new Date().toISOString().slice(0, 10), r.email, r.tipo, r.data, r.persone, r.messaggio].join('|')).digest('hex').slice(0, 32);
   try {
-    const x = await manda('/api/eventi/richiesta/', { ...r, rif }, 6000);
+    const x = await manda('/api/eventi/richiesta/', { ...r, ...conferma, rif }, 6000);
     if (!x.ok && x.status !== 400) throw new Error(`portale ${x.status}`);
   } catch (e) { console.error('[preventivo] copia nel portale non riuscita', e instanceof Error ? e.message : e); }
 }

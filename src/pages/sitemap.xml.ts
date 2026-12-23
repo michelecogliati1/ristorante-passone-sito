@@ -9,17 +9,19 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { vociSitemap } from '../lib/sitemap';
+import { pagineFisse, vociSitemap } from '../lib/sitemap';
+import { festeConMenu } from '../lib/feste';
 import { leggiSito, coppiaSerata } from '../lib/cene';
 
 const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL('https://ristorante-passone-sito.vercel.app');
-  const d = await leggiSito();
-  const righe = vociSitemap(base, d.passate
+  const [d, feste] = await Promise.all([leggiSito(), festeConMenu()]);
+  const fisse = new Set(pagineFisse()); // le feste il cui menù è arrivato solo dal portale
+  const righe = vociSitemap(base, [...feste.filter((href) => !fisse.has(href)).map((href) => ({ href })), ...d.passate
     .filter((p) => p.slug && p.menu.length > 0)
-    .map((p) => ({ href: coppiaSerata(p).it, hrefEn: coppiaSerata(p).en, lastmod: /^\d{4}-\d{2}-\d{2}$/.test(p.data) ? p.data : undefined })));
+    .map((p) => ({ href: coppiaSerata(p).it, hrefEn: coppiaSerata(p).en, lastmod: /^\d{4}-\d{2}-\d{2}$/.test(p.data) ? p.data : undefined }))]);
   const corpo = righe
     .map((r) => `  <url><loc>${xml(new URL(r.href, base).href)}</loc>${r.lastmod ? `<lastmod>${r.lastmod}</lastmod>` : ''}</url>`)
     .join('\n');
