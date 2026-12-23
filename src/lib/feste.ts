@@ -31,7 +31,7 @@ function componi(base: Festa, v: any, lg: Lingua): Festa {
     slug: base.slug, nome: base.nome, titolo: base.titolo, foto: base.foto,
     occhiello: [base.occhiello.split(' · ')[0].replace(/\s*\d{4}$/, '') + (data ? ` ${data.slice(0, 4)}` : ''), maiuscola(pasto)].join(' · '),
     lead: scegli(v.lead, v.leadEn) || base.lead,
-    data, quando: data && `${giorno(data, lg)} · ${ora ? `${en ? 'from' : 'dalle'} ${ora}` : pasto}`,
+    data, quando: data && `${giorno(data, lg)} · ${ora ? `${en ? 'at' : 'ore'} ${ora}` : pasto}`,
     ...(menu.length && {
       menu, inclusi: inclusi ? [inclusi] : undefined,
       prezzi: (Array.isArray(v.prezzi) ? v.prezzi : []).map((x: any): [string, string] => [euro(x.euro), scegli(x.nota, x.notaEn) || (en ? 'per person' : 'a persona')]),

@@ -1282,7 +1282,7 @@ html.popup-aperto { overflow: hidden; }
 /* Contatti: per tavolo ed eventi, il pulsante giusto al posto del modulo */
 .contatti__campi { display: flex; flex-direction: column; gap: 18px; }
 .contatti__altra { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4); padding: var(--s5); border-radius: var(--r-card); background: var(--colore-lino); }
-.modulo-richiesta[hidden], .contatti__campi[hidden], .contatti__altra[hidden], .modulo-richiesta [data-festa-parte][hidden] { display: none; }
+.modulo-richiesta[hidden], .contatti__campi[hidden], .contatti__altra[hidden], .modulo-richiesta [data-festa-parte][hidden], .campo[hidden] { display: none; }
 .modulo-richiesta [data-festa-parte] { display: flex; flex-direction: column; gap: 18px; }
 /* Ospiti: il numero si scrive nel mezzo, − e + ai lati */
 .modulo-richiesta .contatore input {

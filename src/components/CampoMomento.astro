@@ -1,0 +1,15 @@
+---
+// «Pranzo o cena» nei moduli di preventivo: obbligatorio, chi non lo sa ancora sceglie «Da decidere» (23/12/2026)
+import { lingua } from '../i18n/rotte';
+const { t } = lingua(Astro);
+---
+<div class="campo">
+  <label for="r-momento">{t("Pranzo o cena", "Lunch or dinner")} <span class="obbligatorio" aria-hidden="true">*</span></label>
+  <select id="r-momento" name="momento" required>
+    <option value="">{t("Scegli…", "Choose…")}</option>
+    <option value="pranzo">{t("Pranzo", "Lunch")}</option>
+    <option value="cena">{t("Cena", "Dinner")}</option>
+    <option value="da-decidere">{t("Da decidere", "Not decided yet")}</option>
+  </select>
+  <p class="campo__errore" id="r-momento-errore">{t("Scegli pranzo o cena, oppure «Da decidere».", "Choose lunch or dinner, or «Not decided yet».")}</p>
+</div>

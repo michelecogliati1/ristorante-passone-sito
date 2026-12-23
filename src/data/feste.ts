@@ -66,7 +66,7 @@ export const FESTE_DATI: Festa[] = [
   {
     slug: 'capodanno', nome: 'Ultimo dell’anno', titolo: 'Il cenone dell’Ultimo dell’anno', occhiello: 'San Silvestro 2026 · Cena',
     lead: 'Salutiamo il 2026 insieme: cena di San Silvestro, brindisi di mezzanotte e cotechino con le lenticchie.',
-    data: '2026-12-31', quando: 'Giovedì 31 dicembre 2026 · dalle 20.30',
+    data: '2026-12-31', quando: 'Giovedì 31 dicembre 2026 · ore 20.30',
     foto: { file: 'capodanno', alt: 'Due calici di bollicine con le luci dorate della festa' },
     menu: [
       portata('Per iniziare', 'Crostone con luganega e crema allo zafferano (1,7,9,12)', 'Cheesecake di fassona piemontese, furmagèt e crumble al rosmarino (1,7)'),

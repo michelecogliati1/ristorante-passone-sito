@@ -6,6 +6,7 @@
 // Nelle pagine di un evento il tipo è fisso (campo nascosto); nell'hub si sceglie dalla tendina.
 // La barra in basso sparisce quando si vedono l'hero della pagina ([data-hero]), questa fascia o il piede.
 import CampoQuando from './CampoQuando.astro';
+import CampoMomento from './CampoMomento.astro';
 import { CONTATTI } from '../data/contatti';
 import { tipiEvento } from '../data/eventi';
 import { lingua } from '../i18n/rotte';
@@ -52,14 +53,7 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
         </div>
       )}
     <CampoQuando />
-      <div class="campo">
-        <label for="r-momento">{t("Pranzo o cena", "Lunch or dinner")} <span class="campo__opz">{t("(facoltativo)", "(optional)")}</span></label>
-        <select id="r-momento" name="momento">
-          <option value="">{t("Scegli…", "Choose…")}</option>
-          <option value="pranzo">{t("Pranzo", "Lunch")}</option>
-          <option value="cena">{t("Cena", "Dinner")}</option>
-        </select>
-      </div>
+    <CampoMomento />
     <div class="campo">
       <label for="r-persone" id="r-ospiti-etichetta">{t("Numero ospiti", "Number of guests")} <span class="obbligatorio" aria-hidden="true">*</span></label>
       <div class="contatore contatore--largo" role="group" aria-labelledby="r-ospiti-etichetta" data-contatore>
@@ -173,6 +167,8 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       telefono: function (v) { return v.replace(/\D/g, '').length >= 6; },
       persone: function (v) { var n = +v; return form.elements['persone-da-definire'].checked || (/^\d+$/.test(v) && n >= 1 && n <= 1000); },
     };
+    controlli.momento = function (v) { return v !== ''; };
+    form.elements.momento.addEventListener('change', function () { segna('momento'); });
     if (sceltaTipo) controlli.tipo = function (v) { return v !== ''; };
     function segna(nome) {
       var campo = form.elements[nome];
@@ -205,11 +201,11 @@ const { tipo, etichetta, barra = t('Il tuo evento al Passone', 'Your event at th
       mostra('');
       var primo = null;
       // in ordine di pagina: prima il tipo, poi gli altri campi
-      ['tipo', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (controlli[n] && !segna(n) && !primo) primo = form.elements[n]; });
+      ['tipo', 'momento', 'persone', 'nome', 'cognome', 'email', 'telefono'].forEach(function (n) { if (controlli[n] && !segna(n) && !primo) primo = form.elements[n]; });
       var privacy = form.elements.privacy.checked;
       document.getElementById('r-privacy-errore').classList.toggle('campo__errore--visibile', !privacy);
       if (!privacy && !primo) primo = form.elements.privacy;
-      if (!form.scelteQuando.valido() && (!primo || primo === form.elements.persone || form.elements.persone.compareDocumentPosition(primo) & 4)) { form.scelteQuando.fuoco(); return; }
+      if (!form.scelteQuando.valido() && (!primo || primo === form.elements.momento || primo === form.elements.persone || form.elements.persone.compareDocumentPosition(primo) & 4)) { form.scelteQuando.fuoco(); return; }
       if (primo) { primo.focus(); return; }
       var f = form.elements;
       var dati = {

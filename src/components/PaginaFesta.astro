@@ -6,7 +6,7 @@
 // popup» del foglio delle cene). Una festa senza menù resta in noindex.
 // Il modulo usa /api/preventivo/ con il tipo della festa: email allo staff, conferma al cliente,
 // poi /grazie/contatto/, e la conferma è a mano. Se la festa si prenota online (scheda «Feste» del portale) il modulo
-// chiede l'orario e prenota nel portale (/api/festa/), con conferma subito o dopo il controllo del personale.
+// mostra l'orario, uguale per tutti e deciso nel portale, e prenota nel portale (/api/festa/), con conferma subito o dopo il controllo del personale.
 import Layout from '../layouts/Layout.astro';
 import Testata from './Testata.astro';
 import Piede from './Piede.astro';
@@ -30,7 +30,7 @@ const descrizione = festa.menuPrecedente
   ? t(`${festa.titolo} al Ristorante Passone di Montevecchia: ${festa.quando}. Il menù, i prezzi e la prenotazione.`, `${festa.titolo} at Ristorante Passone in Montevecchia: ${festa.quando}. The menu, prices and booking.`)
   : t(`${festa.titolo}: il menù arriva a breve. Prenota il tuo tavolo al Ristorante Passone di Montevecchia.`, `${festa.titolo}: the menu is coming soon. Book your table at Ristorante Passone in Montevecchia.`);
 // La festa come Event per Google, solo con il menù pubblicato e la data (audit SEO 17/12/2026).
-// L'ora viene da «quando» («dalle 20.30»); senza ora: 12.30 per i pranzi, 20.00 per il resto.
+// L'ora viene da «quando» («ore 20.30»); senza ora: 12.30 per i pranzi, 20.00 per il resto.
 const oraFesta = (() => {
   const m = (festa.quando || '').match(/(\d{1,2})[.:](\d{2})/);
   if (m) return `${m[1].padStart(2, '0')}:${m[2]}`;
@@ -155,7 +155,7 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
             </select>
           </div>
         )}
-        {/* Solo se la festa si prenota online dal portale: orario, o invito a chiamare quando i posti sono finiti */}
+        {/* Solo se la festa si prenota online dal portale: orario fisso, o invito a chiamare quando i posti sono finiti */}
         <div class="contatti__altra" data-festa-telefono hidden>
           <p><strong>{t("Per questa giornata si prenota al telefono o su WhatsApp.", "For this day, please book by phone or on WhatsApp.")}</strong> {t("Ti diciamo subito se c’è posto.", "We will tell you straight away whether there is room.")}</p>
           <div class="gruppo-bottoni">
@@ -164,9 +164,8 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
           </div>
         </div>
         <div data-festa-parte="campi">
-        <div class="campo" data-festa-ora hidden>
-          <label for="f-ora">{t("Orario di arrivo", "Arrival time")} <span class="obbligatorio" aria-hidden="true">*</span></label>
-          <select id="f-ora" name="ora"></select>
+        <div class="contatti__altra" data-festa-ora hidden>
+          <p><strong>{t("Orario di arrivo:", "Arrival time:")} <span data-festa-inizio></span></strong><br />{t("Il menù è fisso e si comincia tutti insieme: per questo l’orario è uguale per tutti.", "It is a set menu and everyone starts together, so the time is the same for all guests.")}</p>
         </div>
         <div class="modulo-richiesta__riga">
           <div class="campo">
@@ -250,9 +249,7 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
         form.querySelector('[data-festa-parte="campi"]').hidden = !servizio;
         form.querySelector('[data-festa-ora]').hidden = !servizio;
         if (!servizio) return;
-        var prima = f.ora.value;
-        f.ora.replaceChildren.apply(f.ora, s.orari.map(function (o) { return new Option(o, o); }));
-        if (s.orari.indexOf(prima) >= 0) f.ora.value = prima;
+        form.querySelector('[data-festa-inizio]').textContent = s.orari[0].replace(':', '.');
         bottone.textContent = s.conferma ? (EN ? 'Send the request' : 'Invia la richiesta') : (EN ? 'Confirm the booking' : 'Conferma la prenotazione');
       }).catch(function () {});
     }
@@ -278,7 +275,7 @@ const schemaFesta = conMenu && !festa.menuPrecedente && festa.data ? jsonLd({
     };
     function prenotaOnline(note, testo) {
       function sblocca(m) { mostra(m); bottone.disabled = false; bottone.removeAttribute('aria-busy'); bottone.textContent = testo; }
-      var dati = { data: form.dataset.data, pasto: servizio.pasto, ora: f.ora.value, persone: totale(), nome: f.nome.value, cognome: f.cognome.value, telefono: f.telefono.value, email: f.email.value, allergie: f.allergie.value, preferenze: note, privacy: true, 'sito-web': f['sito-web'].value, lingua: EN ? 'en' : 'it' };
+      var dati = { data: form.dataset.data, pasto: servizio.pasto, ora: servizio.orari[0], persone: totale(), nome: f.nome.value, cognome: f.cognome.value, telefono: f.telefono.value, email: f.email.value, allergie: f.allergie.value, preferenze: note, privacy: true, 'sito-web': f['sito-web'].value, lingua: EN ? 'en' : 'it' };
       fetch('/api/festa/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r.ok) { (r.campi || []).forEach(function (n) { if (controlli[n]) segna(n); }); sblocca(r.messaggio || MESSAGGI.invio); if (r.errore) controllaPosti(); return; }
         var fatto = document.querySelector('[data-festa-fatto]'), attesa = r.stato === 'richiesta', q = function (n) { return fatto.querySelector('[data-fatto-' + n + ']'); };

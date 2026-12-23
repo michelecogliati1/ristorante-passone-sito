@@ -173,7 +173,7 @@ export interface Richiesta {
   data: string;      // gg/mm/aaaa oppure ''
   periodo?: string;  // mese indicativo, «maggio 2027», solo senza data
   persone: number;   // 0 = non indicato
-  momento: string;   // «Pranzo», «Cena» o '' (solo eventi)
+  momento: string;   // «Pranzo», «Cena», «Da decidere» (preventivi) o '' (feste e contatti)
   messaggio: string;
   pagina: string;    // percorso da cui arriva, per lo staff
   lingua?: 'it' | 'en';
@@ -216,7 +216,7 @@ export function leggiPersone(v: unknown): number {
 }
 /** Pranzo o cena: elenco chiuso, qualsiasi altro valore diventa ''. */
 export function leggiMomento(v: unknown): string {
-  return v === 'pranzo' ? 'Pranzo' : v === 'cena' ? 'Cena' : '';
+  return v === 'pranzo' ? 'Pranzo' : v === 'cena' ? 'Cena' : v === 'da-decidere' ? 'Da decidere' : '';
 }
 export function telefonoValido(v: string): boolean {
   return /^[+\d][\d\s./-]{5,24}$/.test(v) && v.replace(/\D/g, '').length >= 6;
@@ -262,7 +262,7 @@ function righe(r: Richiesta, cliente = false): [string, string][] {
       ['Phone', r.telefono],
       ...(r.tipo === 'matrimonio' ? [] : [[e.voce ?? 'Event', e.etichetta] as [string, string]]),
       ...(r.tipo === 'informazioni' ? [] : [[e.data, dataEstesa(r, 'en') || 'not decided yet'] as [string, string]]),
-      ...(r.momento ? [['Lunch or dinner', r.momento === 'Pranzo' ? 'Lunch' : 'Dinner'] as [string, string]] : []),
+      ...(r.momento ? [['Lunch or dinner', r.momento === 'Pranzo' ? 'Lunch' : r.momento === 'Cena' ? 'Dinner' : 'not decided yet'] as [string, string]] : []),
       ...(r.tipo === 'informazioni' ? [] : [['Number of guests', r.persone ? String(r.persone) : 'not decided yet'] as [string, string]]),
       ...(r.tipo === 'matrimonio' ? [['Visit to rooms and gardens', r.visita ? 'yes' : 'no'] as [string, string]] : []),
     ];

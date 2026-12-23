@@ -49,6 +49,8 @@ export const POST: APIRoute = async ({ request }) => {
   if (!telefonoValido(r.telefono)) campi.push('telefono');
   // Data (o mese indicativo) e ospiti: un valore valido oppure «ancora da definire» spuntato
   if (!r.data && d['data-da-definire'] !== true) campi.push('data');
+  // Preventivi: pranzo, cena o «da decidere». Le pagine delle feste e i contatti non lo chiedono
+  if (d.momento !== undefined && !r.momento) campi.push('momento');
   if (!r.persone && d['persone-da-definire'] !== true) campi.push('persone');
   if (d.privacy !== true) campi.push('privacy');
   if (campi.length) return json({ ok: false, errore: 'campi', campi }, 422);

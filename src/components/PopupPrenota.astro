@@ -33,6 +33,7 @@ const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
   <div data-passo="modulo">
     <h2 class="t-h3" id="prenota-titolo">{serata.nome}</h2>
     <p class="popup__sotto">{quando(serata, lg)}{serata.prezzo && <> · {serata.prezzo}</>}</p>
+    {serata.ora && <p class="popup__sotto">{t("Menù fisso: si comincia tutti insieme a quell’ora.", "Set menu: everyone starts together at that time.")}</p>}
     <p class="popup__posti" data-posti hidden></p>
 
     <div class="popup__avviso" data-solo-telefono hidden>

@@ -113,7 +113,7 @@ const evento = serata && JSON.stringify({
             <p class="occhiello">{t("La serata", "The evening")}</p>
             <ul class="scheda-serata__dati">
               <li><img src="/img/icone/calendario.svg" width="20" height="20" alt="" />{giorno(serata.data, lg)}</li>
-              {serata.ora && <li><img src="/img/icone/orari.svg" width="20" height="20" alt="" />{ore(serata.ora, lg)}</li>}
+              {serata.ora && <li><img src="/img/icone/orari.svg" width="20" height="20" alt="" />{ore(serata.ora, lg)}{t(", si comincia tutti insieme", ", everyone starts together")}</li>}
               {serata.prezzo && <li><img src="/img/icone/coperto.svg" width="20" height="20" alt="" />{serata.prezzo}</li>}
               <li data-posti-riga hidden><img src="/img/icone/persone.svg" width="20" height="20" alt="" /><span data-posti></span></li>
             </ul>
