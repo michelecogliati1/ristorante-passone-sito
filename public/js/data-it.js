@@ -25,7 +25,8 @@
       var v = campo.value; testo.textContent = v ? corta.format(da(v)) : T.scegli; b.classList.toggle('vuota', !v);
       b.setAttribute('aria-label', (nome() + ': ' + (v ? estesa.format(da(v)) : T.scegli)).replace(/^: /, ''));
     }
-    function libero(s) { return !(campo.min && s < campo.min) && !(campo.max && s > campo.max); }
+    // data-senza = giorni della settimana che non si scelgono (0 domenica, 3 mercoledì)
+    function libero(s) { return !(campo.min && s < campo.min) && !(campo.max && s > campo.max) && (campo.dataset.senza || '').split(',').indexOf(String(da(s).getUTCDay())) < 0; }
     function chiudi(torna) { if (!pannello) return; pannello.remove(); pannello = null; aperto = null; b.setAttribute('aria-expanded', 'false'); if (torna) b.focus(); }
     function scegli(s) { campo.value = s; chiudi(true); mostra(); ['input', 'change'].forEach(function (e) { campo.dispatchEvent(new Event(e, { bubbles: true })); }); }
     function disegna(fuoco) {
@@ -82,6 +83,15 @@
     campo.addEventListener('invalid', function () { nonValido = true; setTimeout(function () { nonValido = false; }, 0); });
     campo.addEventListener('focus', function () { if (!nonValido) b.focus(); });
     campo.addEventListener('change', mostra); campo.addEventListener('data-it', mostra);
+    // «Al» parte da «Dal»: data-dopo = id del primo giorno. I giorni prima non si scelgono; data-dopo-almeno = quanti giorni dopo (di base 0: può essere lo stesso giorno)
+    var primo = campo.dataset.dopo && document.getElementById(campo.dataset.dopo);
+    if (primo) {
+      var lega = function () {
+        if (!primo.value) return; var d = da(primo.value); d.setUTCDate(d.getUTCDate() + (+campo.dataset.dopoAlmeno || 0)); campo.min = iso(d);
+        if (campo.value && campo.value < campo.min) { campo.value = ''; campo.dispatchEvent(new Event('change', { bubbles: true })); }
+      };
+      primo.addEventListener('change', lega); primo.addEventListener('data-it', lega); lega();
+    }
     if (campo.form) campo.form.addEventListener('reset', function () { setTimeout(mostra, 0); });
     document.addEventListener('pointerdown', function (e) { if (pannello && !box.contains(e.target)) chiudi(false); });
     mostra();
