@@ -1,12 +1,13 @@
 import type { APIRoute } from "astro";
 import { inviaRichiestaRegali, type ArticoloRichiesta, type DatiRichiestaRegali, type SezioneRichiesta } from "../../lib/regali";
-import { PRODOTTI_PER_ID, RITIRO, CONFEZIONI, CESTO_SU_MISURA, DETTAGLI, componibile } from "../../data/regali";
+import { CONFEZIONI, DETTAGLI, componibile, type Prodotto } from "../../data/regali";
+import { entroIl, giornoMese, leggiCatalogo } from "../../lib/catalogo-regali";
 
 // POST /api/regali/ — registra una richiesta di regali di Natale.
 //
 // Non è un ordine pagato: è una richiesta che lo staff conferma per email o
 // telefono. Questa rotta valida e ripulisce i dati, ricalcola nomi e prezzi
-// dal catalogo (src/data/regali.ts) e passa tutto all'Apps Script.
+// dal catalogo (portale, src/lib/catalogo-regali.ts) e passa tutto all'Apps Script.
 export const prerender = false;
 
 function json(body: unknown, status: number): Response {
@@ -41,7 +42,7 @@ const MESSAGGI_IT: Record<string, string> = {
 };
 
 /** Il giorno di ritiro: formato, anticipo minimo, ultimo giorno, giorno di chiusura. */
-function dataValida(iso: string): boolean {
+function dataValida(iso: string, RITIRO: { anticipoGiorni: number; ultimoRitiro: string; chiusura: number }): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return false;
@@ -67,6 +68,11 @@ export const POST: APIRoute = async ({ request }) => {
 
   // Honeypot: se è compilato ha scritto un bot. «ok» senza registrare niente.
   if (testo(corpo["sito-web"], 200)) return json({ ok: true, codice: "—" }, 200);
+
+  const { prodotti, ritiro: RITIRO } = await leggiCatalogo();
+  const PRODOTTI_PER_ID: Record<string, Prodotto> = Object.fromEntries(prodotti.map((p) => [p.id, p]));
+  const CESTO_SU_MISURA = prodotti.find((p) => p.suMisura)!;
+  MESSAGGI = { ...MESSAGGI, data: corpo.lingua === "en" ? MESSAGGI.data.replace("Christmas Eve", giornoMese(RITIRO.ultimoRitiro, true)) : MESSAGGI.data.replace("entro la vigilia", entroIl(RITIRO.ultimoRitiro)) };
 
   // Articoli: dal browser arrivano solo id e quantità. `articoli` sono i regali
   // presi così come sono, `cesto` è il contenuto del cesto su misura.
@@ -241,7 +247,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (conSciolti && !dati.confezione) campi.push("confezione");
     if (!confezioniValide) campi.push("confezioni");
     if (!dati.fascia) campi.push("fascia");
-    if (!dataValida(dati.dataRitiro)) campi.push("dataRitiro");
+    if (!dataValida(dati.dataRitiro, RITIRO)) campi.push("dataRitiro");
   } else {
     dati.dataRitiro = ""; dati.fascia = ""; dati.confezione = "";
   }

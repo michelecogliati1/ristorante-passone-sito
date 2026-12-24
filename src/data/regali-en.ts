@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 import type { Categoria, CategoriaId, InfoBuono, Prodotto } from "./regali";
 
-const INFO_PRANZO_CENA: InfoBuono = {
+export const INFO_PRANZO_CENA_EN: InfoBuono = {
   titolo: "How the voucher works",
   righe: [
     { chiave: "From the à la carte menu", testo: "choose any dishes you like, at lunch or dinner." },
@@ -62,8 +62,8 @@ export const PRODOTTI_EN: Record<string, TestiProdotto> = {
     nome: "Made-to-order hamper",
     descrizione: "You put it together: choose the products and quantities below, we wrap it and get it ready for collection.",
   },
-  "buono-100": { nome: "Lunch or dinner voucher · €100", descrizione: "A dining experience for two in our restaurant.", info: INFO_PRANZO_CENA },
-  "buono-150": { nome: "Lunch or dinner voucher · €150", descrizione: "An even richer experience, for an evening to remember.", info: INFO_PRANZO_CENA },
+  "buono-100": { nome: "Lunch or dinner voucher · €100", descrizione: "A dining experience for two in our restaurant.", info: INFO_PRANZO_CENA_EN },
+  "buono-150": { nome: "Lunch or dinner voucher · €150", descrizione: "An even richer experience, for an evening to remember.", info: INFO_PRANZO_CENA_EN },
   "soggiorno-corte": { nome: "Stay at Corte del Passone", descrizione: "One night for two at our residence, a short walk from the restaurant." },
   "soggiorno-melissa": { nome: "Stay in the suite with Jacuzzi", descrizione: "One night for two in the «Melissa» suite, for a truly relaxing experience." },
   "weekend-gastronomico": { nome: "Food lover's weekend", descrizione: "Dinner and an overnight stay at Corte del Passone for two." },

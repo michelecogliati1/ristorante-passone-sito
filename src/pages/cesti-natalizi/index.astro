@@ -1,10 +1,12 @@
 ---
+export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import Testata from "../../components/Testata.astro";
 import Piede from "../../components/Piede.astro";
 import { CONTATTI } from "../../data/contatti";
-import { ANTEPRIMA, CATEGORIE, PRODOTTI, RITIRO, CONFEZIONI, componibile } from "../../data/regali";
-import { CATEGORIE_EN, PRODOTTI_EN, FASCE_EN, CONFEZIONI_EN } from "../../data/regali-en";
+import { ANTEPRIMA, CATEGORIE, CONFEZIONI, componibile } from "../../data/regali";
+import { entroIl, giornoMese, leggiCatalogo } from "../../lib/catalogo-regali";
+import { CATEGORIE_EN, FASCE_EN, CONFEZIONI_EN } from "../../data/regali-en";
 import { lingua } from "../../i18n/rotte";
 import { jsonLd } from "../../data/schema";
 
@@ -16,7 +18,8 @@ import { jsonLd } from "../../data/schema";
 // ritiro rispondendo all'email o al telefono. Il pagamento avviene al ritiro.
 // Il cesto su misura lo compone il cliente nel riquadro #componi: i prodotti
 // scelti lì viaggiano separati da quelli presi sciolti (regali.js, api/regali.ts).
-// Catalogo, date e fasce di ritiro: src/data/regali.ts.
+// Prodotti, foto, prezzi e date: dal portale (src/lib/catalogo-regali.ts), con src/data/regali.ts di riserva.
+// PAGINA SERVER CON CACHE, come i menù: il portale la fa rifare dopo ogni salvataggio.
 // Comportamento: public/js/regali.js. Stili: sezione «Regali di Natale» in fondo a style.css.
 // Portata dal sito prenotazioni il 17/12/2026: stesso catalogo, stessa API e stesso Apps Script
 // (variabili REGALI_SCRIPT_URL e REGALI_SCRIPT_SEGRETO anche su questo progetto Vercel).
@@ -24,7 +27,9 @@ import { jsonLd } from "../../data/schema";
 // Inglese (17/12/2026): /en-gb/christmas-hampers/ fa il rewrite qui. Testi del catalogo in
 // src/data/regali-en.ts; prezzi, id e regole restano quelli di regali.ts.
 const { t, l, en } = lingua(Astro);
-const PROD = en ? PRODOTTI.map((p) => ({ ...p, ...(PRODOTTI_EN[p.id] ?? {}) })) : PRODOTTI;
+const { prodotti: PRODOTTI, inglese, ritiro: RITIRO, anno, cache } = await leggiCatalogo();
+Astro.response.headers.set("Cache-Control", cache);
+const PROD = en ? PRODOTTI.map((p) => ({ ...p, ...(inglese[p.id] ?? {}) })) : PRODOTTI;
 const CAT = en ? CATEGORIE.map((c) => ({ ...c, ...CATEGORIE_EN[c.id] })) : CATEGORIE;
 const FASCE = RITIRO.fasce.map((f) => ({ ...f, testo: en ? FASCE_EN[f.id] ?? f.testo : f.testo }));
 const CONF = CONFEZIONI.map((c) => ({ ...c, testo: en ? CONFEZIONI_EN[c.id] ?? c.testo : c.testo }));
@@ -43,17 +48,17 @@ const FAQ_IT = [
   ["Posso farmi spedire i regali?", "No, cesti e prodotti si ritirano in ristorante: così li prepariamo freschi e confezionati con cura. I buoni regalo invece li puoi ricevere via email."],
   ["Il pagamento si fa online?", "No. Con il modulo ci mandi una richiesta, senza pagare. Ti rispondiamo per confermare disponibilità, prezzo finale e ritiro. Paghi al ritiro, in contanti, con carta o bancomat, con bonifico o Satispay."],
   ["Posso comporre il cesto come voglio?", "Sì: in «Componi il tuo cesto» scegli i prodotti e le quantità, noi lo confezioniamo. Se preferisci un cesto già pronto c'è il Cesto Rustico. Ne puoi chiedere anche più di uno uguale; per cesti diversi tra loro scrivilo nelle note."],
-  ["Con quanto anticipo devo ordinare?", `Almeno ${RITIRO.anticipoGiorni === 2 ? "48 ore" : RITIRO.anticipoGiorni + " giorni"} prima del ritiro, ed entro il ${RITIRO.ordiniEntro}. Dopo quella data scrivici lo stesso: faremo il possibile con i prodotti disponibili.`],
+  ["Con quanto anticipo devo ordinare?", `Almeno ${RITIRO.anticipoGiorni === 2 ? "48 ore" : RITIRO.anticipoGiorni + " giorni"} prima del ritiro, ed ${entroIl(RITIRO.ordiniEntro)}. Dopo quella data scrivici lo stesso: faremo il possibile con i prodotti disponibili.`],
   ["Quando posso ritirare?", "Tutti i giorni tranne il mercoledì, dalle 10:00 alle 15:00 e dalle 17:30 alle 21:00. La domenica gli orari possono cambiare: te li confermiamo noi."],
-  ["I buoni regalo hanno una scadenza?", "Sì: i buoni emessi nel 2026 valgono fino al 31 dicembre 2027. Valgono tutti i giorni, escluse festività, ricorrenze e pranzi o cene a menù fisso. La data è scritta anche sul buono."],
+  ["I buoni regalo hanno una scadenza?", `Sì: i buoni emessi nel ${anno} valgono fino al 31 dicembre ${anno + 1}. Valgono tutti i giorni, escluse festività, ricorrenze e pranzi o cene a menù fisso. La data è scritta anche sul buono.`],
 ];
 const FAQ_EN = [
   ["Can you ship the gifts?", "No, hampers and products are collected at the restaurant: that way we prepare them fresh and carefully wrapped. Gift vouchers, on the other hand, can be sent to you by email."],
   ["Do I pay online?", "No. With the form you send us a request, without paying. We reply to confirm availability, final price and collection. You pay on collection, in cash, by card, by bank transfer or with Satispay."],
   ["Can I put the hamper together however I like?", "Yes: in «Build your hamper» choose the products and quantities, and we wrap it. If you prefer a ready-made hamper there is the Rustic Hamper. You can also ask for more than one of the same; for different hampers, write it in the notes."],
-  ["How far in advance should I order?", `At least ${RITIRO.anticipoGiorni === 2 ? "48 hours" : RITIRO.anticipoGiorni + " days"} before collection, and by 15 December. After that date write to us anyway: we will do our best with the products available.`],
+  ["How far in advance should I order?", `At least ${RITIRO.anticipoGiorni === 2 ? "48 hours" : RITIRO.anticipoGiorni + " days"} before collection, and by ${giornoMese(RITIRO.ordiniEntro, true)}. After that date write to us anyway: we will do our best with the products available.`],
   ["When can I collect?", "Every day except Wednesday, from 10:00 to 15:00 and from 17:30 to 21:00. On Sundays the times may change: we will confirm them."],
-  ["Do gift vouchers expire?", "Yes: vouchers issued in 2026 are valid until 31 December 2027. They are valid every day, except public holidays, special occasions and set-menu lunches or dinners. The date is also written on the voucher."],
+  ["Do gift vouchers expire?", `Yes: vouchers issued in ${anno} are valid until 31 December ${anno + 1}. They are valid every day, except public holidays, special occasions and set-menu lunches or dinners. The date is also written on the voucher.`],
 ];
 const FAQ = en ? FAQ_EN : FAQ_IT;
 // Le stesse domande come FAQPage per Google (audit SEO 17/12/2026)
@@ -77,7 +82,7 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
     <section class="cene-hero rg-hero scura" aria-labelledby="rg-titolo">
       <div class="cene-hero__testo">
         <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{t("Regali di Natale", "Christmas gifts")}</li></ol></nav>
-        <p class="occhiello">{t("Natale 2026 · Idee regalo", "Christmas 2026 · Gift ideas")}</p>
+        <p class="occhiello">{t(`Natale ${anno} · Idee regalo`, `Christmas ${anno} · Gift ideas`)}</p>
         <h1 id="rg-titolo">{t("Regali di Natale dal Passone", "Christmas gifts from Passone")}</h1>
         <p class="t-lead">{t("Cesti da comporre come vuoi, buoni regalo e i prodotti della nostra terra. Scegli, mandaci la richiesta e passa a ritirare in ristorante.", "Hampers to put together as you like, gift vouchers and products from our land. Choose, send us your request and come and collect at the restaurant.")}</p>
         <div class="gruppo-bottoni">
@@ -304,8 +309,8 @@ const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage",
               <div class="campo" id="campo-dataRitiro">
                 <label for="dataRitiro">{t("Giorno", "Day")} <span class="obb" aria-hidden="true">*</span></label>
                 <input id="dataRitiro" name="dataRitiro" type="date" aria-describedby="aiuto-data err-data" />
-                <span class="aiuto" id="aiuto-data">{t("Almeno 2 giorni da oggi, entro il 24 dicembre. Chiuso il mercoledì.", "At least 2 days from today, by 24 December. Closed on Wednesdays.")}</span>
-                <span class="msg-errore" id="err-data">{t("Scegli un giorno valido: almeno 2 giorni da oggi, entro il 24 dicembre, non di mercoledì.", "Choose a valid day: at least 2 days from today, by 24 December, not a Wednesday.")}</span>
+                <span class="aiuto" id="aiuto-data">{t(`Almeno 2 giorni da oggi, ${entroIl(RITIRO.ultimoRitiro)}. Chiuso il mercoledì.`, `At least 2 days from today, by ${giornoMese(RITIRO.ultimoRitiro, true)}. Closed on Wednesdays.`)}</span>
+                <span class="msg-errore" id="err-data">{t(`Scegli un giorno valido: almeno 2 giorni da oggi, ${entroIl(RITIRO.ultimoRitiro)}, non di mercoledì.`, `Choose a valid day: at least 2 days from today, by ${giornoMese(RITIRO.ultimoRitiro, true)}, not a Wednesday.`)}</span>
               </div>
               <fieldset class="scelta" id="campo-fascia">
                 <legend>{t("Orario", "Time")} <span class="obb" aria-hidden="true">*</span></legend>

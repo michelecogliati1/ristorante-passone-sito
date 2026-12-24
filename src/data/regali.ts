@@ -1,6 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════════
 // Regali di Natale · catalogo della pagina /cesti-natalizi/
 //
+// DAL 24/12/2026 È SOLO LA RISERVA: prodotti, foto, prezzi e date si gestiscono
+// nel portale e li legge src/lib/catalogo-regali.ts. Qui restano categorie,
+// regole dei buoni, confezioni e la copia usata se il portale non risponde.
+//
 // CATALOGO NATALE 2026, dal foglio «Natale 26 - Idee Regalo» (novembre 2026).
 // Finché ANTEPRIMA è true la pagina lo dice in alto, in un avviso.
 //
@@ -53,7 +57,7 @@ export interface InfoBuono {
 }
 
 /** Come funzionano i buoni pranzo o cena (dal ristorante, novembre 2026) */
-const INFO_PRANZO_CENA: InfoBuono = {
+export const INFO_PRANZO_CENA: InfoBuono = {
   titolo: "Come funziona il buono",
   righe: [
     { chiave: "Dal menù alla carta", testo: "scegli liberamente i piatti, a pranzo o a cena." },
@@ -162,8 +166,8 @@ export const CESTO_SU_MISURA = PRODOTTI.find((p) => p.suMisura)!;
 
 // ─── Ordini e ritiro ─── (date del 2025 riportate al 2026: da confermare)
 export const RITIRO = {
-  /** Ultimo giorno per ordinare, mostrato nelle FAQ */
-  ordiniEntro: "15 dicembre",
+  /** Ultimo giorno per ordinare, mostrato nelle FAQ, yyyy-mm-dd */
+  ordiniEntro: "2026-12-15",
   /** Giorni di anticipo minimo fra richiesta e ritiro */
   anticipoGiorni: 2,
   /** Ultimo giorno di ritiro, yyyy-mm-dd */
