@@ -212,8 +212,8 @@ export const DOMANDE_EN: Record<string, { testo: string; breve: string }> = {
   modifiche: { testo: 'Do you need any changes to the menu?', breve: 'changes to the menu' },
   bambini: { testo: 'Are there children at your table?', breve: 'children at the table' },
 };
-export const ALLERGENI_EN = ['', 'Gluten', 'Crustaceans', 'Eggs', 'Fish', 'Peanuts', 'Soy', 'Milk', 'Tree nuts',
-  'Celery', 'Mustard', 'Sesame seeds', 'Sulphur dioxide and sulphites', 'Lupin', 'Molluscs'];
+export const ALLERGENI_EN = ['', 'Gluten / Wheat', 'Crustaceans', 'Eggs', 'Fish', 'Peanuts', 'Soya', 'Milk', 'Nuts',
+  'Celery', 'Mustard', 'Sesame', 'Sulphur dioxide (sulphites)', 'Lupin', 'Molluscs'];
 
 // ─── Cantine con il logo (public/img/cantine/), riconosciute dal nome della serata ───
 export const CANTINE = [
