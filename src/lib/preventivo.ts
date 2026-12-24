@@ -350,7 +350,8 @@ ${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15
   const testo = [`Ciao ${r.nome}, ${t.intro}`, '', ...righe(r).map(([k, v]) => `${k}: ${v}`),
     ...(r.messaggio ? ['', 'Il tuo messaggio:', r.messaggio] : []), '',
     `Telefono ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
-  return { oggetto: `${t.titolo} · Ristorante Passone`, html: guscio(sito, t.occhiello, t.titolo, corpo), testo };
+  // Il tipo solo per gli eventi (quelli senza `voce`): chi ne chiede due li distingue in posta
+  return { oggetto: `${t.titolo}${t.voce ? ' · Ristorante Passone' : `: ${t.etichetta}`}`, html: guscio(sito, t.occhiello, t.titolo, corpo), testo };
 }
 
 function emailClienteEn(r: Richiesta, sito: string): { oggetto: string; html: string; testo: string } {
@@ -364,11 +365,11 @@ function emailClienteEn(r: Richiesta, sito: string): { oggetto: string; html: st
 ${r.messaggio ? `<tr><td class="inchiostro" style="padding:4px 28px 12px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E"><div class="tenue" style="font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b524b;margin-bottom:6px">Your message</div>${a_capo(r.messaggio)}</td></tr>` : ''}
 <tr><td class="inchiostro" style="padding:16px 28px 8px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#2E241E">Would you rather talk to us now?</td></tr>
 <tr><td style="padding:8px 28px 24px">
-  <a href="${esc(CONTATTI.telefonoHref)}" class="bottone" style="display:inline-block;margin:0 8px 8px 0;padding:13px 24px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Call ${esc(CONTATTI.telefono)}</a>
+  <a href="${esc(CONTATTI.telefonoHref)}" class="bottone" style="display:inline-block;margin:0 8px 8px 0;padding:13px 24px;border-radius:999px;background-color:#8A6C36;color:#FFFFFF;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Call +39 ${esc(CONTATTI.telefono)}</a>
   <a href="${esc(CONTATTI.whatsappHref)}" style="display:inline-block;margin:0 0 8px;padding:12px 23px;border-radius:999px;border:1px solid #8A6C36;color:#6E5329;font:600 15px Helvetica,Arial,sans-serif;text-decoration:none">Message us on WhatsApp</a>
 </td></tr>`;
   const testo = [`Dear ${r.nome}, ${t.intro}`, '', ...righe(r, true).map(([k, v]) => `${k}: ${v}`),
     ...(r.messaggio ? ['', 'Your message:', r.messaggio] : []), '',
-    `Phone ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
-  return { oggetto: `${t.titolo} · Ristorante Passone`, html: guscio(sito, t.occhiello, t.titolo, corpo, 'en'), testo };
+    `Phone +39 ${CONTATTI.telefono} · WhatsApp ${CONTATTI.whatsappHref}`].join('\n');
+  return { oggetto: `${t.titolo}${t.voce ? ' · Ristorante Passone' : `: ${t.etichetta}`}`, html: guscio(sito, t.occhiello, t.titolo, corpo, 'en'), testo };
 }

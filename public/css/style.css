@@ -216,8 +216,7 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
 }
 
 /* ═══ 6. Bottoni ═══
-   Sul chiaro: oro scuro, testo bianco (R-18 chiuso col sito prenotazioni).
-   Sulle sezioni scure: oro chiaro, testo inchiostro. Il riflesso scorre all'hover. */
+   Oro chiaro con testo inchiostro ovunque (R-18, deciso il 24/12/2026). Il riflesso scorre all'hover. */
 .btn {
   font: inherit;
   font-size: .9375rem;   /* 15, Bottone/Etichetta */
@@ -234,13 +233,13 @@ h4, .t-h4 { font-size: var(--t-h4); line-height: 1.3; }
   gap: 10px;
   text-decoration: none;
   cursor: pointer;
-  background: var(--gradiente-azione-scuro);
+  background: var(--gradiente-azione-chiaro);
   background-size: 200% 100%;
   background-position: 0 0;
-  color: var(--colore-bianco);
+  color: var(--colore-inchiostro);
   transition: background-position var(--t-entrata) var(--ease);
 }
-.btn:hover { background-position: 100% 0; color: var(--colore-bianco); }
+.btn:hover { background-position: 100% 0; color: var(--colore-inchiostro); }
 
 /* Su scuro: oro chiaro. Solo background-image, così la posizione del riflesso resta quella di .btn */
 .sezione--scura .btn:not(.btn--secondario-scuro),
