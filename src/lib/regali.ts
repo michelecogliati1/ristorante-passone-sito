@@ -50,6 +50,8 @@ export interface DatiRichiestaRegali {
   utm_campaign: string;
   /** Lingua della pagina, per la ricevuta */
   lingua?: "it" | "en";
+  /** Da quale pagina arriva: «Regali di Natale» o «Idee regalo» */
+  occasione: "natale" | "sempre";
 }
 
 export interface RispostaRichiestaRegali { ok: boolean; codice?: string; email?: string; ripetuta?: boolean; errore?: string; campi?: string[] }

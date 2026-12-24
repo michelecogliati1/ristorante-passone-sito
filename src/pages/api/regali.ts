@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { inviaRichiestaRegali, type ArticoloRichiesta, type DatiRichiestaRegali, type SezioneRichiesta } from "../../lib/regali";
 import { CONFEZIONI, DETTAGLI, componibile, type Prodotto } from "../../data/regali";
-import { entroIl, giornoMese, leggiCatalogo } from "../../lib/catalogo-regali";
+import { entroIl, giornoMese, leggiCatalogo, type Pagina } from "../../lib/catalogo-regali";
 
 // POST /api/regali/ — registra una richiesta di regali di Natale.
 //
@@ -48,7 +48,7 @@ function dataValida(iso: string, RITIRO: { anticipoGiorni: number; ultimoRitiro:
   if (Number.isNaN(d.getTime())) return false;
   const oggi = new Date();
   const minimo = new Date(Date.UTC(oggi.getUTCFullYear(), oggi.getUTCMonth(), oggi.getUTCDate() + RITIRO.anticipoGiorni, 0, 0, 0));
-  const massimo = new Date(`${RITIRO.ultimoRitiro}T23:59:59Z`);
+  const massimo = RITIRO.ultimoRitiro ? new Date(`${RITIRO.ultimoRitiro}T23:59:59Z`) : new Date(Date.UTC(oggi.getUTCFullYear() + 1, oggi.getUTCMonth(), oggi.getUTCDate()));
   return d >= minimo && d <= massimo && d.getUTCDay() !== RITIRO.chiusura;
 }
 
@@ -69,10 +69,12 @@ export const POST: APIRoute = async ({ request }) => {
   // Honeypot: se è compilato ha scritto un bot. «ok» senza registrare niente.
   if (testo(corpo["sito-web"], 200)) return json({ ok: true, codice: "—" }, 200);
 
-  const { prodotti, ritiro: RITIRO } = await leggiCatalogo();
+  // Ogni pagina ha i suoi prodotti e le sue date
+  const occasione: Pagina = corpo.occasione === "sempre" ? "sempre" : "natale";
+  const { prodotti, ritiro: RITIRO } = await leggiCatalogo(occasione);
   const PRODOTTI_PER_ID: Record<string, Prodotto> = Object.fromEntries(prodotti.map((p) => [p.id, p]));
   const CESTO_SU_MISURA = prodotti.find((p) => p.suMisura)!;
-  MESSAGGI = { ...MESSAGGI, data: corpo.lingua === "en" ? MESSAGGI.data.replace("Christmas Eve", giornoMese(RITIRO.ultimoRitiro, true)) : MESSAGGI.data.replace("entro la vigilia", entroIl(RITIRO.ultimoRitiro)) };
+  MESSAGGI = { ...MESSAGGI, data: !RITIRO.ultimoRitiro ? (corpo.lingua === "en" ? "Choose a valid collection day: at least two days from today, not a Wednesday." : "Scegli un giorno di ritiro valido: almeno due giorni da oggi, non di mercoledì.") : corpo.lingua === "en" ? MESSAGGI.data.replace("Christmas Eve", giornoMese(RITIRO.ultimoRitiro, true)) : MESSAGGI.data.replace("entro la vigilia", entroIl(RITIRO.ultimoRitiro)) };
 
   // Articoli: dal browser arrivano solo id e quantità. `articoli` sono i regali
   // presi così come sono, `cesto` è il contenuto del cesto su misura.
@@ -230,6 +232,7 @@ export const POST: APIRoute = async ({ request }) => {
     utm_medium: testo(corpo.utm_medium, 60),
     utm_campaign: testo(corpo.utm_campaign, 80),
     lingua: corpo.lingua === "en" ? "en" : "it",
+    occasione,
   };
 
   if (!articoli.length) return json({ ok: false, errore: "vuota", messaggio: MESSAGGI.vuota }, 400);

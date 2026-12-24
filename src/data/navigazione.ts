@@ -134,6 +134,7 @@ export const PIEDE: Gruppo[] = [
     voci: [
       { etichetta: 'Menù alla carta', href: '/menu-alla-carta/' },
       { etichetta: 'Cene a tema', href: '/cene-a-tema/' },
+      { etichetta: 'Idee regalo', href: '/idee-regalo/' },
       ...STRUTTURE,
     ],
   },
@@ -186,7 +187,7 @@ export const PAGINE: Pagina[] = [
 
 // Pagine costruite davvero (le altre rispondono «in costruzione» da [...pagina].astro, in noindex).
 // Quando si costruisce una pagina si aggiunge qui: entra anche nella sitemap XML.
-export const COSTRUITE: string[] = ['/cene-a-tema/', '/cesti-natalizi/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/', '/matrimoni/allestimento-sala/', '/matrimoni/allestimento-giardino/', '/matrimoni/tavolo-degli-sposi/', '/matrimoni/centri-tavola-e-fiori/', '/matrimoni/tabellone-segnaposti/', '/matrimoni/confettata/', '/matrimoni/bomboniere/', '/matrimoni/wedding-planner/', '/matrimoni/musica-e-ballo/', '/matrimoni/servizio-fotografico/', '/matrimoni/animatore-per-bambini/', '/matrimoni/suite-nuziale/', '/matrimoni/alloggio-ospiti/', '/eventi/', '/eventi/comunioni/', '/eventi/cresime/', '/eventi/battesimi/', '/eventi/anniversari/', '/eventi/lauree/', '/eventi/compleanni/', '/eventi/meeting-e-cene-aziendali/', '/contatti/', '/chi-siamo/', ...CHI_SIAMO.voci.map((v) => v.href), ...SALE.map((v) => v.href)];
+export const COSTRUITE: string[] = ['/cene-a-tema/', '/idee-regalo/', '/cesti-natalizi/', '/passonino/', '/menu-alla-carta/', '/matrimoni/', '/matrimoni/cibi-e-bevande/', '/matrimoni/allestimento/', '/matrimoni/intrattenimento/', '/matrimoni/pernottamento/', '/matrimoni/menu-personalizzati/', '/matrimoni/gran-buffet-di-aperitivi/', '/matrimoni/torte-nuziali/', '/matrimoni/buffet-di-dolci/', '/matrimoni/vini-e-bevande/', '/matrimoni/angolo-liquori/', '/matrimoni/allestimento-sala/', '/matrimoni/allestimento-giardino/', '/matrimoni/tavolo-degli-sposi/', '/matrimoni/centri-tavola-e-fiori/', '/matrimoni/tabellone-segnaposti/', '/matrimoni/confettata/', '/matrimoni/bomboniere/', '/matrimoni/wedding-planner/', '/matrimoni/musica-e-ballo/', '/matrimoni/servizio-fotografico/', '/matrimoni/animatore-per-bambini/', '/matrimoni/suite-nuziale/', '/matrimoni/alloggio-ospiti/', '/eventi/', '/eventi/comunioni/', '/eventi/cresime/', '/eventi/battesimi/', '/eventi/anniversari/', '/eventi/lauree/', '/eventi/compleanni/', '/eventi/meeting-e-cene-aziendali/', '/contatti/', '/chi-siamo/', ...CHI_SIAMO.voci.map((v) => v.href), ...SALE.map((v) => v.href)];
 
 export const titoloDi = (href: string) => PAGINE.find((p) => p.href === href)?.titolo ?? '';
 
@@ -197,6 +198,7 @@ const ETICHETTE_EN: Record<string, string> = {
   '/': 'Home page',
   '/menu-alla-carta/': 'À la carte menu',
   '/cene-a-tema/': 'Themed dinners',
+  '/idee-regalo/': 'Gift ideas',
   '/contatti/': 'Contacts',
   '/chi-siamo/': 'About us',
   '/chi-siamo/il-ristorante/': 'The restaurant',

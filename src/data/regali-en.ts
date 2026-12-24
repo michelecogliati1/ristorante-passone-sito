@@ -42,6 +42,10 @@ export const CATEGORIE_EN: Record<CategoriaId, Pick<Categoria, "titolo" | "breve
   },
 };
 
+export const CATEGORIE_ANNO_EN: Partial<Record<CategoriaId, Pick<Categoria, "titolo" | "breve" | "testo">>> = {
+  cesti: { titolo: "Gift hampers", breve: "Put together by you, wrapped by us", testo: "Choose the products you like: we prepare the hamper, wrapped and ready to give." },
+};
+
 type TestiProdotto = Partial<Pick<Prodotto, "nome" | "produttore" | "descrizione" | "contenuto" | "info">>;
 
 export const PRODOTTI_EN: Record<string, TestiProdotto> = {
@@ -60,6 +64,10 @@ export const PRODOTTI_EN: Record<string, TestiProdotto> = {
   },
   "cesto-su-misura": {
     nome: "Made-to-order hamper",
+    descrizione: "You put it together: choose the products and quantities below, we wrap it and get it ready for collection.",
+  },
+  "cesto-regalo": {
+    nome: "Gift hamper",
     descrizione: "You put it together: choose the products and quantities below, we wrap it and get it ready for collection.",
   },
   "buono-100": { nome: "Lunch or dinner voucher · €100", descrizione: "A dining experience for two in our restaurant.", info: INFO_PRANZO_CENA_EN },

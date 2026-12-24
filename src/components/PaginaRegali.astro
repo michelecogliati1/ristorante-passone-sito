@@ -1,0 +1,417 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Testata from "../components/Testata.astro";
+import Piede from "../components/Piede.astro";
+import { CONTATTI } from "../data/contatti";
+import { ANTEPRIMA, CATEGORIE, CATEGORIE_ANNO, CONFEZIONI, componibile } from "../data/regali";
+import { entroIl, giornoMese, type Catalogo } from "../lib/catalogo-regali";
+import { CATEGORIE_ANNO_EN, CATEGORIE_EN, FASCE_EN, CONFEZIONI_EN } from "../data/regali-en";
+import { lingua } from "../i18n/rotte";
+import { jsonLd } from "../data/schema";
+
+// Due pagine con lo stesso funzionamento (24/12/2026): «Idee regalo» (/idee-regalo/, tutto l'anno, dal piede)
+// e «Regali di Natale» (/cesti-natalizi/, `natale`). Cambiano prodotti, testi e date; il resto è uguale.
+//
+// Regali: cesti componibili, buoni regalo, delizie e prodotti
+// dell'Agriturismo Passonino.
+//
+// Non è un e-commerce: il cliente sceglie, invia una RICHIESTA e riceve
+// un'email di ricevuta. Lo staff conferma disponibilità, prezzo finale e
+// ritiro rispondendo all'email o al telefono. Il pagamento avviene al ritiro.
+// Il cesto su misura lo compone il cliente nel riquadro #componi: i prodotti
+// scelti lì viaggiano separati da quelli presi sciolti (regali.js, api/regali.ts).
+// Prodotti, foto, prezzi e date: dal portale (src/lib/catalogo-regali.ts), con src/data/regali.ts di riserva.
+// Le due pagine sono SERVER CON CACHE, come i menù: il portale le fa rifare dopo ogni salvataggio.
+// Comportamento: public/js/regali.js. Stili: sezione «Regali di Natale» in fondo a style.css.
+// Portata dal sito prenotazioni il 17/12/2026: stesso catalogo, stessa API e stesso Apps Script
+// (variabili REGALI_SCRIPT_URL e REGALI_SCRIPT_SEGRETO anche su questo progetto Vercel).
+
+// Inglese (17/12/2026): /en-gb/christmas-hampers/ fa il rewrite qui. Testi del catalogo in
+// src/data/regali-en.ts; prezzi, id e regole restano quelli di regali.ts.
+const { t, l, en } = lingua(Astro);
+interface Props { natale?: boolean; catalogo: Catalogo }
+const { natale = false, catalogo: { prodotti: PRODOTTI, inglese, ritiro: RITIRO, anno } } = Astro.props;
+const PAGINA = natale ? "/cesti-natalizi/" : "/idee-regalo/";
+// Il testo di Natale e quello di tutto l'anno, nelle due lingue
+const n = (it: string, ing: string, itAnno: string, ingAnno: string) => natale ? t(it, ing) : t(itAnno, ingAnno);
+const entro = RITIRO.ultimoRitiro ? t(`, ${entroIl(RITIRO.ultimoRitiro)}`, `, by ${giornoMese(RITIRO.ultimoRitiro, true)}`) : "";
+// Passato l'ultimo ritiro, la pagina di Natale manda a «Idee regalo»
+const finita = natale && !!RITIRO.ultimoRitiro && RITIRO.ultimoRitiro < new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+const rustico = PRODOTTI.some((p) => p.id === "cesto-rustico");
+const PROD = en ? PRODOTTI.map((p) => ({ ...p, ...(inglese[p.id] ?? {}) })) : PRODOTTI;
+const CAT = (natale ? CATEGORIE : CATEGORIE.map((c) => ({ ...c, ...CATEGORIE_ANNO[c.id] }))).map((c) => ({ ...c, ...(en && CATEGORIE_EN[c.id]), ...(en && !natale && CATEGORIE_ANNO_EN[c.id]) })).filter((c) => PROD.some((p) => p.categoria === c.id));
+const FASCE = RITIRO.fasce.map((f) => ({ ...f, testo: en ? FASCE_EN[f.id] ?? f.testo : f.testo }));
+const CONF = CONFEZIONI.map((c) => ({ ...c, testo: en ? CONFEZIONI_EN[c.id] ?? c.testo : c.testo }));
+
+const euro = (n: number) => new Intl.NumberFormat(t("it-IT", "en-GB"), { style: "currency", currency: "EUR", minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+const testoWa = n("Ciao, vorrei informazioni sui regali di Natale del Passone.", "Hello, I would like some information about Passone's Christmas gifts.", "Ciao, vorrei informazioni sulle idee regalo del Passone.", "Hello, I would like some information about Passone's gift ideas.");
+const waHref = `${CONTATTI.whatsappHref}?text=${encodeURIComponent(testoWa)}`;
+
+// Il catalogo serve anche allo script (prezzi per il totale indicativo)
+const catalogo = JSON.stringify(PROD.map((p) => ({ id: p.id, nome: p.nome, produttore: p.produttore || "", prezzo: p.prezzo, buono: !!p.buono, suMisura: !!p.suMisura, componibile: componibile(p), esaurito: !!p.esaurito, immagine: p.immagine }))).replace(/</g, "\\u003c");
+// Le categorie che entrano nel cesto su misura, con i loro prodotti
+const perIlCesto = CAT.map((c) => ({ ...c, prodotti: PROD.filter((p) => p.categoria === c.id && componibile(p)) })).filter((c) => c.prodotti.length);
+const ritiro = JSON.stringify({ ...RITIRO, fasce: FASCE }).replace(/</g, "\\u003c");
+
+const FAQ_IT = [
+  ["Posso farmi spedire i regali?", "No, cesti e prodotti si ritirano in ristorante: così li prepariamo freschi e confezionati con cura. I buoni regalo invece li puoi ricevere via email."],
+  ["Il pagamento si fa online?", "No. Con il modulo ci mandi una richiesta, senza pagare. Ti rispondiamo per confermare disponibilità, prezzo finale e ritiro. Paghi al ritiro, in contanti, con carta o bancomat, con bonifico o Satispay."],
+  ["Posso comporre il cesto come voglio?", "Sì: in «Componi il tuo cesto» scegli i prodotti e le quantità, noi lo confezioniamo." + (rustico ? " Se preferisci un cesto già pronto c'è il Cesto Rustico." : "") + " Ne puoi chiedere anche più di uno uguale; per cesti diversi tra loro scrivilo nelle note."],
+  ["Con quanto anticipo devo ordinare?", `Almeno ${RITIRO.anticipoGiorni === 2 ? "48 ore" : RITIRO.anticipoGiorni + " giorni"} prima del ritiro${natale ? `, ed ${entroIl(RITIRO.ordiniEntro)}. Dopo quella data scrivici lo stesso: faremo il possibile con i prodotti disponibili` : ""}.`],
+  ["Quando posso ritirare?", "Tutti i giorni tranne il mercoledì, dalle 10:00 alle 15:00 e dalle 17:30 alle 21:00. La domenica gli orari possono cambiare: te li confermiamo noi."],
+  ["I buoni regalo hanno una scadenza?", `Sì: i buoni emessi nel ${anno} valgono fino al 31 dicembre ${anno + 1}. Valgono tutti i giorni, escluse festività, ricorrenze e pranzi o cene a menù fisso. La data è scritta anche sul buono.`],
+];
+const FAQ_EN = [
+  ["Can you ship the gifts?", "No, hampers and products are collected at the restaurant: that way we prepare them fresh and carefully wrapped. Gift vouchers, on the other hand, can be sent to you by email."],
+  ["Do I pay online?", "No. With the form you send us a request, without paying. We reply to confirm availability, final price and collection. You pay on collection, in cash, by card, by bank transfer or with Satispay."],
+  ["Can I put the hamper together however I like?", "Yes: in «Build your hamper» choose the products and quantities, and we wrap it." + (rustico ? " If you prefer a ready-made hamper there is the Rustic Hamper." : "") + " You can also ask for more than one of the same; for different hampers, write it in the notes."],
+  ["How far in advance should I order?", `At least ${RITIRO.anticipoGiorni === 2 ? "48 hours" : RITIRO.anticipoGiorni + " days"} before collection${natale ? `, and by ${giornoMese(RITIRO.ordiniEntro, true)}. After that date write to us anyway: we will do our best with the products available` : ""}.`],
+  ["When can I collect?", "Every day except Wednesday, from 10:00 to 15:00 and from 17:30 to 21:00. On Sundays the times may change: we will confirm them."],
+  ["Do gift vouchers expire?", `Yes: vouchers issued in ${anno} are valid until 31 December ${anno + 1}. They are valid every day, except public holidays, special occasions and set-menu lunches or dinners. The date is also written on the voucher.`],
+];
+const FAQ = en ? FAQ_EN : FAQ_IT;
+// Le stesse domande come FAQPage per Google (audit SEO 17/12/2026)
+const schemaFaq = jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([d, r]) => ({ "@type": "Question", name: d, acceptedAnswer: { "@type": "Answer", text: r } })) });
+---
+<Layout
+  title={n("Cesti natalizi, buoni regalo e prodotti · Ristorante Passone", "Christmas hampers, vouchers and gifts · Ristorante Passone", "Idee regalo: buoni, cesti e prodotti · Ristorante Passone", "Gift ideas: vouchers and hampers · Ristorante Passone")}
+  description={n("Cesti natalizi componibili, buoni regalo e i prodotti dell'Agriturismo Passonino. Scegli, invia la richiesta e ritira in ristorante a Montevecchia.", "Build-your-own Christmas hampers, gift vouchers and products from Agriturismo Passonino. Choose, send a request and collect at the restaurant in Montevecchia.", "Buoni per un pranzo, una cena o un soggiorno, cesti da comporre e i prodotti della nostra terra. Tutto l'anno, al Ristorante Passone di Montevecchia.", "Vouchers for a lunch, a dinner or a stay, build-your-own hampers and products from our land. All year round, at Ristorante Passone in Montevecchia.")}
+>
+  <Testata cta={{ testo: t("Richiedi", "Request"), href: "#richiesta", traccia: "cta_regali" }} />
+  <script type="application/ld+json" is:inline set:html={schemaFaq} />
+  <main class="rg" id="contenuto">
+    {ANTEPRIMA && (
+      <div class="rg-anteprima" role="note">
+        <div class="wrap">{t(<><b>Anteprima.</b> Il catalogo del Natale 2026 è in aggiornamento: alcune foto sono in arrivo.</>, <><b>Preview.</b> The Christmas 2026 catalogue is being updated: some photos are on their way.</>)}</div>
+      </div>
+    )}
+
+    {finita && (
+      <div class="rg-anteprima" role="note">
+        <div class="wrap">{t("I ritiri di Natale sono finiti. Buoni, cesti e prodotti li trovi tutto l'anno in ", "Christmas collections are over. You can find vouchers, hampers and products all year round in ")}<a href={l("/idee-regalo/")}>{t("Idee regalo", "Gift ideas")}</a>.</div>
+      </div>
+    )}
+
+    {/* Apertura come le altre pagine (cene a tema): testo a sinistra, foto a filo del bordo destro.
+        Fondo sfumato come i buoni regalo 2027, uguale nelle due pagine (style.css, .rg-hero) */}
+    <section class="cene-hero rg-hero scura" aria-labelledby="rg-titolo">
+      <div class="cene-hero__testo">
+        <nav class="briciole" aria-label={t("Sei qui", "You are here")}><ol><li><a href={l("/")}>Home</a></li><li aria-current="page">{n("Regali di Natale", "Christmas gifts", "Idee regalo", "Gift ideas")}</li></ol></nav>
+        <p class="occhiello">{n(`Natale ${anno} · Idee regalo`, `Christmas ${anno} · Gift ideas`, "Tutto l'anno · Buoni, cesti e prodotti", "All year round · Vouchers, hampers and products")}</p>
+        <h1 id="rg-titolo">{n("Regali di Natale dal Passone", "Christmas gifts from Passone", "Idee regalo dal Passone", "Gift ideas from Passone")}</h1>
+        <p class="t-lead">{n("Cesti da comporre come vuoi, buoni regalo e i prodotti della nostra terra. Scegli, mandaci la richiesta e passa a ritirare in ristorante.", "Hampers to put together as you like, gift vouchers and products from our land. Choose, send us your request and come and collect at the restaurant.", "Un pranzo, una cena o un soggiorno da regalare, oppure un cesto con i prodotti della nostra terra. Per un compleanno, un anniversario o solo per dire grazie.", "A lunch, a dinner or a stay to give, or a hamper with products from our land. For a birthday, an anniversary or just to say thank you.")}</p>
+        <div class="gruppo-bottoni">
+          {natale ? <a class="btn btn--chiaro" href="#componi">{t("Componi il tuo cesto", "Build your hamper")}</a> : <a class="btn btn--chiaro" href="#buoni">{t("Scegli un buono regalo", "Choose a gift voucher")}</a>}
+          <a class="btn btn--secondario-scuro" href={waHref} data-traccia="contatto_whatsapp" data-posizione="cesti" target="_blank" rel="noopener">{t("Scrivici su WhatsApp", "Message us on WhatsApp")}</a>
+        </div>
+      </div>
+      <img class="cene-hero__foto" src={natale ? "/img/regali/regali-hero.webp" : "/img/regali/olio-franco-250.webp"} alt={n("Prodotti del Passone per i regali di Natale: olio Franco, riso Acquerello, creme, composte e giardiniera fatte in casa", "Passone products for Christmas gifts: Franco olive oil, Acquerello rice, spreads, homemade compotes and giardiniera", "Bottiglie di olio Franco, l'extravergine di Montevecchia, fra i rami di ulivo", "Bottles of Franco olive oil, the extra virgin from Montevecchia, among olive branches")} width="1200" height={natale ? "1200" : "900"} fetchpriority="high" />
+    </section>
+
+    <section class="rg-passi" aria-label={t("Come funziona", "How it works")}>
+      <div class="wrap">
+        <ol>
+          <li><span class="n">1</span><div><b>{t("Scegli", "Choose")}</b><p>{t("Un buono, i prodotti che preferisci, un cesto pronto o il tuo cesto su misura.", "A voucher, the products you like, a ready-made hamper or your own made-to-order hamper.")}</p></div></li>
+          <li><span class="n">2</span><div><b>{t("Invia la richiesta", "Send your request")}</b><p>{t("Senza pagare. Ricevi subito un'email con il riepilogo.", "Without paying. You immediately receive an email with a summary.")}</p></div></li>
+          <li><span class="n">3</span><div><b>{t("Ritira in ristorante", "Collect at the restaurant")}</b><p>{t("Ti confermiamo prezzo e orario, paghi al ritiro.", "We confirm price and time, you pay on collection.")}</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- L'indice resta in alto solo mentre si scorrono le categorie -->
+    <div class="rg-catalogo">
+    <nav class="rg-indice" aria-label={t("Categorie", "Categories")}>
+      <div class="wrap">
+        {CAT.map((c) => <a href={`#${c.id}`}>{c.titolo}</a>)}
+      </div>
+    </nav>
+
+    {CAT.map((c) => (
+      <section class="rg-categoria" id={c.id} aria-labelledby={`t-${c.id}`}>
+        <div class="wrap">
+          <header class="rg-testa">
+            <p class="occhio">{c.breve}</p>
+            <h2 id={`t-${c.id}`}>{c.titolo}</h2>
+            <p class="lead">{c.testo}</p>
+          </header>
+          <ul class={`rg-griglia${c.id === "cesti" ? " due" : ""}`}>
+            {PROD.filter((p) => p.categoria === c.id).map((p) => (
+              <li class={`rg-scheda${p.info ? " girabile" : ""}${p.esaurito ? " esaurita" : ""}`} data-prodotto={p.id}>
+                {/* Le schede con le regole d'uso hanno due facce: la «i» le gira, la × le rigira (regali.js) */}
+                <div class="giro">
+                <div class="faccia fronte">
+                {p.info && (
+                  <button type="button" class="rg-info-apri" data-gira={p.id} aria-expanded="false" aria-controls={`retro-${p.id}`}
+                    aria-label={`${p.info.titolo}: ${p.nome}`}><span aria-hidden="true">i</span></button>
+                )}
+                <img src={p.immagine} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+                {p.esaurito && <p class="rg-soldout">Sold out</p>}
+                <div class="corpo">
+                  <h3>{p.nome}</h3>
+                  {p.produttore && <p class="produttore">{p.produttore}</p>}
+                  <p class="desc">{p.descrizione}</p>
+                  {p.contenuto && (
+                    <ul class="contenuto">{p.contenuto.map((r) => <li>{r}</li>)}</ul>
+                  )}
+                  {p.suMisura ? (
+                  <div class="piede-scheda">
+                    <p class="prezzo" id="rg-cesto-prezzo">{t("Secondo i prodotti", "Depends on the products")}</p>
+                    <a class="btn btn--compatto btn--secondario" href="#componi" id="rg-cesto-vai">{t("Componi il cesto", "Build the hamper")}</a>
+                  </div>
+                  ) : (
+                  <div class="piede-scheda">
+                    <p class="prezzo">{euro(p.prezzo ?? 0)}</p>
+                    {p.esaurito ? <p class="rg-finito">{t("Non disponibile", "Unavailable")}</p> : (
+                    <div class="azione" data-azione={p.id}>
+                      <button type="button" class="btn btn--compatto btn--secondario aggiungi" data-aggiungi={p.id}
+                        aria-label={t(`Aggiungi alla richiesta: ${p.nome}`, `Add to request: ${p.nome}`)}>{t("Aggiungi", "Add")}</button>
+                      <div class="qta" hidden role="group" aria-label={t(`Quantità di ${p.nome}`, `Quantity of ${p.nome}`)}>
+                        <button type="button" data-meno={p.id} aria-label={t(`Uno in meno: ${p.nome}`, `One less: ${p.nome}`)}>−</button>
+                        <output data-qta={p.id} aria-live="polite">1</output>
+                        <button type="button" data-piu={p.id} aria-label={t(`Uno in più: ${p.nome}`, `One more: ${p.nome}`)}>+</button>
+                      </div>
+                    </div>
+                    )}
+                  </div>
+                  )}
+                </div>
+                </div>
+                {p.info && (
+                  <div class="faccia retro" id={`retro-${p.id}`} role="region" aria-labelledby={`t-retro-${p.id}`} inert>
+                    <button type="button" class="rg-info-chiudi" data-rigira={p.id} aria-label={t("Chiudi le informazioni", "Close the information")}>×</button>
+                    <h3 id={`t-retro-${p.id}`} tabindex="-1">{p.info.titolo}</h3>
+                    <ul>
+                      {p.info.righe.map((r) => <li><b>{r.chiave}:</b> {r.testo}</li>)}
+                    </ul>
+                    {p.info.nota && <p class="nota">{p.info.nota}</p>}
+                  </div>
+                )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {c.id === "cesti" && (
+            <div class="rg-componi" id="componi" role="group" aria-labelledby="t-componi">
+              <header>
+                <p class="occhio">{t("Cesto su misura", "Made-to-order hamper")}</p>
+                <h3 id="t-componi">{t("Componi il tuo cesto", "Build your hamper")}</h3>
+                <p>{t("Scegli qui cosa mettere nel cesto: lo confezioniamo noi. I prodotti che aggiungi dalle schede più in alto, invece, restano sciolti.", "Choose here what goes in the hamper: we wrap it. The products you add from the cards above, instead, stay loose.")}</p>
+              </header>
+              {perIlCesto.map((g) => (
+                <div class="gruppo">
+                  <h4>{g.titolo}</h4>
+                  <ul>
+                    {g.prodotti.map((p) => (
+                      <li data-cesto-riga={p.esaurito ? undefined : p.id} class:list={[{ esaurita: p.esaurito }]}>
+                        <span class="nome">{p.nome}{p.produttore && <small> · {p.produttore}</small>}</span>
+                        <span class="prezzo">{euro(p.prezzo ?? 0)}</span>
+                        {p.esaurito ? <span class="rg-soldout">Sold out</span> : (
+                        <div class="qta" role="group" aria-label={t(`Nel cesto: ${p.nome}`, `In the hamper: ${p.nome}`)}>
+                          <button type="button" data-cesto-meno={p.id} aria-label={t(`Uno in meno nel cesto: ${p.nome}`, `One less in the hamper: ${p.nome}`)} disabled>−</button>
+                          <output data-cesto-qta={p.id} aria-live="polite">0</output>
+                          <button type="button" data-cesto-piu={p.id} aria-label={t(`Uno in più nel cesto: ${p.nome}`, `One more in the hamper: ${p.nome}`)}>+</button>
+                        </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div class="esito">
+                <p id="rg-componi-stato" aria-live="polite">{t("Il cesto è vuoto: aggiungi il primo prodotto.", "The hamper is empty: add the first product.")}</p>
+                <div class="copie" id="rg-componi-copie" hidden>
+                  <span id="et-copie">{t("Quanti cesti così?", "How many hampers like this?")}</span>
+                  <div class="qta" role="group" aria-labelledby="et-copie">
+                    <button type="button" data-copie-meno aria-label={t("Un cesto su misura in meno", "One less made-to-order hamper")}>−</button>
+                    <output data-copie aria-live="polite">1</output>
+                    <button type="button" data-copie-piu aria-label={t("Un cesto su misura in più", "One more made-to-order hamper")}>+</button>
+                  </div>
+                  <button type="button" id="rg-componi-svuota" data-svuota-cesto>{t("Svuota il cesto", "Empty the hamper")}</button>
+                </div>
+              </div>
+              <p class="aiuto">{t("Cerchi un prodotto che qui non vedi, o vuoi cesti diversi tra loro? Scrivilo nelle note della richiesta.", "Looking for a product you can't see here, or want different hampers? Write it in the notes of your request.")}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+    </div>
+
+    <section class="rg-richiesta" id="richiesta" aria-labelledby="t-richiesta">
+      <div class="wrap">
+        <div class="lato">
+          <p class="occhio">{t("La tua richiesta", "Your request")}</p>
+          <h2 id="t-richiesta">{t("Invia la richiesta", "Send your request")}</h2>
+          <p>{t("Non paghi adesso. Ricevi subito un'email con il riepilogo, poi ti scriviamo o ti chiamiamo per confermare disponibilità, prezzo finale e orario di ritiro.", "You don't pay now. You immediately receive an email with a summary, then we write or call you to confirm availability, final price and collection time.")}</p>
+          <div class="avviso info"><i aria-hidden="true">i</i><p>{t("Preferisci parlarne? Chiamaci allo ", "Would you rather talk? Call us on ")}<a href={CONTATTI.telefonoHref} data-traccia="contatto_telefono" data-posizione="cesti">{CONTATTI.telefono}</a>{t(" o scrivici su ", " or message us on ")}<a href={waHref} data-traccia="contatto_whatsapp" data-posizione="cesti" target="_blank" rel="noopener">WhatsApp</a>{t(". Chiuso il mercoledì.", ". Closed on Wednesdays.")}</p></div>
+        </div>
+
+        <form class="modulo" id="modulo-regali" novalidate data-grazie={l(PAGINA + "grazie/")} data-occasione={natale ? "natale" : "sempre"}>
+          <div class="rg-riepilogo" role="group" aria-labelledby="t-scelti" aria-describedby="rg-vuota">
+            <p class="rg-sezione" id="t-scelti">{t("I regali scelti", "Your chosen gifts")}</p>
+            <p class="aiuto" id="rg-vuota">{t("Non hai ancora scelto nulla. Aggiungi un cesto, un buono o un prodotto, oppure ", "You haven't chosen anything yet. Add a hamper, a voucher or a product, or ")}<a href="#componi">{t("componi il tuo cesto", "build your hamper")}</a>.</p>
+
+            {/* Ogni tipologia ha il suo elenco e, subito sotto, le domande che la riguardano */}
+            <div class="rg-gruppo" id="rg-g-cesti" hidden>
+              <h3>{t("Cesti", "Hampers")}</h3>
+              <ul class="rg-lista" id="rg-lista-cesti"></ul>
+              {/* Un biglietto per ogni cesto, nell'ordine dell'elenco: lo costruisce regali.js */}
+              <div class="rg-unita">
+                <p class="rg-unita-titolo">{t("Biglietto con dedica", "Gift card with a message")} <span class="opz">{t("(facoltativo)", "(optional)")}</span></p>
+                <p class="aiuto">{t("Lo scriviamo a mano e lo mettiamo nel cesto.", "We handwrite it and put it in the hamper.")}</p>
+                <label class="spunta" id="riga-dedicaUguale" hidden><input type="checkbox" id="dedicaUguale" /><span>{t("Stessa dedica per tutti i cesti", "Same message for all hampers")}</span></label>
+                <div class="rg-unita-elenco" id="rg-dediche"></div>
+              </div>
+            </div>
+
+            <div class="rg-gruppo" id="rg-g-buoni" hidden>
+              <h3>{t("Buoni regalo", "Gift vouchers")}</h3>
+              <ul class="rg-lista" id="rg-lista-buoni"></ul>
+              <div class="campi">
+                <fieldset class="scelta" id="campo-buoniRicezione">
+                  <legend>{t("Come vuoi ricevere i buoni?", "How would you like to receive the vouchers?")} <span class="obb" aria-hidden="true">*</span></legend>
+                  <label class="opzione"><input type="radio" name="buoniRicezione" value="email" />{t("Via email, in PDF da stampare o inoltrare (pagamento anticipato con bonifico)", "By email, as a PDF to print or forward (payment in advance by bank transfer)")}</label>
+                  <label class="opzione"><input type="radio" name="buoniRicezione" value="ritiro" />{t("Stampati, li ritiro in ristorante", "Printed, I'll collect them at the restaurant")}</label>
+                  <span class="msg-errore">{t("Scegli come ricevere i buoni.", "Choose how to receive the vouchers.")}</span>
+                </fieldset>
+                <div class="rg-unita">
+                  <p class="rg-unita-titolo">{t("A chi li intestiamo?", "Who are they for?")} <span class="opz">{t("(facoltativo)", "(optional)")}</span></p>
+                  <p class="aiuto">{t("Il nome di chi riceve il regalo, se vuoi che compaia sul buono.", "The name of the person receiving the gift, if you want it on the voucher.")}</p>
+                  <label class="spunta" id="riga-stessoDest" hidden><input type="checkbox" id="stessoDest" /><span>{t("Stesso destinatario per tutti i buoni", "Same recipient for all vouchers")}</span></label>
+                  <div class="rg-unita-elenco" id="rg-intestatari"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rg-gruppo" id="rg-g-sciolti" hidden>
+              <h3>{t("Prodotti sciolti", "Loose products")}</h3>
+              <ul class="rg-lista" id="rg-lista-sciolti"></ul>
+              <div class="campi">
+                <fieldset class="scelta" id="campo-confezione">
+                  <legend>{t("Come li prepariamo?", "How should we prepare them?")} <span class="obb" aria-hidden="true">*</span></legend>
+                  {CONF.map((c, i) => (
+                    <label class="opzione"><input type="radio" name="confezione" value={c.id} checked={i === 0} />{c.testo}</label>
+                  ))}
+                  <span class="aiuto">{t("Li vuoi in un cesto? ", "Want them in a hamper? ")}<a href="#componi">{t("Componilo qui", "Build it here")}</a>.</span>
+                  <span class="msg-errore">{t("Scegli come preparare i prodotti.", "Choose how to prepare the products.")}</span>
+                </fieldset>
+                {/* «In confezione regalo»: quante (da una in su), e cosa va in ognuna. Lo costruisce regali.js */}
+                <div class="rg-confezioni" id="rg-confezioni" hidden>
+                  <div class="quante">
+                    <span id="et-nconf">{t("Quante confezioni?", "How many gift packs?")}</span>
+                    <div class="qta" role="group" aria-labelledby="et-nconf">
+                      <button type="button" data-nconf-meno data-k="nconf-meno" aria-label={t("Una confezione in meno", "One less gift pack")}>−</button>
+                      <output id="rg-nconf" aria-live="polite">1</output>
+                      <button type="button" data-nconf-piu data-k="nconf-piu" aria-label={t("Una confezione in più", "One more gift pack")}>+</button>
+                    </div>
+                  </div>
+                  <p class="aiuto">{t("Con + metti un prodotto nella confezione. Quello che non metti in nessuna resta sciolto.", "Use + to put a product in the pack. Anything you don't put in a pack stays loose.")}</p>
+                  {/* Lo stato dello smistamento: cosa resta da sistemare, oppure tutto fatto */}
+                  <p class="rg-conf-resto" id="rg-conf-resto" aria-live="polite"></p>
+                  <div id="rg-conf-elenco"></div>
+                  <span class="msg-errore" id="err-confezioni">{t("Metti almeno un prodotto in ogni confezione, oppure riduci il numero di confezioni.", "Put at least one product in each pack, or reduce the number of packs.")}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="rg-totale" id="rg-totale" hidden></p>
+          </div>
+
+          <div id="rg-campi-ritiro" class="campi" hidden>
+            <p class="rg-sezione">{t("Ritiro in ristorante", "Collection at the restaurant")}</p>
+            <div class="due">
+              <div class="campo" id="campo-dataRitiro">
+                <label for="dataRitiro">{t("Giorno", "Day")} <span class="obb" aria-hidden="true">*</span></label>
+                <input id="dataRitiro" name="dataRitiro" type="date" aria-describedby="aiuto-data err-data" />
+                <span class="aiuto" id="aiuto-data">{t(`Almeno 2 giorni da oggi${entro}. Chiuso il mercoledì.`, `At least 2 days from today${entro}. Closed on Wednesdays.`)}</span>
+                <span class="msg-errore" id="err-data">{t(`Scegli un giorno valido: almeno 2 giorni da oggi${entro}, non di mercoledì.`, `Choose a valid day: at least 2 days from today${entro}, not a Wednesday.`)}</span>
+              </div>
+              <fieldset class="scelta" id="campo-fascia">
+                <legend>{t("Orario", "Time")} <span class="obb" aria-hidden="true">*</span></legend>
+                {FASCE.map((f) => <label class="opzione"><input type="radio" name="fascia" value={f.id} />{f.testo}</label>)}
+                <span class="msg-errore">{t("Scegli l'orario di ritiro.", "Choose the collection time.")}</span>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="campi" id="rg-campi-persona">
+            <p class="rg-sezione">{t("I tuoi dati", "Your details")}</p>
+            <p class="aiuto legenda">{t("I campi con ", "Fields marked ")}<span class="obb" aria-hidden="true">*</span>{t(" sono obbligatori.", " are required.")}</p>
+            <div class="due">
+              <div class="campo" id="campo-nome">
+                <label for="nome">{t("Nome", "First name")} <span class="obb" aria-hidden="true">*</span></label>
+                <input id="nome" name="nome" autocomplete="given-name" required />
+                <span class="msg-errore">{t("Scrivi il tuo nome.", "Enter your first name.")}</span>
+              </div>
+              <div class="campo" id="campo-cognome">
+                <label for="cognome">{t("Cognome", "Surname")} <span class="obb" aria-hidden="true">*</span></label>
+                <input id="cognome" name="cognome" autocomplete="family-name" required />
+                <span class="msg-errore">{t("Scrivi il tuo cognome.", "Enter your surname.")}</span>
+              </div>
+            </div>
+            <div class="due">
+              <div class="campo" id="campo-telefono">
+                <label for="telefono">{t("Telefono", "Phone")} <span class="obb" aria-hidden="true">*</span></label>
+                <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required />
+                <span class="aiuto">{t("Ti chiamiamo solo per confermare.", "We only call to confirm.")}</span>
+                <span class="msg-errore">{t("Scrivi un numero di telefono valido.", "Enter a valid phone number.")}</span>
+              </div>
+              <div class="campo" id="campo-email">
+                <label for="email">Email <span class="obb" aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required />
+                <span class="aiuto">{t("Ti mandiamo qui il riepilogo e la conferma.", "We send the summary and confirmation here.")}</span>
+                <span class="msg-errore">{t("Controlla l'indirizzo email.", "Check your email address.")}</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="note">{t("Note", "Notes")} <span class="opz">{t("(facoltativo)", "(optional)")}</span></label>
+              <textarea id="note" name="note" maxlength="800"></textarea>
+              <span class="aiuto">{t("Tutto il resto: prodotti da evitare, richieste particolari, una fattura da intestare.", "Anything else: products to avoid, special requests, invoice details.")}</span>
+            </div>
+            <div class="esca" aria-hidden="true">
+              <label for="sito-web">{t("Non compilare questo campo", "Do not fill in this field")}</label>
+              <input id="sito-web" name="sito-web" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="spunta-campo" id="campo-privacy">
+              <label class="spunta"><input type="checkbox" id="privacy" name="privacy" required />
+                <span><span class="obb" aria-hidden="true">*</span> {t("Ho letto l'", "I have read the ")}<a href={l(CONTATTI.privacy)} target="_blank" rel="noopener">{t("informativa privacy", "privacy policy")}</a>{t(" e acconsento al trattamento dei dati per gestire la richiesta.", " and consent to the processing of my data to handle the request.")}</span>
+              </label>
+              <span class="msg-errore">{t("Per inviare la richiesta serve il consenso al trattamento dei dati.", "To send the request we need your consent to process your data.")}</span>
+            </div>
+          </div>
+
+          <div id="errore-invio" class="avviso male" hidden role="alert"><i aria-hidden="true">!</i><p id="errore-invio-testo"></p></div>
+          <div class="invio">
+            <button class="btn" type="submit" id="invia" disabled>{t("Invia la richiesta", "Send request")}</button>
+            <p class="aiuto" id="invia-aiuto" aria-live="polite">{t("Aggiungi almeno un regalo per inviare la richiesta.", "Add at least one gift to send the request.")}</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="rg-faq" aria-labelledby="t-faq">
+      <div class="wrap">
+        <p class="occhio">{t("Domande frequenti", "Frequently asked questions")}</p>
+        <h2 id="t-faq">{t("Prima di ordinare", "Before you order")}</h2>
+        <div class="elenco">
+          {FAQ.map(([d, r]) => (
+            <details><summary>{d}</summary><p>{r}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <aside class="rg-barra" id="rg-barra" hidden aria-live="polite">
+      <div class="wrap">
+        <p><b id="rg-barra-n"></b><span id="rg-barra-tot"></span></p>
+        <a class="btn btn--compatto" href="#richiesta">{t("Rivedi e invia", "Review and send")}</a>
+      </div>
+    </aside>
+  </main>
+  <Piede />
+
+  <script type="application/json" id="rg-catalogo" set:html={catalogo}></script>
+  <script type="application/json" id="rg-ritiro" set:html={ritiro}></script>
+  <script is:inline src="/js/regali.js" defer></script>
+</Layout>

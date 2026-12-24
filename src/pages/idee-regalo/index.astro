@@ -1,0 +1,9 @@
+---
+// /idee-regalo/ — Idee regalo, tutto l'anno: si arriva dal piede. Prodotti e foto dal portale. Pagina server con cache, come i menù.
+export const prerender = false;
+import PaginaRegali from "../../components/PaginaRegali.astro";
+import { leggiCatalogo } from "../../lib/catalogo-regali";
+const catalogo = await leggiCatalogo("sempre");
+Astro.response.headers.set("Cache-Control", catalogo.cache);
+---
+<PaginaRegali catalogo={catalogo} />

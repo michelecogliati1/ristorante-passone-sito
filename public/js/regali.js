@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// Regali di Natale · comportamento della pagina /cesti-natalizi/
+// Regali · comportamento di /idee-regalo/ (tutto l'anno) e /cesti-natalizi/
 //
 // 1. La richiesta (il «cesto»): ogni scheda ha «Aggiungi» e poi − / +.
 //    La scelta resta in sessionStorage: ricaricando la pagina non si perde.
@@ -12,7 +12,7 @@
 //    - prodotti sciolti: sciolti oppure in confezione regalo, e allora quante (da una in su)
 //      e quali prodotti in ognuna, con la sua dedica.
 //    Restano libere solo le note generali. Ritiro solo se serve.
-// 3. Validazione, invio a /api/regali/, poi /cesti-natalizi/grazie/.
+// 3. Validazione, invio a /api/regali/, poi la pagina grazie.
 //    Nel dataLayer mai dati personali: solo codice, numero di articoli, totale.
 // 4. L'indice delle categorie resta sotto la testata e accende la sezione a vista.
 // ═══════════════════════════════════════════════════════════════════════
@@ -25,7 +25,9 @@
   var catalogo = [], ritiro = {};
   try { catalogo = JSON.parse($("rg-catalogo").textContent || "[]"); ritiro = JSON.parse($("rg-ritiro").textContent || "{}"); } catch (e) {}
   var perId = {}; catalogo.forEach(function (p) { perId[p.id] = p; });
-  var CHIAVE = "passone-regali-scelta", CHIAVE_CESTO = "passone-regali-cesto", CHIAVE_COPIE = "passone-regali-cesto-copie";
+  // Due pagine, due scelte separate: «Regali di Natale» e «Idee regalo» (tutto l'anno)
+  var OCCASIONE = $("modulo-regali").getAttribute("data-occasione") || "natale", CODA = OCCASIONE === "natale" ? "" : "-anno";
+  var CHIAVE = "passone-regali-scelta" + CODA, CHIAVE_CESTO = "passone-regali-cesto" + CODA, CHIAVE_COPIE = "passone-regali-cesto-copie" + CODA;
   var suMisura = catalogo.filter(function (p) { return p.suMisura; })[0] || { nome: t("Cesto su misura", "Made-to-order hamper"), immagine: "" };
   var euro = new Intl.NumberFormat(t("it-IT", "en-GB"), { style: "currency", currency: "EUR" });
 
@@ -79,7 +81,7 @@
   // dediche["id#n"] = biglietto dell'n-esimo cesto di quel tipo; intestatari["id#n"] = nome sul buono.
   // La chiave segue il prodotto, non la posizione: aggiungendo un cesto i testi già scritti non si spostano.
   // conf[i] = { art: { id: quantità }, dedica } per ogni confezione di prodotti sciolti.
-  var CHIAVE_DET = "passone-regali-dettagli", UNITA_MAX = 30, CONF_MIN = 1, CONF_MAX = 12;
+  var CHIAVE_DET = "passone-regali-dettagli" + CODA, UNITA_MAX = 30, CONF_MIN = 1, CONF_MAX = 12;
   var det = { dediche: {}, dedicaUguale: false, dedicaTutti: "", intestatari: {}, stessoDest: false, intestatarioTutti: "", nConf: CONF_MIN, conf: [] };
   try {
     var salvati = JSON.parse(sessionStorage.getItem(CHIAVE_DET) || "{}") || {};
@@ -447,7 +449,7 @@
       nome: $("nome").value.trim(), cognome: $("cognome").value.trim(),
       telefono: $("telefono").value.trim(), email: $("email").value.trim(),
       note: $("note").value.trim(), privacy: true, "sito-web": $("sito-web").value,
-      lingua: EN ? "en" : "it",
+      lingua: EN ? "en" : "it", occasione: OCCASIONE,
       utm_source: provenienza.utm_source, utm_medium: provenienza.utm_medium, utm_campaign: provenienza.utm_campaign
     };
     fetch("/api/regali/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dati) })
@@ -482,7 +484,7 @@
       }));
       sessionStorage.removeItem(CHIAVE); sessionStorage.removeItem(CHIAVE_CESTO); sessionStorage.removeItem(CHIAVE_COPIE); sessionStorage.removeItem(CHIAVE_DET);
     } catch (e) {}
-    location.assign(($("modulo-regali") && $("modulo-regali").getAttribute("data-grazie")) || "/cesti-natalizi/grazie/");
+    location.assign(($("modulo-regali") && $("modulo-regali").getAttribute("data-grazie")) || (OCCASIONE === "natale" ? "/cesti-natalizi/grazie/" : "/idee-regalo/grazie/"));
   }
 
   // ─── Indice delle categorie: sezione a vista ───

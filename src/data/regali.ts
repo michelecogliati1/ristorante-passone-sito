@@ -158,6 +158,17 @@ export const PRODOTTI: Prodotto[] = [
   { id: "giardiniera", categoria: "terra", nome: "Giardiniera 300 g", produttore: "Fatta in casa", descrizione: "Verdure in agrodolce, preparate e confezionate da noi.", prezzo: 10, immagine: IMG + "giardiniera.webp" },
 ];
 
+// ─── Idee regalo, tutto l'anno: riserva se il portale non risponde ───
+const IDS_ANNO = ["buono-100", "buono-150", "soggiorno-corte", "soggiorno-melissa", "weekend-gastronomico", "weekend-romantico", "acquerello-250", "acquerello-500", "pasta-cavalieri", "miele-cazzaniga", "olio-franco-250", "olio-franco-500", "passonino-rosso"];
+export const IDEE: Prodotto[] = [
+  { id: "cesto-regalo", categoria: "cesti", nome: "Cesto regalo", descrizione: "Lo componi tu: scegli i prodotti e le quantità qui sotto, noi lo confezioniamo e lo prepariamo per il ritiro.", prezzo: null, immagine: IMG + "cesto-regalo.webp", suMisura: true },
+  ...PRODOTTI.filter((p) => IDS_ANNO.includes(p.id)).map((p) => (/^buono-1/.test(p.id) ? { ...p, immagine: `${IMG}${p.id}-anno.webp` } : p)),
+];
+/** I testi delle categorie che cambiano rispetto a Natale */
+export const CATEGORIE_ANNO: Partial<Record<CategoriaId, Partial<Categoria>>> = {
+  cesti: { titolo: "Cesti regalo", breve: "Composto da te, confezionato da noi", testo: "Scegli i prodotti che preferisci: noi prepariamo il cesto, confezionato e pronto da regalare." },
+};
+
 export const PRODOTTI_PER_ID: Record<string, Prodotto> = Object.fromEntries(PRODOTTI.map((p) => [p.id, p]));
 
 /** Nel cesto su misura entra tutto ciò che non è un cesto o un buono */
